@@ -4,6 +4,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { NAV, NAV_GROUPS, BOTTOM_NAV, titleForPath } from '../../app/nav.js';
 import { prefetchProps } from '../../app/pages.js';
 import { useAudioState } from '../../app/audio.jsx';
+import { reminderStore } from '../../app/stores.js';
+import { useStore } from '../../utils/storage.js';
 import { BrandSprite, Mark, Wordmark } from '../brand/Logo.jsx';
 import { Dialog } from '../ui/Dialog.jsx';
 import { LoadingBlock } from '../ui/Status.jsx';
@@ -16,6 +18,8 @@ import { PrayerAlarm } from './PrayerAlarm.jsx';
 
 // Jembatan alarm adzan native — hanya ikut di build aplikasi Android.
 const NativeBridge = __NATIVE__ ? lazy(() => import('../../native/NativeBridge.jsx')) : null;
+// Pengingat ibadah (puasa, tilawah, dzikir): hanya dimuat bila pengguna mengaktifkannya.
+const ReminderSync = lazy(() => import('../../features/reminders/ReminderSync.jsx'));
 
 function Sidebar() {
   return (
@@ -127,6 +131,7 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const audio = useAudioState();
+  const reminders = useStore(reminderStore);
   // Transisi halaman hanya setelah navigasi pertama di dalam aplikasi (bukan saat halaman
   // prerender pertama kali tampil) → konten awal langsung terlihat penuh.
   const [firstPath] = useState(pathname);
@@ -152,6 +157,11 @@ export function AppShell() {
         {NativeBridge && (
           <Suspense fallback={null}>
             <NativeBridge />
+          </Suspense>
+        )}
+        {reminders.enabled && (
+          <Suspense fallback={null}>
+            <ReminderSync />
           </Suspense>
         )}
         <main id="konten" className="app__main" tabIndex={-1}>

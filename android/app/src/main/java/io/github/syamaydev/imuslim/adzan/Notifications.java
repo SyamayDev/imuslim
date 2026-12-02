@@ -21,6 +21,8 @@ final class Notifications {
     static final String CH_SOUND = "pengingat_cadangan";
     /** Info jadwal (mis. perlu diperbarui). */
     static final String CH_INFO = "info_jadwal";
+    /** Pengingat ibadah: puasa, sahur, berbuka, tilawah, dzikir (suara notifikasi bawaan HP). */
+    static final String CH_REMIND = "pengingat_ibadah";
 
     static final int ID_PRAYER = 2001;
     static final int ID_INFO = 2002;
@@ -42,9 +44,34 @@ final class Notifications {
         sound.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
         NotificationChannel info = new NotificationChannel(CH_INFO, "Info jadwal", NotificationManager.IMPORTANCE_DEFAULT);
         info.setDescription("Pemberitahuan bila jadwal sholat di perangkat perlu diperbarui.");
+        NotificationChannel remind = new NotificationChannel(CH_REMIND, "Pengingat ibadah", NotificationManager.IMPORTANCE_DEFAULT);
+        remind.setDescription("Pengingat puasa, sahur, berbuka, tilawah, dan dzikir yang Anda atur di halaman Pengingat. Mengikuti mode senyap & Jangan Ganggu.");
+        remind.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(adzan);
         nm.createNotificationChannel(sound);
         nm.createNotificationChannel(info);
+        nm.createNotificationChannel(remind);
+    }
+
+    /** Membuka iMuslim di rute tertentu (mis. "/puasa") saat notifikasi diketuk. */
+    static PendingIntent openRoute(Context ctx, String route, int req) {
+        Intent open = new Intent(ctx, MainActivity.class)
+            .putExtra(MainActivity.EXTRA_ROUTE, route)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(ctx, req, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Satu notifikasi pengingat ibadah (ID per pengingat agar tidak saling menimpa). */
+    static void showReminder(Context ctx, ReminderStore.Item it) {
+        ensureChannels(ctx);
+        int id = 5000 + (it.id.hashCode() & 0x0fff);
+        NotificationCompat.Builder b = base(ctx, CH_REMIND, it.title, it.body)
+            .setContentIntent(openRoute(ctx, it.route(), 6000 + (it.id.hashCode() & 0x0fff)))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setWhen(it.at)
+            .setAutoCancel(true);
+        notify(ctx, id, b);
     }
 
     static PendingIntent openApp(Context ctx) {

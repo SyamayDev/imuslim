@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Clock, Compass, Copy, ExternalLink, HandCoins, HandHeart, MoonStar, Play, ScrollText, Settings, Share2, Sun, Sunrise, Sunset } from 'lucide-react';
+import { ArrowRight, Bell, BookOpen, Info, CalendarDays, CircleDot, Clock, Compass, Copy, ExternalLink, HandCoins, HandHeart, Library, MonitorPlay, MoonStar, Play, ScrollText, Settings, Share2, Sun, Sunrise, SunMoon, Sunset, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { prefetchProps } from '../app/pages.js';
 import { eventsStore, prefsStore, quranStore } from '../app/stores.js';
@@ -21,14 +21,22 @@ import { truncate } from '../utils/text.js';
 import './home.css';
 
 const FEATURES = [
+  { to: '/hari-ini', label: 'Hari Ini', desc: 'Ibadah sesuai waktu & checklist', icon: SunMoon },
   { to: '/quran', label: "Al-Qur'an", desc: '114 surah, audio 6 qari, tafsir', icon: BookOpen },
-  { to: '/sholat', label: 'Jadwal Sholat', desc: 'Harian & imsakiyah per kota', icon: Clock },
+  { to: '/sholat', label: 'Jadwal Sholat', desc: 'Harian, imsakiyah & adzan', icon: Clock },
+  { to: '/puasa', label: 'Kalender Puasa', desc: 'Puasa sunnah & pengingat', icon: MoonStar },
+  { to: '/tilawah', label: 'Tilawah & Streak', desc: 'Target harian & khatam', icon: TrendingUp },
   { to: '/doa', label: 'Doa & Dzikir', desc: 'Doa harian & dzikir pilihan', icon: HandHeart },
   { to: '/hadits', label: 'Hadits', desc: '9 kitab + Arbain Nawawi', icon: ScrollText },
+  { to: '/kajian', label: 'Kajian', desc: 'Ceramah per topik di YouTube', icon: MonitorPlay },
+  { to: '/buku', label: 'Perpustakaan', desc: 'Katalog buku keislaman', icon: Library },
+  { to: '/tasbih', label: 'Tasbih', desc: 'Penghitung dzikir', icon: CircleDot },
   { to: '/kalender', label: 'Kalender', desc: 'Masehi, Hijriah & acara', icon: CalendarDays },
   { to: '/kiblat', label: 'Arah Kiblat', desc: 'Kompas & derajat kiblat', icon: Compass },
   { to: '/zakat', label: 'Zakat', desc: 'Penghasilan, maal, fitrah', icon: HandCoins },
-  { to: '/pengaturan', label: 'Pengaturan', desc: 'Tema, bacaan, pengingat', icon: Settings },
+  { to: '/pengingat', label: 'Pengingat', desc: 'Puasa, tilawah, dzikir', icon: Bell },
+  { to: '/pengaturan', label: 'Pengaturan', desc: 'Tema, bacaan, data', icon: Settings },
+  { to: '/tentang', label: 'Sumber data', desc: 'API, metode & privasi', icon: Info },
 ];
 
 function dayIndex(iso, length) {
@@ -161,9 +169,9 @@ export default function Home() {
           <h2 id="kajian-title" className="section__title section__title--ornate">
             Rekomendasi kajian
           </h2>
-          <span className="subtle" style={{ fontSize: 'var(--fs-xs)' }}>
-            Pilihan dari iMuslim versi sebelumnya
-          </span>
+          <Link to="/kajian" className="section__link" {...prefetchProps('/kajian')}>
+            Perpustakaan kajian <ArrowRight aria-hidden="true" />
+          </Link>
         </div>
         <ul className="videos">
           {VIDEOS.map((v, i) => (

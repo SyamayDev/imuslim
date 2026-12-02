@@ -9,7 +9,7 @@
 
 ### Teman ibadah harian yang tenang, cepat, dan jujur soal datanya.
 
-Al-Qur'an dengan audio & tafsir · Jadwal sholat & imsakiyah · Doa & dzikir · Hadits 9 kitab · Kalender Hijriah · Arah kiblat · Kalkulator zakat
+Al-Qur'an dengan audio & tafsir · Tilawah & streak · Jadwal sholat & adzan · Kalender puasa · Doa & dzikir · Hadits 9 kitab · Kajian · Perpustakaan buku · Kalender Hijriah · Kiblat · Zakat · Tasbih
 
 <p>
   <a href="https://syamaydev.github.io/imuslim/"><img alt="Buka di GitHub Pages" src="https://img.shields.io/badge/Buka_aplikasi-syamaydev.github.io%2Fimuslim-0F5A44?style=for-the-badge&logo=github" /></a>
@@ -18,8 +18,8 @@ Al-Qur'an dengan audio & tafsir · Jadwal sholat & imsakiyah · Doa & dzikir · 
   <img alt="React 19" src="https://img.shields.io/badge/React-19-16211D?logo=react&logoColor=61DAFB" />
   <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-16211D?logo=vite&logoColor=FFD62E" />
   <img alt="JavaScript JSX" src="https://img.shields.io/badge/JavaScript-JSX-16211D?logo=javascript&logoColor=F7DF1E" />
-  <img alt="Prerender 511 halaman" src="https://img.shields.io/badge/Prerender-511_halaman-16211D" />
-  <img alt="Lighthouse 100" src="https://img.shields.io/badge/Lighthouse-100_·_mobile_%26_desktop-1C6B45?logo=lighthouse&logoColor=white" />
+  <img alt="Prerender 518 halaman" src="https://img.shields.io/badge/Prerender-518_halaman-16211D" />
+  <img alt="Lighthouse 100 pada 38 dari 40 pengukuran" src="https://img.shields.io/badge/Lighthouse-100_·_38%2F40_pengukuran-1C6B45?logo=lighthouse&logoColor=white" />
   <img alt="Tanpa pelacak" src="https://img.shields.io/badge/Pelacak-tidak_ada-1C6B45" />
 </p>
 
@@ -99,14 +99,21 @@ iMuslim adalah aplikasi web (PWA) untuk ibadah harian dalam Bahasa Indonesia, di
 | Modul | Yang bisa dilakukan |
 |---|---|
 | **Beranda** | Sapaan sesuai waktu, tanggal Masehi + Hijriah, kartu waktu sholat berikutnya dengan cincin progres & hitung mundur, *lanjutkan membaca*, acara hari ini, ayat & hadits hari ini (dari API), rekomendasi kajian |
-| **Al-Qur'an** | 114 surah, cari nama/arti/nomor/teks Arab, pencarian suara, pintasan `2:255`, favorit, paginasi · kepala surah bergaya mushaf · teks Arab, latin, terjemahan Kemenag, tafsir per ayat · murattal satu surah atau per ayat (berlanjut otomatis) dengan 6 qari · tandai terakhir dibaca, simpan ayat, salin, bagikan · ukuran huruf Arab · surah panjang dirender bertahap agar tetap ringan |
-| **Jadwal sholat** | 517 dari 518 kota/kabupaten (satu kota tidak punya data di sumber), pencarian kota, *Gunakan lokasi saya* (opsional), jadwal hari ini dengan status & hitung mundur, tabel imsakiyah bulanan dengan kolom Hijriah, zona WIB/WITA/WIT, adzan tepat waktu saat iMuslim terbuka · **aplikasi Android: adzan berbunyi sendiri walau aplikasi ditutup** · versi web: notifikasi tepat waktu walau ditutup (Web Push; ketuk untuk memutar adzan) |
+| **Al-Qur'an** | 114 surah, cari nama/arti/nomor/teks Arab, pencarian suara, pintasan `2:255`, favorit, paginasi · kepala surah bergaya mushaf · teks Arab, latin, terjemahan Kemenag, tafsir per ayat · murattal satu surah atau per ayat (berlanjut otomatis) dengan 6 qari, **ulangi ayat 3× / terus** dan **timer tidur 15/30/60 menit** · ayat yang dibaca tercatat untuk Quran Streak · tandai terakhir dibaca, simpan ayat, salin, bagikan · ukuran huruf Arab · surah panjang dirender bertahap agar tetap ringan |
+| **Jadwal sholat** | 517 dari 518 kota/kabupaten (satu kota tidak punya data di sumber), pencarian kota, *Gunakan lokasi saya* (opsional), jadwal hari ini dengan status & hitung mundur, tabel imsakiyah bulanan dengan kolom Hijriah, zona WIB/WITA/WIT, adzan tepat waktu saat iMuslim terbuka · **volume adzan per waktu & imsak (10–100%) dengan uji suara** · **aplikasi Android: adzan berbunyi sendiri walau aplikasi ditutup** · versi web: notifikasi tepat waktu walau ditutup (Web Push; ketuk untuk memutar adzan) |
 | **Doa & dzikir** | Dua koleksi: 227 doa equran.id (dengan latin & dalil) dan 108 doa myQuran · cari, filter kategori, paginasi, simpan, salin, bagikan |
 | **Hadits** | 9 kitab (Bukhari, Muslim, Abu Dawud, Tirmidzi, Nasai, Ibnu Majah, Ahmad, Malik, Darimi) + Arbain An-Nawawi · paginasi, lompat ke nomor, simpan, salin, bagikan |
 | **Kalender** | Masehi & Hijriah berdampingan, navigasi bulan/tahun & keyboard, hari besar Islam (perkiraan), acara pribadi (tambah/ubah/hapus/bagikan), pembanding tanggal myQuran |
 | **Kiblat** | Cukup satu tombol **"Gunakan lokasi saya"**: arah & jarak ke Ka'bah dihitung lokal di perangkat · bila izin lokasi ditolak, ketik nama kota (tanpa istilah lintang/bujur) · kompas perangkat (termasuk izin iOS) dengan deteksi sensor yang jujur |
 | **Zakat** | Penghasilan, maal (dengan haul & utang), fitrah · harga emas referensi bertanggal atau isi manual · rumus & asumsi ditampilkan |
-| **Pengaturan** | Tema terang/gelap (awalnya mengikuti perangkat), layar penuh, ukuran teks Arab, latin/terjemahan, qari, kota, pengingat, penyesuaian Hijriah, nama sapaan, unduh aplikasi Android (APK) atau pasang versi web (PWA), ekspor/impor/hapus data lokal |
+| **Hari Ini** | Teman ibadah harian: waktu sholat berikutnya, lalu hanya yang relevan untuk bagian hari itu (pagi: dzikir pagi · siang: kajian singkat · petang: dzikir petang & berbuka · malam: evaluasi & puasa besok), target tilawah, checklist ibadah yang bisa disesuaikan (tilawah tercentang otomatis) |
+| **Kalender Puasa** | Senin & Kamis, Ayyamul Bidh (13–15 H), puasa Nabi Daud (siklus tetap dari tanggal mulai, tidak bergeser), Arafah, Tasua & Asyura, enam hari Syawal (progres), qadha (target & jadwal), jadwal pribadi · hari terlarang (dua hari raya & Tasyrik) ditandai · niatkan/sudah/tidak berpuasa · penjelasan singkat + tautan hadits terverifikasi · penanda warna + teks · tanggal Hijriah perkiraan |
+| **Tilawah & Streak** | Ayat tercatat saat benar-benar dibaca/didengarkan · streak saat ini & terpanjang, total hari/ayat, perkiraan waktu baca · target 5/10 ayat, 1/2/5 halaman mushaf, atau khusus · grafik 7 & 30 hari (dengan tabel), kalender aktivitas, riwayat · rencana khatam 30/60/khusus hari |
+| **Kajian** | Video terbaru dari 12 kanal pilihan (feed resmi YouTube), 12 kategori topik, pencarian YouTube Data API (bila kunci server dipasang) dengan filter durasi & urutan, pilihan harian, populer (dengan catatan: popularitas ≠ kebenaran), rekomendasi dari minat & riwayat, favorit, riwayat, lanjutkan kajian terakhir di pemutar resmi YouTube (mode privasi) |
+| **Perpustakaan Buku** | Katalog Open Library: 11 kategori, filter bahasa (Indonesia diutamakan), urutan relevan/populer/terbaru, buku pilihan, rekomendasi minat, detail & deskripsi, favorit, daftar ingin dibaca, riwayat · label jujur: *bisa dibaca penuh* / *pinjam digital* / *khusus disabilitas cetak* / *info katalog saja* |
+| **Tasbih** | Penghitung dzikir dengan 5 bacaan + bebas, target 33/99/100/1000, getar opsional, riwayat harian & 7 hari |
+| **Pengingat** | Satu pusat pengingat: malam sebelum puasa sunnah, sahur (X menit sebelum imsak), berbuka, puasa yang belum ditandai, tilawah (hanya bila belum membaca), target belum tercapai, dzikir pagi & petang · jam, hari aktif, jam tenang, batas per hari · pratinjau 8 pengingat berikutnya · notifikasi uji · status jujur per platform |
+| **Pengaturan** | Tema terang/gelap (awalnya mengikuti perangkat), layar penuh, ukuran teks Arab, latin/terjemahan, qari, kota, pengingat, penyesuaian Hijriah, nama sapaan, unduh aplikasi Android (APK) atau pasang versi web (PWA), ekspor/impor/hapus data lokal (termasuk histori tilawah, puasa, checklist, kajian & buku) |
 | **Umum** | Navigasi bawah di ponsel, rail/sidebar di tablet & desktop, tombol layar penuh, PWA yang bisa dipasang, halaman yang pernah dibuka tetap tersedia offline, pemutar audio tunggal (tidak pernah bertumpuk) dengan kontrol layar kunci |
 
 ## Mulai cepat
@@ -131,7 +138,7 @@ npm run build && npm run preview   # http://localhost:4173/imuslim/
 | Perintah | Fungsi |
 |---|---|
 | `npm run dev` | Server pengembangan Vite |
-| `npm run build` | Build klien + build server (`src/entry-server.jsx`) lalu `scripts/postbuild.mjs`: prerender 511 halaman, CSS inline, preload per route, 404.html, sitemap, robots, manifest |
+| `npm run build` | Build klien + build server (`src/entry-server.jsx`) lalu `scripts/postbuild.mjs`: prerender 518 halaman, CSS inline, preload per route, 404.html, sitemap, robots, manifest |
 | `npm run preview` | Melayani `dist/` **persis seperti GitHub Pages** (tanpa rewrite SPA) |
 | `npm run deploy` | Build lalu publikasikan `dist/` ke branch `gh-pages` dari komputer Anda (alternatif manual dari workflow) |
 | `npm run lint` | ESLint (termasuk aturan React Hooks / React Compiler) |
@@ -181,16 +188,20 @@ src/
   main.jsx         entry super kecil (≈3 KB gzip): CSS, migrasi data lama, lalu memuat React setelah cat pertama
   boot.jsx         hydrateRoot (halaman prerender) atau createRoot (404, alamat lama, mode dev)
   entry-server.jsx prerender React 19 (prerenderToNodeStream + StaticRouter), dipakai saat build
-  app/             App & rute, daftar halaman (lazy + preload/prefetch), audio tunggal, tema, store localStorage
+  app/             App & rute, daftar halaman (lazy + preload/prefetch), audio tunggal, tema, store localStorage,
+                   activity-db (histori di IndexedDB: tilawah per hari, checklist, riwayat kajian & buku)
   components/      brand (logo + sprite SVG), layout (shell, navigasi, pemutar, pengingat), ui (dialog, status, ornamen…)
-  features/        komponen per domain: sholat, hadits, doa, quran, beranda
+  features/        komponen per domain: sholat (+ volume adzan), quran (+ pelacak bacaan), reminders (perencana
+                   & pengirim pengingat), kajian (pemutar YouTube), hadits, doa, beranda
   pages/           satu file per route + CSS-nya
   services/api/    client (timeout, retry, klasifikasi error), cache IndexedDB, layanan per sumber
   hooks/           useResource, useNow, useHydrated/useClientValue, useFullscreen, useShare, useSpeechSearch…
-  utils/           hijri, kiblat, zakat, waktu sholat, format, teks aman, validator
+  utils/           hijri, fasting (kalender puasa), quran-stats (streak, target, halaman mushaf), kiblat, zakat,
+                   waktu sholat, format, teks aman, validator
   styles/          token warna, dasar, komponen, tata letak, ornamen & animasi
 public/            brand/, icons/, audio/ (adzan), manifest.webmanifest, sw.js (cache + push)
-api/               Vercel Functions: notifikasi push (config, subscription, test, fire, plan)
+api/               Vercel Functions: notifikasi push (config, subscription, status, test, fire, plan, reminders,
+                   remind) & kajian (feed kanal pilihan, search YouTube Data API)
 scripts/           site-config, postbuild (prerender), serve-dist, lighthouse, screenshots, brand, gh-pages-prepare
 e2e/               tes Playwright
 legacy/            arsip situs lama (tidak di-deploy)
@@ -205,15 +216,15 @@ flowchart LR
   B[npm run build] --> C[Build klien<br/>Vite]
   B --> S[Build server<br/>entry-server.jsx]
   C & S --> P[postbuild.mjs]
-  P --> H[511 file HTML<br/>berisi konten + CSS inline]
+  P --> H[518 file HTML<br/>berisi konten + CSS inline]
   H --> U[Browser: cat pertama<br/>hanya dari HTML]
   U -->|setelah FCP| R[main.jsx memuat React<br/>+ modul halaman]
   R --> Y[hydrateRoot:<br/>halaman jadi interaktif]
 ```
 
-1. **Prerender + data.** Setiap route statis (10 halaman utama, 114 surah, 9 kitab hadits, 42 Arbain, 335 detail doa) dirender React di Node menjadi HTML lengkap. Hasilnya bisa dibuka atau di-refresh langsung dengan status **HTTP 200**, dan masing-masing punya `<title>`, deskripsi, canonical, serta Open Graph sendiri.
+1. **Prerender + data.** Setiap route statis (17 halaman utama, 114 surah, 9 kitab hadits, 42 Arbain, 335 detail doa) dirender React di Node menjadi HTML lengkap. Hasilnya bisa dibuka atau di-refresh langsung dengan status **HTTP 200**, dan masing-masing punya `<title>`, deskripsi, canonical, serta Open Graph sendiri.
    Isi **227 + 108 doa dan 42 hadits Arbain** juga diambil dari API saat build (pemeta & validasi yang sama dengan aplikasi) lalu ditanam di halamannya, sehingga teks doa/hadits tampil tanpa menunggu API dan bisa dirayapi mesin pencari. Di browser, data tetap diperiksa ulang ke sumber; bila sumber gagal, teks ditandai *"mungkin usang"*.
-2. **Tanpa permintaan yang menghalangi cat pertama.** Seluruh CSS (±17 KB gzip) di-inline. Font di-preload (font Arab hanya di halaman yang memuat teks Arab). Skrip satu-satunya diberi `fetchpriority="low"`.
+2. **Tanpa permintaan yang menghalangi cat pertama.** Seluruh CSS (±22 KB gzip) di-inline. Font di-preload (font Arab hanya di halaman yang memuat teks Arab). Skrip satu-satunya diberi `fetchpriority="low"`.
 3. **JavaScript setelah cat pertama.** `main.jsx` menunggu *First Contentful Paint*, baru memuat React dan modul halaman. Hydration berjalan di dalam `startTransition` sehingga thread utama tidak terkunci.
 4. **Hydration yang aman.** Nilai yang hanya diketahui di perangkat pengguna (isi `localStorage`, jam, dukungan API browser) memakai `useSyncExternalStore` dengan nilai bawaan saat prerender. Hasilnya, HTML statis dan render pertama di browser identik (tanpa *hydration mismatch*), lalu React langsung memperbaruinya dengan nilai sebenarnya. Kerangka (*skeleton*) punya ukuran yang sama dengan konten akhir sehingga tidak ada pergeseran tata letak.
 5. **Navigasi instan.** Modul halaman tujuan di-prefetch saat tautan disentuh, diarahkan kursor, atau difokus. Transisi halaman hanya diputar saat berpindah di dalam aplikasi.
@@ -239,7 +250,7 @@ flowchart LR
 
 ## Sumber data & API
 
-Semua endpoint diuji pada **24 Oktober 2026** (status HTTP, CORS, bentuk JSON, error). Jadwal Oktober 2026 untuk **seluruh 518 kota** diperiksa satu per satu. Bukti lengkap ada di [`docs/AUDIT.md`](docs/AUDIT.md).
+Semua endpoint diuji pada **24 Oktober 2026** (status HTTP, CORS, bentuk JSON, error); endpoint fitur baru (YouTube feed & Data API, Open Library, Google Books, alquran.cloud meta) pada **2 Desember 2026**. Jadwal Oktober 2026 untuk **seluruh 518 kota** diperiksa satu per satu. Bukti lengkap ada di [`docs/AUDIT.md`](docs/AUDIT.md).
 
 | Data | Sumber utama | Cadangan |
 |---|---|---|
@@ -252,10 +263,16 @@ Semua endpoint diuji pada **24 Oktober 2026** (status HTTP, CORS, bentuk JSON, e
 | Arbain An-Nawawi | api.myquran.com/v2/hadits/arbain | cache |
 | Harga emas referensi | [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api) | mirror pages.dev |
 | Nama lokasi | [Nominatim / OpenStreetMap](https://nominatim.org) | pilih kota / isi koordinat |
+| Kajian: kanal pilihan | feed resmi YouTube (`/feeds/videos.xml`, tanpa kunci) lewat `api/kajian/feed` | cache IndexedDB |
+| Kajian: pencarian bebas | YouTube Data API v3 lewat `api/kajian/search` (kunci hanya di server) | video kanal pilihan yang cocok + tautan pencarian YouTube |
+| Buku | [Open Library](https://openlibrary.org/developers/api) search & works | cache IndexedDB |
+| Halaman mushaf (target halaman) | api.alquran.cloud `/v1/meta` → `src/data/mushaf-pages.json` (statis) | — |
 
 > API hadits lama `api.hadith.gading.dev` gagal *TLS handshake* secara konsisten (5 percobaan, dua tumpukan TLS berbeda), bukan sekadar timeout. Karena itu API ini diganti penyedia aktif dengan dataset 9 kitab yang sama.
 
-**Dihitung lokal (tanpa jaringan):** arah & jarak kiblat (rumus lingkaran besar), tanggal Hijriah (kalender Umm al-Qura bawaan browser + cadangan tabular), rumus zakat.
+**Dihitung lokal (tanpa jaringan):** arah & jarak kiblat (rumus lingkaran besar), tanggal Hijriah (kalender Umm al-Qura bawaan browser + cadangan tabular), rumus zakat, hari puasa sunnah, streak & target tilawah.
+
+> **Google Books** tidak dipakai: tanpa kunci API, kuotanya kini 0 (HTTP 429 konsisten, diuji 2 Desember 2026). Rujukan hadits untuk tiap jenis puasa diverifikasi dari dataset hadits iMuslim; lihat [`docs/AUDIT.md` §7](docs/AUDIT.md).
 
 ## Desain, corak & animasi
 
@@ -298,6 +315,8 @@ Browser tidak mengizinkan situs memutar audio sendiri saat ditutup. Karena itu i
 | iMuslim ditutup / HP terkunci | Notifikasi push dengan suara notifikasi; adzan diputar setelah diketuk | **Adzan penuh berbunyi sendiri** + notifikasi dengan tombol **Hentikan adzan** |
 | Butuh server | Ya (Vercel + Upstash) | Tidak, alarm dipasang di perangkat |
 | Mode senyap/getar HP | Mengikuti pengaturan notifikasi | Normal → adzan (volume alarm), getar → hanya getar, senyap/menelepon → hanya notifikasi |
+| Volume adzan per waktu | Volume pemutar iMuslim saat terbuka (bukan volume perangkat) | Relatif terhadap volume alarm HP; volume sistem tidak diubah |
+| Pengingat puasa, tilawah, dzikir | Web Push dari server (suara notifikasi perangkat), atau selama iMuslim terbuka | Alarm di perangkat (`ReminderScheduler`), kanal notifikasi **Pengingat ibadah** |
 
 ```mermaid
 flowchart LR
@@ -316,7 +335,8 @@ flowchart LR
   - `AdzanAlarmPlugin`: jembatan ke JavaScript;
   - `AdzanScheduler`: satu alarm berantai via `setAlarmClock`, yang tidak ditunda Doze maupun kuota App Standby;
   - `AdzanReceiver`: alarm, restart, update, dan perubahan jam;
-  - `AdzanService`: `MediaPlayer` dengan volume alarm dan *audio focus*, sehingga berhenti bila ada panggilan;
+  - `AdzanService`: `MediaPlayer` dengan volume alarm dan *audio focus*, sehingga berhenti bila ada panggilan; volume per waktu (`player.setVolume`, 10–100%) relatif terhadap volume alarm;
+  - `ReminderStore` / `ReminderScheduler` / `ReminderReceiver`: pengingat ibadah dari halaman Pengingat — rantai alarm **terpisah** dari adzan (`setExactAndAllowWhileIdle`, tanpa ikon alarm), dipasang ulang setelah restart oleh `AdzanReceiver`; pengingat yang terlambat > 30 menit dilewati;
   - `ScheduleRefresher`: mengambil jadwal bulan berikutnya dari myQuran dengan validasi yang sama dengan `mapSchedule`.
 - **Sisi web:** `src/native/NativeBridge.jsx`, `src/features/sholat/NativeAdzanSettings.jsx`, dan `nativeEvents.js`. Konstanta build `__NATIVE__` bernilai `false` di build web, jadi kode ini tidak ikut ke GitHub Pages/Vercel. Di aplikasi, adzan diputar alarm native (juga saat aplikasi terbuka), sehingga tidak pernah dobel.
 - **Audio:** berkas yang sama (`public/audio/*.mp3`) diputar langsung dari aset APK. Subuh memakai adzan Subuh, dan imsak memakai pengumuman imsak.
@@ -356,7 +376,8 @@ Commit kedua berkas itu lalu push. GitHub Pages & Vercel ikut menyajikannya. Pen
 
 **Pengujian:**
 - `npm test` mencakup `nativeEvents.test.js`.
-- `cd android && gradlew test` menguji pembacaan jadwal & rantai alarm di Java dengan data myQuran yang sama.
+- `cd android && gradlew test` menguji pembacaan jadwal & rantai alarm di Java dengan data myQuran yang sama, serta validasi pengingat ibadah & batas volume (`ReminderStoreTest`, aturan sama dengan server).
+- Belum diuji di perangkat/emulator untuk fitur pengingat ibadah & volume (2 Desember 2026): yang terverifikasi adalah kompilasi, tes JVM, dan `npm run android:debug` (APK debug terbentuk). Uji manual yang disarankan: aktifkan pengingat di **Pengingat** → **Kirim notifikasi uji**; atur volume Subuh 50% → **Uji** (berbunyi 3 detik kemudian).
 
 **Batasan:**
 - Belum ada aplikasi iPhone, karena membutuhkan Mac dan akun Apple Developer. iPhone tetap memakai PWA + Web Push.
@@ -394,6 +415,22 @@ flowchart LR
   - layanan push kadang menolak langganan yang baru berumur beberapa detik ("gone"). Notifikasi uji mencobanya ulang dan **tidak lagi menghapus langganan**. Penghapusan diam-diam inilah penyebab notifikasi terjadwal tidak pernah datang di versi sebelumnya;
   - server mencatat hasil pengiriman terakhir per perangkat, dan halaman Jadwal Sholat menampilkannya ("Notifikasi terakhir: Ashar … terkirim").
 - **Data jadwal** di server sama dengan aplikasi (myQuran + `mapSchedule`). Setiap pesan "fire" juga menjadwalkan ulang hari ini & besok, sehingga rantainya tetap jalan walau cron harian terlewat.
+
+### Pengingat ibadah (puasa, tilawah, dzikir) — satu sistem untuk semua platform
+
+```mermaid
+flowchart LR
+  U["Halaman Pengingat<br/>(izin diminta saat tombol ditekan)"] --> PL["plan.js: daftar 7 hari ke depan<br/>jam tenang · batas per hari"]
+  PL -->|aplikasi Android| N["AdzanAlarm.setReminders<br/>→ ReminderScheduler (alarm perangkat)"]
+  PL -->|web/PWA, server aktif| RS["api/push/reminders<br/>(Redis: antrean per waktu)"]
+  RS -->|1 pesan QStash per menit unik| RM["api/push/remind"] --> WP[Web Push → service worker]
+  PL -->|tanpa keduanya| L["Notifikasi lokal selama iMuslim terbuka"]
+```
+
+- Kategori payload: `prayer` (adzan/imsak, jalur lama), `fasting` (sahur), `fasting_reminder` (malam sebelum puasa, puasa belum ditandai), `fasting_iftar`, `quran_streak`, `quran_target`, `dhikr`, `daily_reminder` (uji).
+- Daftar disusun ulang & dikirim ulang bila isinya berubah (mis. setelah membaca Al-Qur'an, pengingat tilawah hari itu hilang) atau paling lambat tiap 6 jam saat iMuslim dibuka. Bila iMuslim tidak dibuka lebih dari 7 hari, pengingat berhenti dengan sendirinya.
+- Langganan khusus pengingat **boleh tanpa kota**; mematikan notifikasi adzan tidak mematikan pengingat ibadah, dan sebaliknya.
+- Server memvalidasi ulang tiap pengingat: kategori yang dikenal, waktu ≤ 9 hari ke depan, maks. 60 item, judul ≤ 80 & isi ≤ 200 karakter, tautan hanya relatif ke iMuslim. Pengingat yang terlambat > 30 menit tidak dikirim.
 - **Keamanan:**
   - endpoint `fire` hanya menerima permintaan bertanda tangan QStash;
   - endpoint `plan` dilindungi `CRON_SECRET`;
@@ -407,7 +444,8 @@ flowchart LR
 2. Tambahkan variabel lingkungan berikut (Production):
    - `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY`, dari `npx web-push generate-vapid-keys`;
    - `CRON_SECRET`, string acak panjang;
-   - opsional `VAPID_SUBJECT`, bawaannya URL situs.
+   - opsional `VAPID_SUBJECT`, bawaannya URL situs;
+   - opsional `YOUTUBE_API_KEY` untuk pencarian bebas di halaman **Kajian** (Google Cloud → aktifkan *YouTube Data API v3* → buat kunci API, batasi ke API itu). Kunci **tidak** boleh diberi awalan `VITE_` dan tidak pernah dikirim ke browser. Tanpa kunci, Kajian tetap menampilkan video kanal pilihan dari feed resmi YouTube, dan pencarian menawarkan tautan ke YouTube. Kuota bawaan 10.000 unit/hari ≈ 100 pencarian unik (search.list = 100 unit); hasil di-cache 6 jam per kata kunci.
 3. Redeploy. `GET https://imuslim-seven.vercel.app/api/push/config/` harus menjawab `{"enabled":true,...}`. Selama belum siap, aplikasi menampilkan status jujur "Server notifikasi belum aktif" dan pengingat tetap berjalan saat iMuslim terbuka.
 
 Versi GitHub Pages memakai API yang sama (lintas-origin ke domain Vercel).
@@ -419,7 +457,8 @@ Versi GitHub Pages memakai API yang sama (lintas-origin ke domain Vercel).
 **Batasan:**
 - Bunyi saat ditutup adalah suara notifikasi perangkat. Adzan penuh baru diputar setelah notifikasi diketuk; bila browser memblokir pemutaran otomatis, iMuslim menampilkan tombol **Putar adzan**.
 - Penghemat baterai HP yang agresif bisa menunda notifikasi.
-- Setiap kota yang punya pelanggan memakai ±5–6 pesan QStash per hari, jadi perhatikan kuota harian paket gratis Upstash.
+- Setiap kota yang punya pelanggan memakai ±5–6 pesan QStash per hari, ditambah satu pesan per **menit unik** pengingat ibadah (bukan per pengguna). Perhatikan kuota harian paket gratis Upstash.
+- `scripts/push-e2e.mjs` belum mencakup pengingat ibadah; alurnya diuji dengan tes unit (Redis & QStash tiruan) dan tes E2E dengan server push mati.
 - Untuk adzan yang berbunyi sendiri di Android, gunakan [aplikasi Android](#aplikasi-android-apk).
 
 ## Kualitas: aksesibilitas, tes, Lighthouse
@@ -436,26 +475,36 @@ Versi GitHub Pages memakai API yang sama (lintas-origin ke domain Vercel).
 
 | Jenis | Jumlah | Cakupan |
 |---|---|---|
-| Unit & komponen (Vitest) | 159 tes / 11 file | kiblat, Hijriah (dibandingkan dengan ICU), waktu sholat & zona, zakat, teks aman, pencocokan kota, client API (timeout/400/404/429/5xx/CORS/retry/dedupe/cache usang/cadangan), pemetaan respons asli 15 endpoint (termasuk ID kota berawalan nol), migrasi data lama, storage rusak, render server vs klien (nilai bawaan saat prerender), `lazyPage` (preload, gagal → ErrorBoundary), konfigurasi GitHub Pages/Vercel, fullscreen, tema, paginasi, kontras warna |
-| End-to-end (Playwright) | 88 tes (desktop + ponsel) | HTML prerender berisi konten; semua route dibuka langsung & di-refresh tanpa error hydration; alamat lama; 404; navigasi; tanpa scroll horizontal di lebar 320–1440 px; tema & layar penuh; aksesibilitas dasar; alur Al-Qur'an/audio/jadwal/izin lokasi ditolak/doa/hadits/kalender/kiblat/zakat terhadap API sungguhan |
+| Unit & komponen (Vitest) | 221 tes / 20 file | pencatatan aktivitas (sesi + ayat + detik per hari tanpa duplikat, checklist, tasbih, batas 150 riwayat), pemetaan respons asli Open Library (status akses tidak pernah diasumsikan "gratis"), validasi daftar kajian, kalender puasa (Senin–Kamis, Ayyamul Bidh dengan offset, Arafah, Tasua/Asyura, hari terlarang, siklus Daud yang tidak bergeser, qadha, Syawal), Quran Streak (dedupe ayat per hari, streak saat ini/terpanjang, target ayat & halaman mushaf, khatam), perencana pengingat (teks contoh, sahur/berbuka hanya hari yang diniatkan, jam tenang, batas per hari), server kajian (feed YouTube asli, kanal gagal, tanpa kunci → 503, pemetaan search/videos, cache, kuota habis), server pengingat (validasi, 1 pesan QStash per menit, antrean jatuh tempo, langganan tanpa kota), kiblat, Hijriah (dibandingkan dengan ICU), waktu sholat & zona, zakat, teks aman, pencocokan kota, client API (timeout/400/404/429/5xx/CORS/retry/dedupe/cache usang/cadangan), pemetaan respons asli 15 endpoint (termasuk ID kota berawalan nol), migrasi data lama, storage rusak, render server vs klien (nilai bawaan saat prerender), `lazyPage` (preload, gagal → ErrorBoundary), konfigurasi GitHub Pages/Vercel, fullscreen, tema, paginasi, kontras warna |
+| End-to-end (Playwright) | 130 tes (desktop + ponsel) | HTML prerender berisi konten; semua 20 route dibuka langsung & di-refresh tanpa error hydration; alamat lama; 404; navigasi; tanpa scroll horizontal di lebar 320–1440 px; tema & layar penuh; aksesibilitas dasar; alur Al-Qur'an/audio/jadwal/izin lokasi ditolak/doa/hadits/kalender/kiblat/zakat terhadap API sungguhan; **fitur baru** (`e2e/ibadah.spec.js`, jam dibekukan 2 Des 2026): membuka surah saja tidak dihitung vs ayat yang dibaca tercatat, kalender puasa & niat bertahan, hari terlarang, siklus Daud, izin notifikasi ditolak/diberikan, daftar pengingat berikutnya, notifikasi uji, kajian tanpa kunci server (hasil kanal pilihan + tautan YouTube), pemutar YouTube gagal dimuat, favorit/riwayat, buku Open Library sungguhan + error 503, checklist bertahan, tasbih, volume adzan bertahan, ekspor v2 berisi histori IndexedDB, ulangi ayat & timer tidur (tidak muncul untuk adzan) |
+| Android (JUnit, `gradlew test`) | 9 tes / 2 file | pembacaan jadwal myQuran & rantai alarm; validasi pengingat ibadah (sama dengan server) & batas volume 10–100% |
 
-**Lighthouse**: diukur 25 Oktober 2026 dengan Lighthouse 13.5.0 (Chrome 156.0.0.0, throttling simulasi bawaan: ponsel Moto G Power + 4G lambat, dan desktop) terhadap build produksi yang dilayani persis seperti GitHub Pages (`npm run build && npm run lighthouse`). Hasilnya **100 di keempat kategori pada 26 pengukuran** (13 halaman × mobile & desktop), termasuk halaman detail doa dan hadits.
+**Lighthouse**: diukur ulang **2 Desember 2026** dengan Lighthouse 13.5.0 (Chrome 159.0.0.0, throttling simulasi bawaan: ponsel Moto G Power + 4G lambat, dan desktop) terhadap build produksi yang dilayani persis seperti GitHub Pages (`npm run build && npm run lighthouse`). Hasilnya **100 di keempat kategori pada 38 dari 40 pengukuran** (20 halaman × mobile & desktop); dua sisanya dijelaskan di catatan ¹. CSS gabungan yang di-inline naik dari ±17 menjadi ±22 KB gzip karena tujuh halaman baru.
 
 | Route | Mobile P · A · BP · SEO | Desktop P · A · BP · SEO | Mobile FCP · LCP · TBT · CLS |
 |---|---|---|---|
 | `/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,4 s · 0 ms · 0,001 |
-| `/quran/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,8 s · 30 ms · 0,001 |
-| `/quran/1/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,8 s · 50 ms · 0,001 |
+| `/quran/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,8 s · 0 ms · 0,001 |
+| `/quran/1/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,8 s · 40 ms · 0,001 |
 | `/sholat/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,4 s · 40 ms · 0,001 |
-| `/doa/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,4 s · 20 ms · 0,001 |
-| `/hadits/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,4 s · 0 ms · 0,001 |
+| `/doa/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,4 s · 30 ms · 0,001 |
+| `/hadits/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,8 s · 1,4 s · 0 ms · 0,001 |
 | `/kalender/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,4 s · 0 ms · 0,001 |
 | `/kiblat/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,4 s · 0 ms · 0,001 |
 | `/zakat/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,4 s · 40 ms · 0,001 |
-| `/pengaturan/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,8 s · 40 ms · 0,001 |
+| `/pengaturan/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,8 s · 60 ms · 0,001 |
 | `/tentang/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,4 s · 0 ms · 0,001 |
 | `/doa/equran/2/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,8 s · 0 ms · 0,001 |
-| `/hadits/arbain/1/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,8 s · 0 ms · 0,001 |
+| `/hadits/arbain/1/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,8 s · 1,8 s · 0 ms · 0,001 |
+| `/hari-ini/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,4 s · 0 ms · 0,004 |
+| `/puasa/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,4 s · 0 ms · 0,001 |
+| `/tilawah/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 0,9 s · 1,4 s · 0 ms · 0,001 |
+| `/kajian/` | 100 · 100 · 96 · 100 ¹ | 100 · 100 · 96 · 100 ¹ | 1,0 s · 1,4 s · 50 ms · 0,001 |
+| `/buku/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,4 s · 30 ms · 0,001 |
+| `/tasbih/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,8 s · 50 ms · 0,001 |
+| `/pengingat/` | **100 · 100 · 100 · 100** | **100 · 100 · 100 · 100** | 1,0 s · 1,4 s · 40 ms · 0,001 |
+
+¹ Best Practices 96 karena endpoint `/api/kajian/feed/` belum dideploy ke Vercel saat diukur (404 tanpa CORS → error console). Dengan handler asli yang sama dijalankan di server lokal (`PUSH_API_URL=http://localhost:4199/api`), `/kajian/` terukur **100 · 100 · 100 · 100** di mobile & desktop.
 
 Skor nyata di situs live bisa berbeda tergantung jaringan, perangkat, dan respons API pihak ketiga.
 
@@ -480,7 +529,9 @@ Cara render ulang, daftar aset beserta lisensinya, dan hasil ukur ada di [`motio
   - untuk jadwal sholat, koordinat dikirim ke Nominatim hanya untuk mengetahui nama kota dan tidak disimpan;
   - untuk kiblat, koordinat disimpan di perangkat agar tidak perlu diminta ulang.
 - Aplikasi Android tidak mengirim data ke server iMuslim. Jadwal diambil langsung dari myQuran, lalu alarm adzan disimpan di perangkat.
-- Satu-satunya data di server: bila **Notifikasi walau iMuslim ditutup** (versi web) dinyalakan, server (Vercel + Upstash Redis) menyimpan alamat langganan push browser, ID kota, dan pilihan adzan/imsak. Data itu dipakai hanya untuk mengirim pengingat, dan dihapus saat notifikasi dimatikan atau langganannya kedaluwarsa.
+- Satu-satunya data di server: bila **Notifikasi walau iMuslim ditutup** (versi web) atau **pengingat ibadah** dinyalakan, server (Vercel + Upstash Redis) menyimpan alamat langganan push browser, ID kota & pilihan adzan/imsak (bila adzan aktif), serta judul, isi, waktu, dan tautan relatif pengingat 7 hari ke depan. Data itu dipakai hanya untuk mengirim pengingat, dan dihapus saat notifikasi dimatikan atau langganannya kedaluwarsa.
+- Histori tilawah & streak, catatan puasa, checklist, tasbih, serta favorit & riwayat kajian/buku hanya ada di perangkat (localStorage + IndexedDB `imuslim-data`).
+- Halaman Kajian baru menghubungi YouTube (skrip pemutar & video) setelah Anda menekan putar, dan memakai `youtube-nocookie.com`. Thumbnail diambil dari `i.ytimg.com`; sampul buku dari `covers.openlibrary.org`.
 
 ## Migrasi dari versi lama
 
@@ -505,6 +556,12 @@ Detail lengkap: [`docs/AUDIT.md`](docs/AUDIT.md).
 - Kota Sofifi tidak memiliki data jadwal di api.myquran.com.
 - Di GitHub Pages, detail hadits per nomor yang dibuka langsung dilayani via `404.html`: berfungsi di browser, tetapi berstatus 404 bagi crawler. Di Vercel, statusnya 200.
 - Halaman yang belum pernah dibuka tidak tersedia saat offline; aplikasi akan memberi tahu dengan jelas.
+- Hari puasa sunnah memakai kalender Hijriah perkiraan (Umm al-Qura + penyesuaian Anda). Arafah, Asyura, dan awal Syawal mengikuti penetapan resmi; periksa pengumuman Kementerian Agama dan sesuaikan offset bila berbeda.
+- Quran Streak mengandalkan deteksi ayat yang tampil di layar; membaca dari mushaf fisik atau aplikasi lain tidak tercatat. Waktu baca adalah perkiraan.
+- Pencarian bebas Kajian membutuhkan `YOUTUBE_API_KEY` di server (belum diuji dengan kunci asli). Daftar kanal pilihan adalah titik awal, bukan rekomendasi mazhab.
+- Katalog buku Open Library untuk judul berbahasa Indonesia sebagian besar berstatus *info katalog saja*; data komunitasnya bisa kurang lengkap. Google Books belum dipakai (butuh kunci).
+- **Kuis pengetahuan Islam belum dibuat.** Kuis membutuhkan bank soal yang setiap jawabannya punya rujukan terverifikasi; iMuslim tidak mengarang soal tanpa sumber. Fitur tambahan lain sudah tersedia: tasbih digital, rencana khatam, pengingat dzikir, checklist ibadah, serta ulangi ayat & timer tidur pada pemutar murattal (daftar putar = antrean ayat satu surah).
+- Hari Ini menentukan bagian hari dari jadwal sholat kota (Subuh–Dzuhur–Ashar–Isya); tanpa kota dipakai jam perangkat.
 - Isi doa & Arbain di HTML adalah salinan saat build; bila sumber mengubah teksnya, versi terbaru muncul setelah halaman diperiksa ulang ke API (otomatis) atau setelah build berikutnya.
 
 ## Kontribusi & kredit

@@ -113,15 +113,18 @@ self.addEventListener('push', (event) => {
   } catch {
     data = { title: 'iMuslim', body: event.data ? event.data.text() : '' };
   }
+  // Kategori: prayer (adzan/imsak) · fasting (sahur) · fasting_reminder · fasting_iftar ·
+  // quran_streak · quran_target · dhikr · daily_reminder · test. Hanya adzan yang menetap di layar.
   const prayer = data.type === 'prayer';
+  const timed = data.type === 'fasting' || data.type === 'fasting_iftar';
   const options = {
     body: data.body || '',
     icon: `${SCOPE}icons/icon-192.png`,
     badge: `${SCOPE}icons/badge-96.png`,
     tag: data.tag || 'imuslim',
-    renotify: true,
+    renotify: prayer || timed,
     requireInteraction: prayer,
-    vibrate: prayer ? [500, 250, 500, 250, 900] : [200],
+    vibrate: prayer ? [500, 250, 500, 250, 900] : timed ? [300, 150, 300] : [200],
     timestamp: data.at || Date.now(),
     data: { url: new URL(data.url || '', self.registration.scope).href, key: data.key || null, at: data.at || null, type: data.type || 'info' },
     actions: prayer ? [{ action: 'play', title: data.key === 'imsak' ? 'Putar pengumuman' : 'Putar adzan' }, { action: 'dismiss', title: 'Tutup' }] : [],
@@ -142,6 +145,8 @@ self.addEventListener('notificationclick', (event) => {
         // iMuslim sudah terbuka: fokuskan & minta halaman memutar adzan.
         await client.focus();
         if (type === 'prayer') client.postMessage({ type: 'imuslim:adzan', key, at });
+        // Pengingat ibadah: buka halaman tujuannya (mis. Kalender Puasa) di tab yang sudah ada.
+        else if (url && client.url !== url && 'navigate' in client) await client.navigate(url).catch(() => {});
         return;
       }
       // Tertutup: buka iMuslim dengan parameter adzan; halaman memutar audionya saat dimuat.

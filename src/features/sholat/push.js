@@ -4,7 +4,8 @@
 // iMuslim (Vercel) mengirim notifikasi tepat waktu → HP berbunyi dengan suara notifikasi →
 // pengguna mengetuknya → iMuslim terbuka & memutar adzan.
 //
-// Yang dikirim ke server hanya alamat langganan push browser + ID kota + pilihan adzan/imsak.
+// Yang dikirim ke server hanya alamat langganan push browser + ID kota + pilihan adzan/imsak,
+// dan (bila pengingat ibadah dinyalakan) daftar pengingat 7 hari ke depan: judul, isi, waktu.
 import { PUSH_API } from '../../app/site.js';
 
 const SYNC_KEY = 'imuslim:push-sync';
@@ -120,7 +121,7 @@ export function lastSync() {
 
 /**
  * Sinkronkan langganan server dengan pilihan pengguna.
- * want = { cityId, adzan, imsak } (aktif) atau null (matikan).
+ * want = { cityId|null, adzan, imsak, reminders } (aktif) atau null (matikan).
  * Mengirim ulang ke server bila pilihan berubah atau sudah lebih dari 6 jam.
  * opts.renew = buang langganan browser lama dan buat yang baru (bila layanan push menolaknya).
  */
@@ -154,10 +155,10 @@ async function doSync(want, { force = false, renew = false } = {}) {
   if (renew) await unsubscribeHere();
   const sub = await ensureSubscription(cfg.publicKey);
   const json = sub.toJSON();
-  const sig = `${json.endpoint}|${want.cityId}|${want.adzan ? 1 : 0}|${want.imsak ? 1 : 0}`;
+  const sig = `${json.endpoint}|${want.cityId}|${want.adzan ? 1 : 0}|${want.imsak ? 1 : 0}|${want.reminders ? 1 : 0}`;
   const prev = readSync();
   if (!force && !renew && prev?.sig === sig && Date.now() - prev.at < RESYNC_MS) return { state: 'active', at: prev.at, cityId: want.cityId, last: prev.last ?? null };
-  const res = await api('subscription', { method: 'POST', body: { subscription: { endpoint: json.endpoint, keys: json.keys }, cityId: want.cityId, adzan: want.adzan, imsak: want.imsak } });
+  const res = await api('subscription', { method: 'POST', body: { subscription: { endpoint: json.endpoint, keys: json.keys }, cityId: want.cityId, adzan: want.adzan, imsak: want.imsak, reminders: Boolean(want.reminders) } });
   const at = Date.now();
   const last = res?.last ?? null;
   writeSync({ sig, at, cityId: want.cityId, last });
@@ -194,4 +195,11 @@ export async function sendTestPush() {
   );
   err.code = r?.result ?? 'error';
   throw err;
+}
+
+/** Kirim daftar pengingat ibadah perangkat ini ke server (mengganti daftar sebelumnya). */
+export async function uploadReminders(items) {
+  const sub = await currentSubscription();
+  if (!sub) throw new Error('Perangkat ini belum berlangganan notifikasi.');
+  return api('reminders', { method: 'POST', body: { endpoint: sub.endpoint, items } });
 }

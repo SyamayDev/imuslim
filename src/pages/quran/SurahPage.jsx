@@ -11,6 +11,7 @@ import {
   Share2,
   SlidersHorizontal,
   Star,
+  TrendingUp,
 } from 'lucide-react';
 import { startTransition, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -28,6 +29,7 @@ import { useShare } from '../../hooks/useShare.js';
 import { getSurah, getSurahMeta, getTafsir, isValidSurahNumber, QARI } from '../../services/api/quran.js';
 import { useStore } from '../../utils/storage.js';
 import { toggleFavorite } from '../../features/quran/actions.js';
+import { useReadingTracker } from '../../features/quran/useReadingTracker.js';
 import './quran.css';
 
 const BASMALAH = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ';
@@ -132,6 +134,8 @@ function SurahReader({ n, meta }) {
   const playingAyah = playing && playing.key.startsWith(`${n}:`) && !playing.key.endsWith(':full') ? Number(playing.key.split(':')[1]) : null;
   const playingFull = playing?.key === `${n}:full`;
   const isPlaying = audioState.status === 'playing' || audioState.status === 'loading';
+  // Quran Streak: ayat tercatat hanya bila benar-benar dibaca/didengarkan (lihat useReadingTracker).
+  const markRead = useReadingTracker({ surah: n, ayahs: surah?.ayahs ?? null, rendered: Math.min(limit, total), playingAyah, audioStatus: playing ? audioState.status : null });
 
   // Ikuti bacaan: gulir ke ayat yang sedang diputar.
   const lastScrolled = useRef(null);
@@ -286,6 +290,7 @@ function SurahReader({ n, meta }) {
                 highlighted={highlight === a.number}
                 hasAudio={ayahTracks.some((t) => t.key === `${n}:${a.number}`)}
                 onPlay={() => playFromAyah(a.number)}
+                onMarkRead={markRead}
               />
             ))}
           </ol>
@@ -293,6 +298,10 @@ function SurahReader({ n, meta }) {
           <label className="follow-toggle">
             <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Ikuti ayat yang sedang diputar
           </label>
+          <p className="surah-streak-note">
+            <TrendingUp aria-hidden="true" /> Ayat yang Anda baca (tampil cukup lama di layar) atau dengarkan tercatat di{' '}
+            <Link to="/tilawah">Tilawah & Streak</Link>. Catatan hanya tersimpan di perangkat ini.
+          </p>
 
           <p className="source-note">
             Teks Arab, latin, terjemahan & tafsir: {surah.source === 'equran.id' ? 'equran.id (Kemenag RI)' : 'alquran.cloud (cadangan)'} · Audio:{' '}
@@ -329,7 +338,7 @@ function SurahReader({ n, meta }) {
   );
 }
 
-function AyahItem({ surah, ayah, prefs, bookmarked, isLastRead, active, activePlaying, highlighted, hasAudio, onPlay }) {
+function AyahItem({ surah, ayah, prefs, bookmarked, isLastRead, active, activePlaying, highlighted, hasAudio, onPlay, onMarkRead }) {
   const [tafsirOpen, setTafsirOpen] = useState(false);
   const { copy, share } = useShare();
   const toast = useToast();
@@ -350,6 +359,7 @@ function AyahItem({ surah, ayah, prefs, bookmarked, isLastRead, active, activePl
   };
   const markLastRead = () => {
     quranStore.set((q) => ({ ...q, lastRead: { surah: surah.number, ayah: ayah.number, surahLatin: surah.latin, at: Date.now() } }));
+    onMarkRead?.(ayah.number);
     toast.show(`Ditandai terakhir dibaca: ayat ${ayah.number}`, { type: 'info', duration: 1800 });
   };
 

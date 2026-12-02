@@ -1,6 +1,8 @@
 // Menjaga langganan push di server selalu sesuai pilihan pengguna (kota, adzan, imsak),
 // plus status bersama untuk UI. Dipasang sekali di AppShell (lewat PrayerAlarm).
 import { useEffect, useSyncExternalStore } from 'react';
+import { reminderStore } from '../../app/stores.js';
+import { useStore } from '../../utils/storage.js';
 import { checkPushStatus, syncPush } from './push.js';
 
 let status = { state: 'idle' };
@@ -23,9 +25,16 @@ export function usePushStatus() {
   );
 }
 
-/** Pilihan pengguna → keinginan langganan (null = matikan). */
-export function pushWant(prefs) {
-  return prefs.adzanNotify && prefs.cityId && (prefs.adzanEnabled || prefs.imsakAlert) ? { cityId: prefs.cityId, adzan: prefs.adzanEnabled, imsak: prefs.imsakAlert } : null;
+/**
+ * Pilihan pengguna → keinginan langganan (null = matikan).
+ * Adzan/imsak butuh kota + "notifikasi walau ditutup"; pengingat ibadah (puasa, tilawah,
+ * dzikir) cukup diaktifkan di halaman Pengingat — izin notifikasi diminta saat itu.
+ */
+export function pushWant(prefs, rem = reminderStore.get()) {
+  const prayer = Boolean(prefs.adzanNotify && prefs.cityId && (prefs.adzanEnabled || prefs.imsakAlert));
+  const reminders = Boolean(rem?.enabled);
+  if (!prayer && !reminders) return null;
+  return { cityId: prayer ? prefs.cityId : null, adzan: prayer && prefs.adzanEnabled, imsak: prayer && prefs.imsakAlert, reminders };
 }
 
 /** Sinkronkan sekarang (dipanggil juga langsung dari tombol pengaturan dengan force). */
@@ -60,13 +69,14 @@ export async function verifyPush(want) {
 }
 
 export function usePushSync(prefs) {
-  const want = pushWant(prefs);
-  const key = want ? `${want.cityId}|${want.adzan}|${want.imsak}` : 'off';
+  const rem = useStore(reminderStore);
+  const want = pushWant(prefs, rem);
+  const key = want ? JSON.stringify(want) : 'off';
   useEffect(() => {
     // Service worker hanya ada di build produksi web; aplikasi Android memakai alarm native.
     if (!import.meta.env.PROD || __NATIVE__) return undefined;
     const t = setTimeout(async () => {
-      const want = key === 'off' ? null : { cityId: key.split('|')[0], adzan: key.split('|')[1] === 'true', imsak: key.split('|')[2] === 'true' };
+      const want = key === 'off' ? null : JSON.parse(key);
       const r = await runPushSync(want);
       if (r.state === 'active') verifyPush(want);
     }, 1200);

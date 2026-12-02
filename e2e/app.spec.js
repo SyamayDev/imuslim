@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+
+// Feed kanal kajian (rekaman feed YouTube asli) — tes tidak bergantung pada status deploy API.
+const KAJIAN_FEED = JSON.parse(readFileSync(new URL('./fixtures/kajian-feed.json', import.meta.url), 'utf8'));
 
 /** Buka halaman lalu tunggu React selesai hydrate (JS dimuat setelah cat pertama). */
 async function open(page, path) {
@@ -20,6 +24,13 @@ const ROUTES = [
   ['zakat/', /Kalkulator Zakat/],
   ['pengaturan/', /Pengaturan/],
   ['tentang/', /Tentang iMuslim/],
+  ['hari-ini/', /Hari Ini/],
+  ['puasa/', /Kalender Puasa/],
+  ['tilawah/', /Tilawah & Streak/],
+  ['kajian/', /Kajian Islam/],
+  ['buku/', /Perpustakaan Buku/],
+  ['tasbih/', /Tasbih Digital/],
+  ['pengingat/', /Pengingat & Notifikasi/],
   // Halaman detail dengan isi yang ikut diprerender (data API saat build).
   ['doa/equran/2/', /Doa Sebelum Tidur 2/],
   ['hadits/arbain/1/', /Amalan Bergantung pada Niat/],
@@ -43,6 +54,8 @@ test.describe('route & refresh', () => {
   for (const [path, heading] of ROUTES) {
     test(`/${path} terbuka langsung (HTTP 200), bisa di-refresh, tanpa error`, async ({ page }) => {
       const errors = watchErrors(page);
+      await page.route('**/api/kajian/feed/', (r) => r.fulfill({ json: KAJIAN_FEED }));
+      await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 204, body: '' }));
       const res = await page.goto(path);
       expect(res.status()).toBe(200);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
@@ -128,7 +141,7 @@ test.describe('responsif', () => {
     test(`tanpa scroll horizontal di lebar ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       // Termasuk halaman detail yang memuat teks panjang dari API (tautan sumber doa, hadits, ayat).
-      for (const path of ['', 'quran/', 'quran/1/', 'quran/2/', 'sholat/', 'doa/', 'doa/equran/2/', 'hadits/', 'hadits/arbain/1/', 'kalender/', 'kiblat/', 'zakat/', 'pengaturan/', 'tentang/']) {
+      for (const path of ['', 'quran/', 'quran/1/', 'quran/2/', 'sholat/', 'doa/', 'doa/equran/2/', 'hadits/', 'hadits/arbain/1/', 'kalender/', 'kiblat/', 'zakat/', 'pengaturan/', 'tentang/', 'hari-ini/', 'puasa/', 'tilawah/', 'kajian/', 'buku/', 'tasbih/', 'pengingat/']) {
         await open(page, path);
         await page.waitForLoadState('networkidle');
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

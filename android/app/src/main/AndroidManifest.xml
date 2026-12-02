@@ -39,6 +39,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- Pengingat ibadah (puasa, tilawah, dzikir): rantai alarm terpisah dari adzan.
+             Dipasang ulang setelah restart oleh AdzanReceiver. Tidak diekspor. -->
+        <receiver
+            android:name=".adzan.ReminderReceiver"
+            android:exported="false" />
+
         <!-- Pemutar adzan (layanan latar depan, jenis pemutaran media). -->
         <service
             android:name=".adzan.AdzanService"

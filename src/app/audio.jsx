@@ -4,18 +4,26 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
  * Satu-satunya pemutar audio aplikasi. Semua audio (murattal surah, per-ayat, adzan)
  * lewat sini sehingga tidak pernah ada dua audio yang berbunyi bersamaan.
  *
- * queue = { id, kind: 'quran' | 'adzan', title, owner, tracks: [{ key, src, title, subtitle }] }
+ * queue = { id, kind: 'quran' | 'adzan', title, owner, tracks: [{ key, src, title, subtitle, volume? }] }
+ * volume (0–1) hanya mengatur pemutar iMuslim ini, bukan volume perangkat/browser.
  */
 const ControlsContext = createContext(null);
 const StateContext = createContext(null);
 
 const IDLE = { queue: null, index: 0, status: 'idle', current: 0, duration: 0, error: '' };
+// Berapa kali trek diulang setelah selesai (mode '3' = diputar 3× total).
+const REPEAT_TIMES = { off: 0, 3: 2, loop: Number.POSITIVE_INFINITY };
+const clampVolume = (v) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1);
 const ICON = `${import.meta.env.BASE_URL}icons/icon-512.png`;
 
 export function AudioProvider({ children }) {
   const audioRef = useRef(null);
   const queueRef = useRef(null);
   const indexRef = useRef(0);
+  // Murattal: ulangi trek (ayat) N kali / terus, dan timer tidur. Tidak berlaku untuk adzan.
+  const repeatRef = useRef({ mode: 'off', left: 0 });
+  const sleepTimer = useRef(null);
+  const [extras, setExtras] = useState({ repeat: 'off', sleepAt: null, sleepMin: null });
   const [state, setState] = useState(IDLE);
 
   const getAudio = useCallback(() => {
@@ -33,8 +41,10 @@ export function AudioProvider({ children }) {
       const track = queue?.tracks[index];
       if (!track) return;
       indexRef.current = index;
+      repeatRef.current.left = REPEAT_TIMES[repeatRef.current.mode];
       const audio = getAudio();
       audio.src = track.src;
+      audio.volume = clampVolume(track.volume);
       audio.currentTime = 0;
       setState((s) => ({ ...s, queue, index, status: 'loading', current: 0, duration: 0, error: '' }));
       if ('mediaSession' in navigator && typeof window.MediaMetadata === 'function') {
@@ -69,9 +79,33 @@ export function AudioProvider({ children }) {
     }
     queueRef.current = null;
     indexRef.current = 0;
+    clearTimeout(sleepTimer.current);
+    setExtras((x) => (x.sleepAt ? { ...x, sleepAt: null, sleepMin: null } : x));
     setState(IDLE);
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
   }, []);
+
+  /** Ulangi trek murattal: 'off' | '3' (diputar 3×) | 'loop' (terus). */
+  const setRepeat = useCallback((mode) => {
+    const m = REPEAT_TIMES[mode] === undefined ? 'off' : mode;
+    repeatRef.current = { mode: m, left: REPEAT_TIMES[m] };
+    setExtras((x) => ({ ...x, repeat: m }));
+  }, []);
+
+  /** Timer tidur: hentikan murattal setelah N menit (null = matikan). */
+  const setSleep = useCallback(
+    (minutes) => {
+      clearTimeout(sleepTimer.current);
+      if (!minutes) {
+        setExtras((x) => ({ ...x, sleepAt: null, sleepMin: null }));
+        return;
+      }
+      const at = Date.now() + minutes * 60000;
+      sleepTimer.current = setTimeout(stop, minutes * 60000);
+      setExtras((x) => ({ ...x, sleepAt: at, sleepMin: minutes }));
+    },
+    [stop],
+  );
 
   const playQueue = useCallback(
     (queue, startIndex = 0) => {
@@ -115,6 +149,11 @@ export function AudioProvider({ children }) {
     if (audio && Number.isFinite(seconds)) audio.currentTime = Math.max(0, seconds);
   }, []);
 
+  /** Ubah volume trek yang sedang diputar (mis. slider volume adzan saat uji suara). */
+  const setVolume = useCallback((v) => {
+    if (audioRef.current) audioRef.current.volume = clampVolume(v);
+  }, []);
+
   const skip = useCallback((delta) => {
     const audio = audioRef.current;
     if (audio && Number.isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, Math.max(0, audio.currentTime + delta));
@@ -134,6 +173,13 @@ export function AudioProvider({ children }) {
       durationchange: () => setState((s) => ({ ...s, duration: Number.isFinite(audio.duration) ? audio.duration : 0 })),
       ended: () => {
         const q = queueRef.current;
+        const rep = repeatRef.current;
+        if (q?.kind === 'quran' && rep.left > 0) {
+          rep.left -= 1;
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+          return;
+        }
         if (q && indexRef.current < q.tracks.length - 1) loadTrack(indexRef.current + 1);
         else setState((s) => ({ ...s, status: 'ended', current: s.duration }));
       },
@@ -165,11 +211,17 @@ export function AudioProvider({ children }) {
     return () => ['play', 'pause', 'nexttrack', 'previoustrack', 'stop'].forEach((a) => set(a, null));
   }, [toggle, next, prev, stop]);
 
-  const controls = useMemo(() => ({ playQueue, toggle, next, prev, stop, seek, skip }), [playQueue, toggle, next, prev, stop, seek, skip]);
+  useEffect(() => () => clearTimeout(sleepTimer.current), []);
+
+  const controls = useMemo(
+    () => ({ playQueue, toggle, next, prev, stop, seek, skip, setVolume, setRepeat, setSleep }),
+    [playQueue, toggle, next, prev, stop, seek, skip, setVolume, setRepeat, setSleep],
+  );
+  const value = useMemo(() => ({ ...state, ...extras }), [state, extras]);
 
   return (
     <ControlsContext.Provider value={controls}>
-      <StateContext.Provider value={state}>{children}</StateContext.Provider>
+      <StateContext.Provider value={value}>{children}</StateContext.Provider>
     </ControlsContext.Provider>
   );
 }

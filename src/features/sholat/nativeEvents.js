@@ -30,5 +30,7 @@ export function nativeConfig(prefs, schedules, fromIso) {
     tz,
     offsetHours: TIMEZONES[tz]?.offset ?? 7,
     events: enabled ? nativeEvents(schedules, fromIso) : [],
+    // Volume relatif pemutar adzan native (0,1–1); volume sistem HP tidak diubah.
+    volumes: { ...prefs.adzanVolume },
   };
 }

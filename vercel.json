@@ -96,7 +96,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), payment=(), usb=(), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), fullscreen=(self)"
+          "value": "camera=(), payment=(), usb=(), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), fullscreen=(self \"https://www.youtube-nocookie.com\")"
         },
         {
           "key": "Strict-Transport-Security",

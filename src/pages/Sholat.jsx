@@ -8,6 +8,7 @@ import { PageHeader, SourceNote } from '../components/ui/Content.jsx';
 import { DataNotice, EmptyState, ErrorState, LoadingBlock } from '../components/ui/Status.jsx';
 import { SwitchRow } from '../components/ui/Switch.jsx';
 import { useToast } from '../components/ui/Toast.jsx';
+import { AdzanVolume } from '../features/sholat/AdzanVolume.jsx';
 import { CityPicker } from '../features/sholat/CityPicker.jsx';
 import { NativeAdzanSettings } from '../features/sholat/NativeAdzanSettings.jsx';
 import { isIosBrowserTab, pushSupported, sendTestPush } from '../features/sholat/push.js';
@@ -301,7 +302,8 @@ function AdzanSettings({ prefs }) {
   const toggleNotify = async (on) => {
     if (!on) {
       set({ adzanNotify: false });
-      runPushSync(null);
+      // Pengingat ibadah lain (puasa, tilawah, dzikir) tetap berlangganan bila dinyalakan.
+      runPushSync(pushWant({ ...prefs, adzanNotify: false }));
       return undefined;
     }
     if (!notifSupported) return toast.show('Browser ini tidak mendukung notifikasi.', { type: 'error' });
@@ -398,6 +400,7 @@ function AdzanSettings({ prefs }) {
           <p className="muted">Nama menu berbeda di tiap merek HP, dan sebagian HP tidak mengizinkan suara khusus per aplikasi. iPhone memakai suara notifikasi bawaan.</p>
         </details>
       )}
+      <AdzanVolume prefs={prefs} />
       <div className="adzan-preview">
         <span className="field__label">
           <Volume2 aria-hidden="true" width={16} height={16} /> Dengarkan contoh

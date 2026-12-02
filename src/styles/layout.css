@@ -679,3 +679,38 @@
   text-align: center;
   line-height: 1.2;
 }
+
+/* Ulangi ayat & timer tidur pada pemutar murattal */
+.player__actions .icon-btn {
+  position: relative;
+}
+.player__actions .icon-btn.is-active {
+  background: color-mix(in srgb, var(--hero-ink) 18%, transparent);
+}
+.player__badge {
+  position: absolute;
+  right: 1px;
+  bottom: 2px;
+  font-size: 0.625rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+/* Ponsel sempit: pemutar murattal punya 4–5 tombol → tombol pindah ke baris kedua,
+   judul & waktu tetap terbaca. */
+@media (max-width: 420px) {
+  .player--extra {
+    grid-template-columns: auto 1fr;
+    row-gap: 4px;
+  }
+  .player--extra .player__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+  .player--extra .player__actions .hide-xs {
+    display: inline-flex;
+  }
+  .app.has-player:has(.player--extra) .app__main {
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 148px);
+  }
+}

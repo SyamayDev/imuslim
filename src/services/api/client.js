@@ -66,12 +66,14 @@ function rawFetchJson(url, timeout) {
       if (!res.ok) {
         const retryAfter = Number(res.headers.get('retry-after')) || null;
         let kind = classifyStatus(res.status);
+        const body = await res.json().catch(() => null);
         // Beberapa API (mis. myQuran) menjawab "data tidak ada" dengan HTTP 400 + {status:false}.
-        if (kind === ERROR_KIND.HTTP) {
-          const body = await res.json().catch(() => null);
-          if (body && body.status === false && /not\s*found|tidak\s*ditemukan/i.test(String(body.message ?? ''))) kind = ERROR_KIND.NOT_FOUND;
-        }
-        throw new ApiError(kind, `HTTP ${res.status}`, { status: res.status, url, retryAfter });
+        if (kind === ERROR_KIND.HTTP && body && body.status === false && /not\s*found|tidak\s*ditemukan/i.test(String(body.message ?? ''))) kind = ERROR_KIND.NOT_FOUND;
+        const error = new ApiError(kind, `HTTP ${res.status}`, { status: res.status, url, retryAfter });
+        // API iMuslim sendiri (api/) menyertakan kode & pesan, mis. { code: 'not-configured' }.
+        if (body && typeof body.code === 'string') error.code = body.code;
+        if (body && typeof body.error === 'string') error.serverMessage = body.error.slice(0, 200);
+        throw error;
       }
       try {
         return await res.json();
@@ -118,7 +120,8 @@ export async function fetchJson(url, { timeout = DEFAULT_TIMEOUT, retries = 1, v
       }
     } catch (error) {
       if (isAbortError(error)) throw error;
-      const canRetry = error instanceof ApiError && RETRYABLE.has(error.kind) && attempt < retries;
+      // Error berkode (mis. layanan belum dikonfigurasi) bersifat tetap → tidak dicoba ulang.
+      const canRetry = error instanceof ApiError && RETRYABLE.has(error.kind) && !error.code && attempt < retries;
       if (!canRetry) throw error;
       attempt += 1;
       await sleep(450 * attempt, signal);

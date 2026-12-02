@@ -79,10 +79,10 @@ export function PrayerAlarm() {
         id,
         kind: 'adzan',
         title: 'Pengingat waktu sholat',
-        tracks: [{ key, src, title: key === 'imsak' ? 'Waktu imsak telah tiba' : `Adzan ${label}`, subtitle: prefs.cityName }],
+        tracks: [{ key, src, title: key === 'imsak' ? 'Waktu imsak telah tiba' : `Adzan ${label}`, subtitle: prefs.cityName, volume: prefs.adzanVolume[key] ?? 1 }],
       });
     },
-    [audio, prefs.cityName],
+    [audio, prefs.cityName, prefs.adzanVolume],
   );
 
   // Notifikasi diketuk saat iMuslim tertutup → parameter URL.
@@ -130,7 +130,8 @@ export function PrayerAlarm() {
   }, [enabled, schedule.days, schedule.tz, now, prefs.adzanEnabled, prefs.imsakAlert]);
 
   const fresh = alert && now - alert.at < SOUND_WINDOW;
-  const pushActive = Boolean(pushWant(prefs)) && pushStatus.state === 'active';
+  const want = pushWant(prefs);
+  const pushActive = Boolean(want && (want.adzan || want.imsak)) && pushStatus.state === 'active';
 
   useEffect(() => {
     if (__NATIVE__) return; // alarm native yang memutar adzan

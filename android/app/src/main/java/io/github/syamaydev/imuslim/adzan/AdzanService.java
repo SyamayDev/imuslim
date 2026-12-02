@@ -170,6 +170,9 @@ public class AdzanService extends Service {
             player.setAudioAttributes(attrs);
             player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+            // Volume pilihan pengguna, relatif terhadap volume alarm HP (volume sistem tidak diubah).
+            float vol = AdzanStore.load(this).volume(key);
+            player.setVolume(vol, vol);
             player.setOnCompletionListener((mp) -> finish(true));
             player.setOnErrorListener((mp, what, extra) -> {
                 Log.w(TAG, "MediaPlayer error " + what + "/" + extra);

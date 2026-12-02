@@ -29,6 +29,8 @@ public class AdzanReceiver extends BroadcastReceiver {
         new Thread(() -> {
             try {
                 AdzanScheduler.scheduleNext(ctx);
+                // Pengingat ibadah memakai rantai alarm terpisah; ikut dipasang ulang.
+                ReminderScheduler.scheduleNext(ctx);
                 if (ScheduleRefresher.refreshIfNeeded(ctx)) AdzanScheduler.scheduleNext(ctx);
             } catch (Exception e) {
                 Log.e(TAG, "Gagal memasang ulang alarm", e);

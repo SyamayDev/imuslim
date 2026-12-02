@@ -16,6 +16,13 @@ export const PAGES = {
   Zakat: lazyPage(() => import('../pages/Zakat.jsx')),
   Pengaturan: lazyPage(() => import('../pages/Pengaturan.jsx')),
   Tentang: lazyPage(() => import('../pages/Tentang.jsx')),
+  HariIni: lazyPage(() => import('../pages/HariIni.jsx')),
+  Puasa: lazyPage(() => import('../pages/Puasa.jsx')),
+  Tilawah: lazyPage(() => import('../pages/Tilawah.jsx')),
+  Kajian: lazyPage(() => import('../pages/Kajian.jsx')),
+  Buku: lazyPage(() => import('../pages/Buku.jsx')),
+  Tasbih: lazyPage(() => import('../pages/Tasbih.jsx')),
+  Pengingat: lazyPage(() => import('../pages/Pengingat.jsx')),
   NotFound: lazyPage(() => import('../pages/NotFound.jsx')),
 };
 
@@ -43,6 +50,20 @@ export function pageForPath(path) {
       return PAGES.Pengaturan;
     case 'tentang':
       return PAGES.Tentang;
+    case 'hari-ini':
+      return PAGES.HariIni;
+    case 'puasa':
+      return PAGES.Puasa;
+    case 'tilawah':
+      return PAGES.Tilawah;
+    case 'kajian':
+      return PAGES.Kajian;
+    case 'buku':
+      return PAGES.Buku;
+    case 'tasbih':
+      return PAGES.Tasbih;
+    case 'pengingat':
+      return PAGES.Pengingat;
     default:
       return PAGES.NotFound;
   }

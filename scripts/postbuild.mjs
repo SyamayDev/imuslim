@@ -88,6 +88,37 @@ export const ROUTES = [
   },
   { path: '/pengaturan', title: 'Pengaturan · iMuslim', description: 'Atur tema, ukuran teks Arab, qari, kota jadwal sholat, pengingat adzan, dan data lokal iMuslim.' },
   { path: '/tentang', title: 'Tentang & Sumber Data · iMuslim', description: 'Tentang iMuslim, sumber data API yang dipakai, metode perhitungan, privasi, dan kredit.' },
+  {
+    path: '/hari-ini',
+    title: 'Hari Ini — Teman Ibadah Harian · iMuslim',
+    description: 'Ringkasan ibadah hari ini: waktu sholat berikutnya, dzikir pagi & petang, puasa, target tilawah, kajian pilihan, dan checklist ibadah yang bisa disesuaikan.',
+  },
+  {
+    path: '/puasa',
+    title: 'Kalender Puasa Sunnah · iMuslim',
+    description: 'Kalender puasa sunnah: Senin & Kamis, Ayyamul Bidh, puasa Nabi Daud, Arafah, Tasua & Asyura, enam hari Syawal, qadha, dan jadwal pribadi, lengkap dengan pengingat.',
+  },
+  {
+    path: '/tilawah',
+    title: "Tilawah & Quran Streak · iMuslim",
+    description: "Bangun kebiasaan membaca Al-Qur'an: streak harian, target ayat atau halaman, grafik mingguan & bulanan, kalender aktivitas, dan rencana khatam.",
+  },
+  {
+    path: '/kajian',
+    title: 'Kajian Islam · iMuslim',
+    description: 'Temukan kajian dan ceramah Islam di YouTube berdasarkan topik: aqidah, fiqih, tata cara sholat, tafsir, hadits, sirah, akhlak, keluarga, dan lainnya.',
+  },
+  {
+    path: '/buku',
+    title: 'Perpustakaan Buku Keislaman · iMuslim',
+    description: 'Temukan buku keislaman dari katalog Open Library dengan label ketersediaan yang jujur: bisa dibaca penuh, pinjam digital, atau informasi katalog.',
+  },
+  { path: '/tasbih', title: 'Tasbih Digital · iMuslim', description: 'Penghitung dzikir digital dengan target, getaran opsional, dan riwayat harian yang tersimpan di perangkat.' },
+  {
+    path: '/pengingat',
+    title: 'Pengingat & Notifikasi · iMuslim',
+    description: 'Atur pengingat puasa, sahur, berbuka, tilawah harian, target bacaan, dan dzikir pagi-petang dengan jam tenang — untuk web, PWA, dan aplikasi Android.',
+  },
 ];
 
 const LEGACY = [
@@ -154,6 +185,13 @@ function pageModuleFor(path) {
     zakat: 'src/pages/Zakat.jsx',
     pengaturan: 'src/pages/Pengaturan.jsx',
     tentang: 'src/pages/Tentang.jsx',
+    'hari-ini': 'src/pages/HariIni.jsx',
+    puasa: 'src/pages/Puasa.jsx',
+    tilawah: 'src/pages/Tilawah.jsx',
+    kajian: 'src/pages/Kajian.jsx',
+    buku: 'src/pages/Buku.jsx',
+    tasbih: 'src/pages/Tasbih.jsx',
+    pengingat: 'src/pages/Pengingat.jsx',
   };
   return map[a] ?? null;
 }

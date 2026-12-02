@@ -1,5 +1,12 @@
-import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
+import { Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, Timer, X } from 'lucide-react';
 import { currentTrack, useAudioControls, useAudioState } from '../../app/audio.jsx';
+
+// Ulangi ayat: mati → 3× → terus → mati. Timer tidur: 15 → 30 → 60 menit → mati.
+const NEXT_REPEAT = { off: '3', 3: 'loop', loop: 'off' };
+const REPEAT_LABEL = { off: 'Ulangi ayat: mati. Tekan untuk mengulang 3 kali', 3: 'Ulangi ayat 3 kali. Tekan untuk mengulang terus', loop: 'Ulangi ayat terus. Tekan untuk mematikan' };
+const SLEEP_STEPS = [15, 30, 60];
+const nextSleep = (min) => (min ? (SLEEP_STEPS[SLEEP_STEPS.indexOf(min) + 1] ?? null) : SLEEP_STEPS[0]);
+const clock = (ms) => new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
 const fmt = (sec) => {
   if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -18,9 +25,10 @@ export function AudioPlayerBar() {
   const loading = state.status === 'loading';
   const pct = state.duration > 0 ? Math.min(100, (state.current / state.duration) * 100) : 0;
   const multi = state.queue.tracks.length > 1;
+  const quran = state.queue.kind === 'quran';
 
   return (
-    <section className="player" aria-label="Pemutar audio">
+    <section className={`player ${quran ? 'player--extra' : ''}`} aria-label="Pemutar audio">
       <button type="button" className="player__play" onClick={controls.toggle} aria-label={playing ? 'Jeda' : 'Putar'}>
         {loading ? <span className="spinner" aria-hidden="true" /> : playing ? <Pause /> : <Play />}
       </button>
@@ -62,6 +70,30 @@ export function AudioPlayerBar() {
             </button>
             <button type="button" className="icon-btn" onClick={controls.next} aria-label="Berikutnya" disabled={state.index >= state.queue.tracks.length - 1}>
               <SkipForward />
+            </button>
+          </>
+        )}
+        {quran && (
+          <>
+            <button
+              type="button"
+              className={`icon-btn ${state.repeat !== 'off' ? 'is-active' : ''}`}
+              onClick={() => controls.setRepeat(NEXT_REPEAT[state.repeat])}
+              aria-label={REPEAT_LABEL[state.repeat]}
+              title={REPEAT_LABEL[state.repeat]}
+            >
+              {state.repeat === 'off' ? <Repeat /> : <Repeat1 />}
+              {state.repeat === '3' && <span className="player__badge">3×</span>}
+            </button>
+            <button
+              type="button"
+              className={`icon-btn ${state.sleepAt ? 'is-active' : ''}`}
+              onClick={() => controls.setSleep(nextSleep(state.sleepMin))}
+              aria-label={state.sleepAt ? `Timer tidur ${state.sleepMin} menit, berhenti pukul ${clock(state.sleepAt)}. Tekan untuk mengubah` : 'Pasang timer tidur 15 menit'}
+              title={state.sleepAt ? `Berhenti pukul ${clock(state.sleepAt)}` : 'Timer tidur'}
+            >
+              <Timer />
+              {state.sleepAt && <span className="player__badge">{state.sleepMin}</span>}
             </button>
           </>
         )}

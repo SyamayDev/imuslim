@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Kalender puasa — memakai pola grid Kalender (kalender.css).
+   Penanda jenis puasa: titik berwarna + teks/ikon (tidak hanya warna).
+   ========================================================================== */
+
+/* Palet kategorikal 8 slot (urutan tetap), divalidasi dengan validator palet dataviz terhadap
+   permukaan iMuslim (#fffdf8 terang / #161f1b gelap): CVD ΔE ≥ 8,4, normal ≥ 19,3. Tiga warna
+   terang < 3:1 → selalu disertai label teks (legenda, panel detail, daftar puasa berikutnya). */
+:root {
+  --fast-1: #2a78d6; /* Senin–Kamis */
+  --fast-2: #eb6834; /* Ayyamul Bidh */
+  --fast-3: #1baf7a; /* Daud */
+  --fast-4: #eda100; /* Arafah */
+  --fast-5: #e87ba4; /* Tasua & Asyura */
+  --fast-6: #008300; /* Syawal */
+  --fast-7: #6250d6; /* Qadha */
+  --fast-8: #e34948; /* Pribadi */
+}
+:root[data-theme='dark'] {
+  --fast-1: #3987e5;
+  --fast-2: #d95926;
+  --fast-3: #199e70;
+  --fast-4: #c98500;
+  --fast-5: #d55181;
+  --fast-6: #008300;
+  --fast-7: #9085e9;
+  --fast-8: #e66767;
+}
+
+.puasa-layout {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .puasa-layout {
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+    align-items: start;
+  }
+}
+.puasa-cal {
+  padding: clamp(14px, 3vw, 24px);
+}
+.puasa-side,
+.puasa-settings {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.puasa-settings {
+  margin-top: 16px;
+}
+@media (min-width: 900px) {
+  .puasa-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.puasa-grid {
+  margin-top: 12px;
+}
+.puasa-hint {
+  font-size: var(--fs-sm);
+  margin: 4px 0 12px;
+}
+
+.fast-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fast-tone, var(--ink-3));
+}
+.fast-tone-1 { --fast-tone: var(--fast-1); }
+.fast-tone-2 { --fast-tone: var(--fast-2); }
+.fast-tone-3 { --fast-tone: var(--fast-3); }
+.fast-tone-4 { --fast-tone: var(--fast-4); }
+.fast-tone-5 { --fast-tone: var(--fast-5); }
+.fast-tone-6 { --fast-tone: var(--fast-6); }
+.fast-tone-7 { --fast-tone: var(--fast-7); }
+.fast-tone-8 { --fast-tone: var(--fast-8); }
+.fast-dot.is-blocked {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--fast-tone);
+}
+.fast-marks {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+}
+.kal-day.is-selected .fast-dot {
+  box-shadow: 0 0 0 1.5px var(--on-brand);
+}
+.fast-ban {
+  width: 12px;
+  height: 12px;
+  color: var(--danger);
+}
+.kal-day.is-selected .fast-ban,
+.kal-day.is-selected .fast-done {
+  color: var(--on-brand);
+}
+.fast-done {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 12px;
+  height: 12px;
+  color: var(--success);
+}
+.fast-ban--legend,
+.fast-done--legend {
+  position: static;
+}
+.kal-day.is-forbidden .kal-day__g {
+  color: var(--danger);
+}
+.kal-day.is-selected.is-forbidden .kal-day__g {
+  color: var(--on-brand);
+}
+.fast-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.fast-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fast-items {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+.fast-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.fast-item > .fast-dot {
+  margin-top: 7px;
+}
+.fast-item.is-blocked {
+  opacity: 0.8;
+}
+.fast-item__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.fast-item__note {
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--gold);
+}
+.fast-item__about {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.fast-refs {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+}
+.fast-refs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-weight: 650;
+}
+.fast-refs svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.fast-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.fast-status__note {
+  margin-top: 8px;
+  font-size: var(--fs-xs);
+}
+.puasa-remind {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.puasa-remind svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--brand-ink);
+}
+
+.qadha-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 20px;
+}
+.qadha-row .input {
+  max-width: 120px;
+}
+.qadha-progress {
+  padding-bottom: 10px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.date-list {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+}
+.date-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+.weekday-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+}
+.weekday-pick legend {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.weekday-pick .chip input {
+  accent-color: var(--brand);
+}
+
+/* Bilah progres generik (target qadha, tilawah) */
+.progress {
+  height: 8px;
+  margin: 8px 0 14px;
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.progress > i {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  transform-origin: left center;
+  transition: transform var(--dur-3) var(--ease-out);
+}

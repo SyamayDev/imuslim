@@ -69,6 +69,24 @@ const SOURCES = [
     fallback: 'Pilih kota / isi koordinat manual',
     note: 'Hanya dipanggil saat pengguna menekan tombol; maks. 1 permintaan/detik.',
   },
+  {
+    feature: 'Kajian (video)',
+    primary: ['Feed resmi YouTube · YouTube Data API v3', 'https://developers.google.com/youtube/v3'],
+    fallback: 'Tautan pencarian langsung ke YouTube',
+    note: 'Diambil lewat server iMuslim (kunci API tidak pernah ada di browser). Diputar dengan pemutar resmi YouTube setelah Anda menekan putar.',
+  },
+  {
+    feature: 'Perpustakaan buku',
+    primary: ['Open Library (Internet Archive)', 'https://openlibrary.org/developers/api'],
+    fallback: 'Data yang pernah dimuat, ditandai “mungkin usang”',
+    note: 'Katalog, sampul, dan status ketersediaan apa adanya; isi buku tidak disimpan atau ditampilkan.',
+  },
+  {
+    feature: 'Halaman mushaf (target tilawah)',
+    primary: ['api.alquran.cloud /v1/meta', 'https://alquran.cloud/api'],
+    fallback: 'Disimpan statis (604 halaman mushaf Madinah)',
+    note: 'Kalender puasa, Quran Streak, dan target dihitung di perangkat; rujukan hadits puasa menautkan ke teks dari sumber data hadits.',
+  },
 ];
 
 export default function Tentang() {

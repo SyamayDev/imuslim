@@ -77,6 +77,7 @@ public class AdzanAlarmPlugin extends Plugin {
         c.tz = tz;
         c.offsetHours = offset;
         c.cityId = cityId;
+        AdzanStore.readVolumes(call.getObject("volumes"), c);
         List<AdzanStore.Event> incoming = AdzanStore.parseEvents(call.getArray("events"));
         if (cityChanged) {
             c.events.clear();
@@ -151,6 +152,34 @@ public class AdzanAlarmPlugin extends Plugin {
         call.resolve(new JSObject().put("at", at));
     }
 
+    /** Ganti daftar pengingat ibadah ({items: [...]}; [] = hapus semua) dan pasang alarm berikutnya. */
+    @PluginMethod
+    public void setReminders(PluginCall call) {
+        Context ctx = getContext();
+        List<ReminderStore.Item> items = ReminderStore.parse(call.getArray("items"), System.currentTimeMillis());
+        ReminderStore.save(ctx, items);
+        ReminderStore.Item next = items.isEmpty() ? null : ReminderScheduler.scheduleNext(ctx);
+        if (items.isEmpty()) ReminderScheduler.cancel(ctx);
+        JSObject r = new JSObject().put("count", items.size());
+        if (next != null) r.put("next", new JSObject().put("id", next.id).put("at", next.at));
+        call.resolve(r);
+    }
+
+    /** Tampilkan satu notifikasi pengingat sekarang (tombol "Kirim notifikasi uji"). */
+    @PluginMethod
+    public void testReminder(PluginCall call) {
+        ReminderStore.Item it = new ReminderStore.Item(
+            "daily_reminder:uji",
+            "daily_reminder",
+            System.currentTimeMillis(),
+            call.getString("title", "Uji pengingat iMuslim"),
+            call.getString("body", "Pengingat ibadah akan tampil seperti ini."),
+            "pengingat/"
+        );
+        Notifications.showReminder(getContext(), it);
+        call.resolve();
+    }
+
     @PluginMethod
     public void stop(PluginCall call) {
         AdzanService.stop(getContext());
@@ -184,6 +213,7 @@ public class AdzanAlarmPlugin extends Plugin {
         if (next != null) o.put("next", new JSObject().put("key", next.key).put("date", next.date).put("time", next.time).put("at", next.at));
         o.put("eventsUntil", c.lastEventAt());
         o.put("playing", AdzanService.playingKey);
+        o.put("reminders", ReminderStore.load(ctx).size());
         o.put("sdk", Build.VERSION.SDK_INT);
         o.put("manufacturer", Build.MANUFACTURER);
         return o;

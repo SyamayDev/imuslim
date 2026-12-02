@@ -21,7 +21,16 @@ export const DEFAULT_PREFS = {
   adzanNotify: false,
   imsakAlert: false,
   name: '',
+  // Volume adzan per waktu + pengumuman imsak, 0,1–1 (slider 10–100%, tidak bisa membisukan).
+  adzanVolume: { subuh: 1, dzuhur: 1, ashar: 1, maghrib: 1, isya: 1, imsak: 1 },
 };
+
+export const VOLUME_KEYS = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya', 'imsak'];
+export function validateVolume(v) {
+  const out = {};
+  for (const k of VOLUME_KEYS) out[k] = Math.round(clampNum(isObj(v) ? (v[k] ?? 1) : 1, 0.1, 1, 1) * 100) / 100;
+  return out;
+}
 
 export function validatePrefs(v) {
   if (!isObj(v)) return DEFAULT_PREFS;
@@ -38,6 +47,7 @@ export function validatePrefs(v) {
     adzanNotify: v.adzanNotify === true,
     imsakAlert: v.imsakAlert === true,
     name: str(v.name, 40).trim(),
+    adzanVolume: validateVolume(v.adzanVolume),
   };
 }
 
@@ -133,4 +143,178 @@ export function validateQiblaLocation(v) {
 }
 export const qiblaStore = createStore('imuslim:qibla', { defaultValue: null, validate: validateQiblaLocation });
 
-export const ALL_STORES = [prefsStore, quranStore, doaStore, haditsStore, eventsStore, qiblaStore];
+
+// ---------- Kalender puasa ----------
+const FASTING_KEYS = ['senin-kamis', 'ayyamul-bidh', 'daud', 'arafah', 'asyura', 'syawal', 'qadha', 'custom'];
+const isoList = (v, max) => (Array.isArray(v) ? [...new Set(v.filter((d) => typeof d === 'string' && ISO.test(d)))].sort().slice(-max) : []);
+export const DEFAULT_FASTING = {
+  shown: Object.fromEntries(FASTING_KEYS.map((k) => [k, true])),
+  daudStart: null,
+  qadhaTarget: 0,
+  qadhaDates: [],
+  custom: [],
+  // Catatan per tanggal: { s: 'done' | 'skip' | 'plan', t: [jenis] } — dipangkas ke 800 tanggal terakhir.
+  log: {},
+};
+export function validateFasting(v) {
+  if (!isObj(v)) return DEFAULT_FASTING;
+  const shown = Object.fromEntries(FASTING_KEYS.map((k) => [k, isObj(v.shown) && v.shown[k] === false ? false : true]));
+  const custom = (Array.isArray(v.custom) ? v.custom : [])
+    .filter((c) => isObj(c) && str(c.name).trim())
+    .map((c) => ({
+      id: str(c.id, 40) || `p-${Math.random().toString(36).slice(2, 8)}`,
+      name: str(c.name, 40).trim(),
+      weekdays: [...new Set((Array.isArray(c.weekdays) ? c.weekdays : []).map((n) => int(n, 0, 6)).filter((n) => n !== null))].sort(),
+      dates: isoList(c.dates, 60),
+    }))
+    .slice(0, 10);
+  const entries = isObj(v.log)
+    ? Object.entries(v.log)
+        .filter(([d, e]) => ISO.test(d) && isObj(e) && ['done', 'skip', 'plan'].includes(e.s))
+        .map(([d, e]) => [d, { s: e.s, t: (Array.isArray(e.t) ? e.t : []).filter((t) => FASTING_KEYS.includes(t)).slice(0, 8) }])
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(-800)
+    : [];
+  return {
+    shown,
+    daudStart: typeof v.daudStart === 'string' && ISO.test(v.daudStart) ? v.daudStart : null,
+    qadhaTarget: int(v.qadhaTarget, 0, 60) ?? 0,
+    qadhaDates: isoList(v.qadhaDates, 120),
+    custom,
+    log: Object.fromEntries(entries),
+  };
+}
+export const fastingStore = createStore('imuslim:fasting', { defaultValue: DEFAULT_FASTING, validate: validateFasting });
+
+// ---------- Pengingat ibadah (satu sistem untuk web, PWA, dan Android) ----------
+const time = (v, fallback) => (typeof v === 'string' && HHMM.test(v) ? v : fallback);
+const slot = (v, on, t) => ({ on: isObj(v) ? v.on === true : on, time: time(isObj(v) ? v.time : null, t) });
+export const DEFAULT_REMINDERS = {
+  enabled: false, // pengguna menekan "Aktifkan pengingat" (izin notifikasi diminta saat itu)
+  fasting: { eve: { on: true, time: '20:30' }, sahur: { on: false, before: 45 }, iftar: { on: true }, mark: { on: false, time: '21:00' }, autoPlan: false },
+  quran: { on: true, time: '19:30', days: [0, 1, 2, 3, 4, 5, 6], extra: { on: false, time: '21:30' } },
+  dhikr: { morning: { on: false, time: '06:30' }, evening: { on: false, time: '16:45' } },
+  quiet: { on: true, from: '22:00', to: '04:00' },
+  maxPerDay: 5,
+};
+export function validateReminders(v) {
+  if (!isObj(v)) return DEFAULT_REMINDERS;
+  const d = DEFAULT_REMINDERS;
+  const f = isObj(v.fasting) ? v.fasting : {};
+  const q = isObj(v.quran) ? v.quran : {};
+  const z = isObj(v.dhikr) ? v.dhikr : {};
+  const quiet = isObj(v.quiet) ? v.quiet : {};
+  const days = Array.isArray(q.days) ? [...new Set(q.days.map((n) => int(n, 0, 6)).filter((n) => n !== null))].sort() : d.quran.days;
+  return {
+    enabled: v.enabled === true,
+    fasting: {
+      eve: slot(f.eve, d.fasting.eve.on, d.fasting.eve.time),
+      sahur: { on: isObj(f.sahur) ? f.sahur.on === true : false, before: int(isObj(f.sahur) ? f.sahur.before : null, 10, 120) ?? 45 },
+      iftar: { on: isObj(f.iftar) ? f.iftar.on !== false : true },
+      mark: slot(f.mark, d.fasting.mark.on, d.fasting.mark.time),
+      autoPlan: f.autoPlan === true,
+    },
+    quran: { on: q.on !== false, time: time(q.time, d.quran.time), days, extra: slot(q.extra, false, d.quran.extra.time) },
+    dhikr: { morning: slot(z.morning, false, d.dhikr.morning.time), evening: slot(z.evening, false, d.dhikr.evening.time) },
+    quiet: { on: quiet.on !== false, from: time(quiet.from, '22:00'), to: time(quiet.to, '04:00') },
+    maxPerDay: int(v.maxPerDay, 1, 8) ?? 5,
+  };
+}
+export const reminderStore = createStore('imuslim:reminders', { defaultValue: DEFAULT_REMINDERS, validate: validateReminders });
+
+// ---------- Target tilawah ----------
+export const DEFAULT_QURAN_GOAL = { unit: 'ayat', amount: 10, khatam: null };
+export function validateQuranGoal(v) {
+  if (!isObj(v)) return DEFAULT_QURAN_GOAL;
+  const unit = v.unit === 'halaman' ? 'halaman' : 'ayat';
+  const amount = int(v.amount, 1, unit === 'halaman' ? 60 : 1000) ?? (unit === 'halaman' ? 1 : 10);
+  const k = v.khatam;
+  const khatam = isObj(k) && int(k.days, 7, 730) !== null && typeof k.start === 'string' && ISO.test(k.start) ? { days: k.days, start: k.start } : null;
+  return { unit, amount, khatam };
+}
+export const quranGoalStore = createStore('imuslim:quran-goal', { defaultValue: DEFAULT_QURAN_GOAL, validate: validateQuranGoal });
+
+// ---------- Kajian (favorit, minat, kajian terakhir) ----------
+const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+const CH_ID = /^UC[A-Za-z0-9_-]{22}$/;
+export function validateVideo(v) {
+  if (!isObj(v) || !YT_ID.test(v.id) || !str(v.title).trim()) return null;
+  return {
+    id: v.id,
+    title: str(v.title, 200).trim(),
+    channel: str(v.channel, 100),
+    channelId: CH_ID.test(v.channelId) ? v.channelId : '',
+    published: str(v.published, 40),
+    savedAt: Number(v.savedAt) || 0,
+  };
+}
+export const DEFAULT_KAJIAN = { favorites: [], interests: [], last: null };
+export function validateKajian(v) {
+  if (!isObj(v)) return DEFAULT_KAJIAN;
+  const favorites = (Array.isArray(v.favorites) ? v.favorites : []).map(validateVideo).filter(Boolean).slice(0, 200);
+  const interests = [...new Set((Array.isArray(v.interests) ? v.interests : []).filter((x) => typeof x === 'string' && /^[a-z-]{2,30}$/.test(x)))].slice(0, 12);
+  const last = validateVideo(v.last);
+  return { favorites, interests, last: last ? { ...last, position: Math.max(0, Math.round(Number(v.last.position) || 0)), at: Number(v.last.at) || 0 } : null };
+}
+export const kajianStore = createStore('imuslim:kajian', { defaultValue: DEFAULT_KAJIAN, validate: validateKajian });
+
+// ---------- Perpustakaan buku ----------
+const OL_WORK = /^OL\d{1,10}W$/;
+export function validateBook(v) {
+  if (!isObj(v) || !OL_WORK.test(v.id) || !str(v.title).trim()) return null;
+  return {
+    id: v.id,
+    title: str(v.title, 200).trim(),
+    authors: (Array.isArray(v.authors) ? v.authors : []).filter((a) => typeof a === 'string').map((a) => a.slice(0, 80)).slice(0, 4),
+    year: int(v.year, 0, 3000),
+    cover: int(v.cover, 1, 1e10),
+    access: ['public', 'borrowable', 'printdisabled', 'no_ebook'].includes(v.access) ? v.access : 'no_ebook',
+    savedAt: Number(v.savedAt) || 0,
+  };
+}
+export const DEFAULT_BOOKS = { favorites: [], wantToRead: [], interests: [] };
+export function validateBooks(v) {
+  if (!isObj(v)) return DEFAULT_BOOKS;
+  const list = (x) => (Array.isArray(x) ? x : []).map(validateBook).filter(Boolean).slice(0, 300);
+  const interests = [...new Set((Array.isArray(v.interests) ? v.interests : []).filter((x) => typeof x === 'string' && /^[a-z-]{2,30}$/.test(x)))].slice(0, 12);
+  return { favorites: list(v.favorites), wantToRead: list(v.wantToRead), interests };
+}
+export const booksStore = createStore('imuslim:buku', { defaultValue: DEFAULT_BOOKS, validate: validateBooks });
+
+// ---------- Tasbih ----------
+export const DEFAULT_TASBIH = { target: 33, vibrate: false, phrase: 'subhanallah' };
+export function validateTasbih(v) {
+  if (!isObj(v)) return DEFAULT_TASBIH;
+  return {
+    target: int(v.target, 1, 10000) ?? 33,
+    vibrate: v.vibrate === true,
+    phrase: ['subhanallah', 'alhamdulillah', 'allahuakbar', 'lailahaillallah', 'istighfar', 'bebas'].includes(v.phrase) ? v.phrase : 'subhanallah',
+  };
+}
+export const tasbihStore = createStore('imuslim:tasbih', { defaultValue: DEFAULT_TASBIH, validate: validateTasbih });
+
+// ---------- Checklist ibadah harian (daftar dapat disesuaikan) ----------
+export const DEFAULT_CHECKLIST = {
+  items: [
+    { id: 'subuh', label: 'Sholat Subuh' },
+    { id: 'dzuhur', label: 'Sholat Dzuhur' },
+    { id: 'ashar', label: 'Sholat Ashar' },
+    { id: 'maghrib', label: 'Sholat Maghrib' },
+    { id: 'isya', label: 'Sholat Isya' },
+    { id: 'dzikir-pagi', label: 'Dzikir pagi' },
+    { id: 'dzikir-petang', label: 'Dzikir petang' },
+    { id: 'sedekah', label: 'Sedekah' },
+  ],
+};
+export function validateChecklist(v) {
+  if (!isObj(v) || !Array.isArray(v.items)) return DEFAULT_CHECKLIST;
+  const seen = new Set();
+  const items = v.items
+    .filter((i) => isObj(i) && /^[a-z0-9-]{2,40}$/.test(String(i.id)) && str(i.label).trim() && !seen.has(i.id) && seen.add(i.id))
+    .map((i) => ({ id: i.id, label: str(i.label, 40).trim() }))
+    .slice(0, 20);
+  return { items };
+}
+export const checklistStore = createStore('imuslim:checklist', { defaultValue: DEFAULT_CHECKLIST, validate: validateChecklist });
+
+export const ALL_STORES = [checklistStore,prefsStore, quranStore, doaStore, haditsStore, eventsStore, qiblaStore, fastingStore, reminderStore, quranGoalStore, kajianStore, booksStore, tasbihStore];

@@ -1,6 +1,7 @@
 import { Database, Download, ExternalLink, Maximize, Moon, Smartphone, Sun, Trash2, Upload } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ALL_COLLECTIONS } from '../app/activity.js';
 import { ALL_STORES, prefsStore } from '../app/stores.js';
 import { setTheme, useResolvedTheme } from '../app/theme.js';
 import { ArabicText, PageHeader } from '../components/ui/Content.jsx';
@@ -131,7 +132,10 @@ export default function Pengaturan() {
           <SwitchRow label="Putar adzan saat masuk waktu" description="Diputar saat iMuslim terbuka. Agar tetap diingatkan saat ditutup, nyalakan notifikasi di halaman Jadwal Sholat." checked={prefs.adzanEnabled} disabled={!prefs.cityId} onChange={(v) => set({ adzanEnabled: v })} />
           <SwitchRow label="Peringatan imsak" checked={prefs.imsakAlert} disabled={!prefs.cityId} onChange={(v) => set({ imsakAlert: v })} />
           <Link to="/sholat" className="section__link" style={{ marginTop: 8 }}>
-            Notifikasi (juga saat iMuslim ditutup) & contoh audio ada di halaman Jadwal Sholat
+            Notifikasi adzan (juga saat iMuslim ditutup), volume, & contoh audio ada di halaman Jadwal Sholat
+          </Link>
+          <Link to="/pengingat" className="section__link" style={{ marginTop: 4 }}>
+            Pengingat puasa, tilawah, & dzikir
           </Link>
         </Section>
 
@@ -233,8 +237,10 @@ function DataSection() {
   const fileRef = useRef(null);
   const [confirm, setConfirm] = useState(false);
 
-  const exportData = () => {
-    const payload = { app: 'iMuslim', version: 1, exportedAt: new Date().toISOString(), data: Object.fromEntries(ALL_STORES.map((s) => [s.key, s.get()])) };
+  const exportData = async () => {
+    // v2: + histori IndexedDB (aktivitas tilawah, checklist ibadah, riwayat kajian & buku).
+    const collections = Object.fromEntries(await Promise.all(ALL_COLLECTIONS.map(async (c) => [c.store, await c.entries()])));
+    const payload = { app: 'iMuslim', version: 2, exportedAt: new Date().toISOString(), data: Object.fromEntries(ALL_STORES.map((s) => [s.key, s.get()])), collections };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -247,13 +253,21 @@ function DataSection() {
 
   const importData = async (file) => {
     try {
-      if (file.size > 2_000_000) throw new Error('File terlalu besar');
+      if (file.size > 8_000_000) throw new Error('File terlalu besar');
       const json = JSON.parse(await file.text());
       if (json?.app !== 'iMuslim' || typeof json.data !== 'object') throw new Error('Bukan file ekspor iMuslim');
       let count = 0;
       for (const store of ALL_STORES) {
         if (store.key in json.data) {
           store.set(json.data[store.key]); // validator store membersihkan data yang tidak valid
+          count += 1;
+        }
+      }
+      // Ekspor versi 1 tidak punya histori; versi 2 menyertakannya (divalidasi per entri).
+      const collections = json.collections && typeof json.collections === 'object' ? json.collections : {};
+      for (const c of ALL_COLLECTIONS) {
+        if (Array.isArray(collections[c.store])) {
+          await c.replaceAll(collections[c.store].filter((e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string'));
           count += 1;
         }
       }
@@ -265,13 +279,18 @@ function DataSection() {
 
   const clearAll = () => {
     ALL_STORES.forEach((s) => s.reset());
+    ALL_COLLECTIONS.forEach((c) => c.clear());
     cacheClear();
     setConfirm(false);
     toast.show('Semua data lokal iMuslim dihapus');
   };
 
   return (
-    <Section id="s-data" title="Data pribadi" description="Bookmark, favorit, doa & hadits tersimpan, acara kalender, dan pengaturan.">
+    <Section
+      id="s-data"
+      title="Data pribadi"
+      description="Bookmark, favorit, doa & hadits tersimpan, acara kalender, catatan puasa, riwayat tilawah & streak, checklist ibadah, tasbih, kajian & buku favorit beserta riwayatnya, pengingat, dan pengaturan."
+    >
       <div className="cluster">
         <button type="button" className="btn btn--sm" onClick={exportData}>
           <Download aria-hidden="true" /> Ekspor
@@ -298,7 +317,7 @@ function DataSection() {
         open={confirm}
         onClose={() => setConfirm(false)}
         title="Hapus semua data lokal?"
-        description="Bookmark, favorit, doa & hadits tersimpan, acara kalender, kota, dan pengaturan akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan."
+        description="Bookmark, favorit, doa & hadits tersimpan, acara kalender, catatan puasa, riwayat tilawah & streak, checklist, riwayat kajian & buku, kota, pengingat, dan pengaturan akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan."
         footer={
           <>
             <button type="button" className="btn" onClick={() => setConfirm(false)}>

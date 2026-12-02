@@ -124,3 +124,67 @@ HTTP 429): **517 lolos validasi**. Satu-satunya yang gagal, **Kota Sofifi (3212)
   (seperti proyek SyamayDev lainnya): workflow mem-build dan mempublikasikan `dist/` ke branch itu setiap push ke `main`.
 - Belum ada proyek Vercel untuk repositori ini di akun yang terhubung; `vercel.json` menyiapkan build, header keamanan,
   dan rewrite. Base path otomatis: `/imuslim/` (GitHub Pages) atau `/` (Vercel, `VERCEL=1`).
+
+## 7. Ekspansi fitur ibadah (2 Desember 2026)
+
+Fitur baru: Kalender Puasa, Tilawah & Quran Streak, volume adzan, Kajian, Perpustakaan Buku, Hari Ini
+(teman ibadah harian), Tasbih, checklist ibadah, rencana khatam, dan satu sistem pengingat untuk web,
+PWA, dan aplikasi Android. Lingkungan uji: Windows 11, Node.js 22.19, Google Chrome 159, Android Studio JBR.
+
+### 7.1 Pengujian API baru
+
+Diuji langsung dari Node.js (fetch) dan curl, dengan header `Origin: https://syamaydev.github.io`.
+
+| Endpoint | Hasil | CORS | Keputusan |
+|---|---|---|---|
+| `www.googleapis.com/youtube/v3/search` (tanpa kunci) | **403** `PERMISSION_DENIED` | — | Wajib kunci. Dipanggil **hanya dari server** (`api/kajian/search`, env `YOUTUBE_API_KEY`). Tanpa kunci server menjawab 503 `{code:"not-configured"}` dan aplikasi menawarkan tautan pencarian YouTube. Bentuk respons `search.list`/`videos.list` diuji terhadap contoh sesuai dokumentasi resmi, **belum** dengan kunci asli (tidak tersedia). |
+| `www.youtube.com/feeds/videos.xml?channel_id=…` | 200 · Atom · 15 video terbaru + `media:statistics views`; Shorts terlihat dari tautan `/shorts/` | **tidak ada** | Sumber utama kanal pilihan (tanpa kunci), lewat server `api/kajian/feed` (cache Redis/memori/CDN 30 menit). 12 kanal diuji satu per satu: semua 200 & aktif. Rekaman asli: `src/test/fixtures/youtube-feed-psq.xml`. Uji handler dengan jaringan sungguhan: 133 video, 0 kanal gagal. |
+| `www.youtube-nocookie.com/embed/…`, `www.youtube.com/iframe_api`, `i.ytimg.com/vi/…` | 200 | — | Pemutar resmi YouTube (mode privasi), dimuat hanya setelah pengguna menekan putar. |
+| `www.googleapis.com/books/v1/volumes` (tanpa kunci) | **429** konsisten (5×, curl & Node): `RATE_LIMIT_EXCEEDED`, `quota_limit_value: "0"` | `Access-Control-Allow-Origin` ada | Kuota anonim Google Books = 0 → **tidak dipakai**. Butuh kunci server + verifikasi respons asli sebelum ditambahkan. |
+| `openlibrary.org/search.json` | 200 · ±1,5 dtk · filter `language=ind`, `sort=readinglog/new`, kueri `key:(…)` | `*` | Sumber buku. Field `ebook_access` (public/borrowable/printdisabled/no_ebook) dipakai apa adanya untuk label ketersediaan. Rekaman: `src/test/fixtures/openlibrary-*.json`. Catatan: data komunitas bisa keliru (mis. satu edisi tafsir terhubung ke pindaian buku lain), karena itu tautan selalu ke halaman *work* Open Library, bukan langsung ke berkas pindaian. |
+| `openlibrary.org/works/{id}.json` | 200 | `*` | Deskripsi buku (string atau `{value}`). |
+| `covers.openlibrary.org/b/id/{id}-M.jpg` | 200 `image/jpeg` | — | Sampul, `loading="lazy"` dengan ukuran eksplisit. |
+| `api.alquran.cloud/v1/meta` | 200 · 604 halaman, 6.236 ayat | `*` | Tabel awal halaman mushaf Madinah → `src/data/mushaf-pages.json` (statis) untuk target "halaman". |
+| `equran.id/api/doa`, `api.myquran.com/v2/doa/semua` | 200 | `*` | Tidak ada koleksi "dzikir pagi-petang" lengkap. Yang dipakai (tanpa mengarang teks): myQuran #65 *Doa Menyambut Datangnya Pagi*, #67 *Doa Menyambut Petang Hari*, equran #204–210 *Lafal Dzikir*, equran #141 *Doa Berbuka Puasa*. |
+| `imuslim-seven.vercel.app/api/push/config/` | 200 `{"enabled":true}` | — | Server push produksi aktif; pengingat ibadah memakai infrastruktur yang sama. Endpoint baru (`api/kajian/*`, `api/push/reminders`, `api/push/remind`) **belum dideploy** saat audit (404) — aktif setelah push ke `main`. |
+
+### 7.2 Rujukan dalil puasa (diverifikasi dari sumber data hadits iMuslim)
+
+Seluruh kitab Muslim, Bukhari, Tirmidzi, dan Ahmad diunduh dari `hadis-api-id.vercel.app` (penomoran
+dataset itu, sama dengan halaman `/hadits/{kitab}/{nomor}`), lalu teks terjemahannya dibaca satu per satu.
+Aplikasi **tidak mengutip** teks hadits; ia menautkan ke halaman hadits yang memuat teks dari API.
+
+| Jenis | Rujukan | Isi yang diverifikasi |
+|---|---|---|
+| Senin | Muslim 1870 | ditanya tentang puasa Senin: "hari aku dilahirkan dan wahyu diturunkan" |
+| Senin & Kamis | Tirmidzi 678 | amalan dinaikkan pada Senin & Kamis |
+| Ayyamul Bidh | Tirmidzi 692 | Abu Dzar: tanggal 13, 14, dan 15 |
+| Nabi Daud | Muslim 1862 | puasa paling dicintai Allah: sehari puasa, sehari berbuka |
+| Arafah & Asyura | Muslim 1868 | Abu Qatadah: Arafah menghapus dosa setahun sebelum & sesudahnya; Asyura setahun sebelumnya |
+| Tasua | Muslim 1811 | "akan berpuasa pada hari kesembilan" |
+| Syawal | Muslim 1876 | Abu Ayyub: enam hari di bulan Syawal |
+| Larangan dua hari raya | Muslim 1815 | larangan puasa Idulfitri & Iduladha |
+| Hari Tasyrik | Muslim 1820 | hari makan dan minum |
+
+Riwayat tentang puasa **11 Muharram** tidak ditemukan di dataset (pencarian di Ahmad, 4.305 hadits), sehingga
+aplikasi hanya menyebut bahwa sebagian ulama menyebutnya dan menyarankan bertanya kepada guru.
+
+### 7.3 Keputusan rancangan
+
+- **Satu sistem pengingat.** `src/features/reminders/plan.js` menyusun daftar pengingat 7 hari ke depan
+  (puasa, sahur, berbuka, tilawah, target, dzikir) dengan jam tenang & batas per hari. Daftar yang sama dikirim
+  ke alarm native Android, ke server Web Push, atau ditampilkan lokal saat iMuslim terbuka — tidak pernah dobel.
+  Adzan tetap memakai jalur lamanya (jadwal kota di server & AlarmManager) tanpa perubahan perilaku.
+- **Hemat kuota QStash.** Satu pesan terjadwal per **menit unik**, bukan per pengguna; `api/push/remind`
+  mengirim semua pengingat yang jatuh tempo di menit itu.
+- **Privasi.** Server hanya menyimpan judul, isi, waktu, dan tautan relatif tiap pengingat (dihapus saat
+  dimatikan). Histori tilawah, puasa, checklist, tasbih, kajian & buku tetap di perangkat.
+- **Penyimpanan.** Preferensi kecil di `localStorage` (namespace `imuslim:`, tervalidasi); histori yang bisa
+  bertambah di IndexedDB `imuslim-data` (per hari / per entri, riwayat dibatasi 150 per jenis). Ekspor v2
+  menyertakan keduanya; impor v1 lama tetap diterima.
+- **Quran Streak** menghitung ayat yang benar-benar tampil cukup lama (2,5–15 dtk sebanding panjang teks) atau
+  didengarkan, bukan pembukaan halaman. Satu ayat sekali per hari; tanggal lokal perangkat.
+- **Hijriah** memakai kalender iMuslim yang ada (Umm al-Qura + penyesuaian pengguna). Semua tanggal puasa
+  ditandai perkiraan; penetapan resmi Indonesia bisa berbeda ±1 hari.
+- **Palet penanda jenis puasa** memakai palet kategorikal 8 slot yang lolos validator (CVD ΔE ≥ 8,4; normal
+  ≥ 19,3) di permukaan terang & gelap iMuslim, dan selalu disertai label teks.

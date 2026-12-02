@@ -7,6 +7,7 @@ import { prefsStore } from '../../app/stores.js';
 import { SwitchRow } from '../../components/ui/Switch.jsx';
 import { useToast } from '../../components/ui/Toast.jsx';
 import { nativeApi, useNativeState } from '../../native/state.js';
+import { AdzanVolume } from './AdzanVolume.jsx';
 import { formatShortDate } from '../../utils/format.js';
 import { addDaysIso, PRAYER_LABELS, TIMEZONES, wallClock } from '../../utils/prayer.js';
 
@@ -164,6 +165,8 @@ export function NativeAdzanSettings({ prefs }) {
               </button>
             )}
           </div>
+
+          <AdzanVolume prefs={prefs} />
 
           <details className="push-tips">
             <summary>Adzan tidak berbunyi di HP Xiaomi, Oppo, Vivo, realme, Infinix, atau Samsung?</summary>

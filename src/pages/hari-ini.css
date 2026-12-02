@@ -1,0 +1,425 @@
+/* ==========================================================================
+   Hari Ini (teman ibadah harian) + halaman Pengingat + Tasbih
+   ========================================================================== */
+
+.today-band {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: clamp(18px, 4vw, 28px);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, var(--hero-bg) 0%, var(--hero-bg-2) 100%);
+  color: var(--hero-ink);
+  box-shadow: var(--shadow-2);
+}
+@media (min-width: 860px) {
+  .today-band {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr);
+    align-items: center;
+  }
+}
+.today-band__greet {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  min-height: 1.3em;
+}
+.today-band__date {
+  margin-top: 4px;
+  color: var(--hero-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  min-height: 1.4em;
+}
+.today-band .is-pending {
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--hero-ink) 12%, transparent);
+  max-width: 18ch;
+}
+
+.companion {
+  display: grid;
+  gap: 16px;
+}
+.companion__tabs {
+  justify-self: start;
+}
+.companion__tabs button {
+  position: relative;
+}
+.companion__now {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.companion__grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+}
+.comp-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.comp-card__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+.comp-card__icon--gold {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.comp-card__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.comp-card__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+}
+.comp-card__hint {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.comp-card__links {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.comp-card__links a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  font-weight: 650;
+}
+.comp-card__actions {
+  margin-top: 4px;
+}
+.comp-card .progress {
+  margin: 2px 0 4px;
+}
+
+.checklist__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.checklist__head .panel__title {
+  flex: 1;
+}
+.checklist__list {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+}
+@media (min-width: 720px) {
+  .checklist__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+}
+.checklist__list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.check-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.check-row:hover {
+  background: var(--surface-2);
+}
+.check-row input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--brand);
+}
+.check-row--auto {
+  cursor: default;
+}
+.check-row--auto .subtle {
+  font-size: var(--fs-xs);
+}
+.checklist__add {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.companion__links {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.companion__links .row-link {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-weight: 650;
+}
+.companion__links svg {
+  width: 18px;
+  height: 18px;
+  color: var(--brand-ink);
+}
+.row-link__arrow {
+  margin-left: auto;
+  color: var(--ink-3);
+}
+
+/* Halaman Pengingat */
+.remind-status {
+  margin-bottom: 16px;
+}
+.remind-status .settings-section__title svg,
+.pengingat .settings-section__title svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: -3px;
+  color: var(--brand-ink);
+}
+.remind-platform {
+  list-style: none;
+  margin: 12px 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.remind-platform li {
+  display: flex;
+  gap: 8px;
+}
+.remind-platform svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+.time-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.time-field .input,
+.time-field .select {
+  width: auto;
+  min-height: 40px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.pengingat .weekday-pick {
+  margin-bottom: 12px;
+}
+.remind-list {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+.remind-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 10px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.remind-list__when {
+  font-weight: 650;
+}
+.remind-list__text {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+}
+@media (min-width: 760px) {
+  .remind-list li {
+    grid-template-columns: 120px 190px minmax(0, 1fr);
+  }
+  .remind-list__text {
+    grid-column: auto;
+  }
+}
+
+/* Pengaturan volume adzan (halaman Jadwal Sholat) */
+.adzan-volume {
+  margin: 16px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.adzan-volume .field__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.adzan-volume__list {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.adzan-volume__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'label value test'
+    'range range range';
+  align-items: center;
+  gap: 2px 10px;
+}
+.adzan-volume__label {
+  grid-area: label;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+.adzan-volume__icon {
+  display: none;
+}
+.adzan-volume__row .range {
+  grid-area: range;
+  width: 100%;
+}
+.adzan-volume__value {
+  grid-area: value;
+  min-width: 3.5ch;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: right;
+}
+.adzan-volume__row .btn {
+  grid-area: test;
+}
+@media (min-width: 720px) {
+  .adzan-volume__row {
+    grid-template-columns: 150px auto minmax(0, 1fr) 4ch auto;
+    grid-template-areas: 'label icon range value test';
+  }
+  .adzan-volume__icon {
+    display: block;
+    grid-area: icon;
+    width: 16px;
+    height: 16px;
+    color: var(--ink-3);
+  }
+}
+
+/* Tasbih */
+.tasbih {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .tasbih {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.tasbih-main {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.tasbih-phrase {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.tasbih-counter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(72vw, 260px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--brand) 82%, #fff), var(--brand-strong));
+  color: var(--on-brand);
+  box-shadow: var(--shadow-3), inset 0 -8px 24px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.tasbih-counter:active {
+  transform: scale(0.97);
+}
+.tasbih-counter__value {
+  font-size: clamp(3rem, 2rem + 6vw, 4.5rem);
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.tasbih-counter__hint {
+  position: absolute;
+  bottom: 22%;
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+}
+.tasbih-ring {
+  position: absolute;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.tasbih-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+.tasbih-ring__track {
+  stroke: var(--surface-3);
+}
+.tasbih-ring__fill {
+  stroke: var(--gold-line);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--dur-2) var(--ease-out);
+}
+.tasbih-meta {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tasbih-counter,
+  .tasbih-ring__fill {
+    transition: none;
+  }
+}
+
+/* Chip sebagai radio/checkbox (tasbih, hari aktif, jadwal puasa pribadi) */
+.chip[aria-checked='true'],
+.chip:has(input:checked) {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+
+.pengingat .settings-section__title,
+.remind-status .settings-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pengingat .settings-section__title svg {
+  flex: none;
+}

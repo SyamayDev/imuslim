@@ -72,7 +72,9 @@ setNativeApi({
   refresh,
   checkUpdate,
   stop: () => AdzanAlarm.stop().then(refresh),
-  test: (seconds = 10) => AdzanAlarm.test({ seconds }),
+  test: (seconds = 10, key) => AdzanAlarm.test({ seconds, key }),
+  setReminders: (items) => AdzanAlarm.setReminders({ items }),
+  testReminder: (item) => AdzanAlarm.testReminder(item),
   requestNotifications: () => AdzanAlarm.requestNotifications().then((status) => (setNativeState({ status }), status)),
   openSettings: (target) => AdzanAlarm.openSettings({ target }),
 });
@@ -81,7 +83,7 @@ export default function NativeBridge() {
   const prefs = useStore(prefsStore);
   const navigate = useNavigate();
   const toast = useToast();
-  const key = `${prefs.cityId}|${prefs.cityName}|${prefs.adzanEnabled}|${prefs.imsakAlert}`;
+  const key = `${prefs.cityId}|${prefs.cityName}|${prefs.adzanEnabled}|${prefs.imsakAlert}|${JSON.stringify(prefs.adzanVolume)}`;
 
   // Pilihan berubah → pasang ulang jadwal (sedikit ditunda agar ketukan beruntun cukup sekali).
   useEffect(() => {

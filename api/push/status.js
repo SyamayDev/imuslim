@@ -12,5 +12,5 @@ export const POST = handle(async (request) => {
   const endpoint = validateEndpoint((await readJson(request))?.endpoint);
   const sub = await getSubscription(endpoint);
   if (!sub) return json(request, 200, { subscribed: false });
-  return json(request, 200, { subscribed: true, cityId: sub.cityId, adzan: sub.adzan, imsak: sub.imsak, last: await lastDelivery(subId(endpoint)) });
+  return json(request, 200, { subscribed: true, cityId: sub.cityId, adzan: sub.adzan, imsak: sub.imsak, reminders: sub.reminders === true, last: await lastDelivery(subId(endpoint)) });
 });

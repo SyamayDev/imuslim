@@ -43,16 +43,23 @@ export function validateInput(body) {
   if (typeof p256dh !== 'string' || typeof auth !== 'string' || !B64URL.test(p256dh) || !B64URL.test(auth) || p256dh.length > 200 || auth.length > 64) {
     throw new HttpError(400, 'Kunci langganan tidak valid');
   }
-  const cityId = String(body?.cityId ?? '');
-  if (!/^\d{4}$/.test(cityId)) throw new HttpError(400, 'ID kota tidak valid');
+  const adzan = body?.adzan === true;
+  const imsak = body?.imsak === true;
+  // Kota hanya wajib untuk adzan/imsak; langganan khusus pengingat ibadah boleh tanpa kota.
+  const cityId = body?.cityId == null || body.cityId === '' ? null : String(body.cityId);
+  if (cityId === null ? adzan || imsak : !/^\d{4}$/.test(cityId)) throw new HttpError(400, 'ID kota tidak valid');
   return {
     endpoint,
     keys: { p256dh, auth },
     cityId,
-    adzan: body?.adzan === true,
-    imsak: body?.imsak === true,
+    adzan,
+    imsak,
+    reminders: body?.reminders === true,
   };
 }
+
+/** Langganan ikut jadwal sholat kota hanya bila adzan/imsak dinyalakan. */
+const inCity = (r) => Boolean(r?.cityId && (r.adzan || r.imsak));
 
 /** Simpan/ubah langganan; pindahkan antarkota bila kotanya berganti. */
 export async function saveSubscription(input, now = Date.now()) {
@@ -60,12 +67,23 @@ export async function saveSubscription(input, now = Date.now()) {
   const [prevRaw] = await redis([['GET', K.sub(id)]]);
   const prev = prevRaw ? JSON.parse(prevRaw) : null;
   const record = { ...input, createdAt: prev?.createdAt ?? now, updatedAt: now };
-  const cmds = [['SET', K.sub(id), JSON.stringify(record)], ['SADD', K.city(input.cityId), id], ['SADD', K.cities, input.cityId]];
-  cmds.push(input.imsak ? ['SADD', K.cityImsak(input.cityId), id] : ['SREM', K.cityImsak(input.cityId), id]);
-  if (prev && prev.cityId !== input.cityId) cmds.push(['SREM', K.city(prev.cityId), id], ['SREM', K.cityImsak(prev.cityId), id]);
+  const cmds = [['SET', K.sub(id), JSON.stringify(record)]];
+  if (inCity(input)) {
+    cmds.push(['SADD', K.city(input.cityId), id], ['SADD', K.cities, input.cityId]);
+    cmds.push(input.imsak ? ['SADD', K.cityImsak(input.cityId), id] : ['SREM', K.cityImsak(input.cityId), id]);
+  }
+  const leaving = inCity(prev) && (prev.cityId !== input.cityId || !inCity(input));
+  if (leaving) cmds.push(['SREM', K.city(prev.cityId), id], ['SREM', K.cityImsak(prev.cityId), id]);
   await redis(cmds);
-  if (prev && prev.cityId !== input.cityId) await dropCityIfEmpty(prev.cityId);
+  if (leaving) await dropCityIfEmpty(prev.cityId);
   return { id, record };
+}
+
+/** Hapus antrean pengingat ibadah milik satu langganan (format kunci = api/_lib/reminders.js). */
+async function dropReminders(id) {
+  const [members] = await redis([['SMEMBERS', `push:rem:sub:${id}`]]);
+  if (members?.length) await redis([['ZREM', 'push:rem:due', ...members], ['DEL', ...members.map((m) => `push:rem:item:${m}`)]]);
+  await redis([['DEL', `push:rem:sub:${id}`]]);
 }
 
 export async function removeSubscription(endpoint) {
@@ -73,8 +91,11 @@ export async function removeSubscription(endpoint) {
   const [prevRaw] = await redis([['GET', K.sub(id)]]);
   if (!prevRaw) return false;
   const prev = JSON.parse(prevRaw);
-  await redis([['DEL', K.sub(id)], ['DEL', K.last(id)], ['SREM', K.city(prev.cityId), id], ['SREM', K.cityImsak(prev.cityId), id]]);
-  await dropCityIfEmpty(prev.cityId);
+  const cmds = [['DEL', K.sub(id)], ['DEL', K.last(id)]];
+  if (prev.cityId) cmds.push(['SREM', K.city(prev.cityId), id], ['SREM', K.cityImsak(prev.cityId), id]);
+  await redis(cmds);
+  if (prev.cityId) await dropCityIfEmpty(prev.cityId);
+  await dropReminders(id);
   return true;
 }
 
@@ -97,7 +118,21 @@ export async function citySubscriptions(cityId) {
 }
 
 export async function removeById(id, cityId) {
-  await redis([['DEL', K.sub(id)], ['DEL', K.last(id)], ['SREM', K.city(cityId), id], ['SREM', K.cityImsak(cityId), id]]);
+  const cmds = [['DEL', K.sub(id)], ['DEL', K.last(id)]];
+  if (cityId) cmds.push(['SREM', K.city(cityId), id], ['SREM', K.cityImsak(cityId), id]);
+  await redis(cmds);
+  await dropReminders(id);
+}
+
+/** Langganan berdasarkan ID (untuk pengiriman pengingat). */
+export async function subscriptionsById(ids) {
+  if (!ids.length) return new Map();
+  const [raws] = await redis([['MGET', ...ids.map(K.sub)]]);
+  const out = new Map();
+  raws.forEach((r, i) => {
+    if (r) out.set(ids[i], { id: ids[i], ...JSON.parse(r) });
+  });
+  return out;
 }
 
 /** Catat hasil pengiriman terjadwal terakhir per langganan (ditampilkan di aplikasi). */

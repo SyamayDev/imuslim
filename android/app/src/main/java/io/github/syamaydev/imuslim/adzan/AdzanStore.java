@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -80,6 +81,14 @@ public final class AdzanStore {
         public long lastRefreshAttempt;
         public long lastStaleNotice;
         public List<Event> events = new ArrayList<>();
+        /** Volume relatif pemutar adzan per waktu (0,1–1). Volume sistem HP tidak diubah. */
+        public final Map<String, Float> volumes = new HashMap<>();
+
+        /** Volume untuk satu waktu; 1 (penuh) bila belum diatur. */
+        public float volume(String key) {
+            Float v = key == null ? null : volumes.get(key);
+            return v == null ? 1f : clampVolume(v);
+        }
 
         public boolean wants(String key) {
             if (!enabled) return false;
@@ -124,6 +133,7 @@ public final class AdzanStore {
             c.offsetHours = o.optInt("offsetHours", 7);
             c.lastRefreshAttempt = o.optLong("lastRefreshAttempt", 0);
             c.lastStaleNotice = o.optLong("lastStaleNotice", 0);
+            readVolumes(o.optJSONObject("volumes"), c);
             JSONArray arr = o.optJSONArray("events");
             List<Event> list = new ArrayList<>();
             if (arr != null) {
@@ -144,7 +154,10 @@ public final class AdzanStore {
         try {
             JSONArray arr = new JSONArray();
             for (Event e : c.events) arr.put(e.toJson());
+            JSONObject vol = new JSONObject();
+            for (Map.Entry<String, Float> e : c.volumes.entrySet()) vol.put(e.getKey(), (double) e.getValue());
             JSONObject o = new JSONObject()
+                .put("volumes", vol)
                 .put("enabled", c.enabled)
                 .put("adzan", c.adzan)
                 .put("imsak", c.imsak)
@@ -158,6 +171,20 @@ public final class AdzanStore {
             prefs(ctx).edit().putString(KEY_CONFIG, o.toString()).apply();
         } catch (JSONException ignored) {
             // tidak terjadi untuk nilai primitif
+        }
+    }
+
+    static float clampVolume(double v) {
+        if (Double.isNaN(v)) return 1f;
+        return (float) Math.max(0.1, Math.min(1.0, v));
+    }
+
+    /** {subuh: 0.5, …} dari JavaScript/penyimpanan → hanya kunci waktu yang dikenal. */
+    public static void readVolumes(JSONObject o, Config c) {
+        c.volumes.clear();
+        if (o == null) return;
+        for (String key : KEYS) {
+            if (o.has(key)) c.volumes.put(key, clampVolume(o.optDouble(key, 1.0)));
         }
     }
 
