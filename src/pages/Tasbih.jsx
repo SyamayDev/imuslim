@@ -104,7 +104,8 @@ export default function Tasbih() {
           <button type="button" className="tasbih-counter" onClick={tap}>
             <svg className="tasbih-ring" viewBox="0 0 100 100" aria-hidden="true">
               <circle cx="50" cy="50" r="48" className="tasbih-ring__track" />
-              <circle cx="50" cy="50" r="48" className="tasbih-ring__fill" style={{ strokeDasharray: `${ratio * 301.6} 301.6` }} />
+              {/* Saat 0 tidak digambar: ujung garis bulat akan tampil sebagai titik emas. */}
+              {ratio > 0 && <circle cx="50" cy="50" r="48" className="tasbih-ring__fill" style={{ strokeDasharray: `${ratio * 301.6} 301.6` }} />}
             </svg>
             <span className="tasbih-counter__value">{count}</span>{' '}
             <span className="tasbih-counter__hint">ketuk</span>

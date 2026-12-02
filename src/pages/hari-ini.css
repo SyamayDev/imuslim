@@ -339,6 +339,9 @@
   gap: 12px;
   text-align: center;
 }
+.tasbih-main .chips {
+  justify-content: center;
+}
 .tasbih-phrase {
   font-size: var(--fs-sm);
   color: var(--ink-2);
@@ -374,11 +377,16 @@
   font-size: var(--fs-xs);
   opacity: 0.85;
 }
+/* Tinggi persen tidak terhitung pada tombol yang tingginya berasal dari aspect-ratio, jadi cincin
+   diukur dari lebar saja (+8px di tiap sisi) agar tetap konsentris. */
 .tasbih-ring {
   position: absolute;
-  inset: -8px;
+  top: -8px;
+  left: -8px;
   width: calc(100% + 16px);
-  height: calc(100% + 16px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1;
   transform: rotate(-90deg);
   pointer-events: none;
 }
