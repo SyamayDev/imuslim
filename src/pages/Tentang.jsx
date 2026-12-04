@@ -70,6 +70,12 @@ const SOURCES = [
     note: 'Hanya dipanggil saat pengguna menekan tombol; maks. 1 permintaan/detik.',
   },
   {
+    feature: 'Masjid & musala terdekat',
+    primary: ['OpenStreetMap lewat Overpass API', 'https://wiki.openstreetmap.org/wiki/Overpass_API'],
+    fallback: 'Photon (komoot) — hanya nama yang memuat "masjid", "musholla", dll.',
+    note: 'Lewat server iMuslim; yang dikirim hanya petak wilayah ±1 km. Jarak dihitung di perangkat. Rute dibuka di Google Maps/OpenStreetMap.',
+  },
+  {
     feature: 'Kajian (video)',
     primary: ['Feed resmi YouTube · YouTube Data API v3', 'https://developers.google.com/youtube/v3'],
     fallback: 'Tautan pencarian langsung ke YouTube',
@@ -181,7 +187,12 @@ export default function Tentang() {
             pilihan adzan/imsak—hanya untuk mengirim pengingat tepat waktu. Tidak ada nama, lokasi, atau data lain. Data itu dihapus saat notifikasinya dimatikan.
           </p>
           <p className="muted">
-            Aplikasi Android tidak mengirim data ke server iMuslim: jadwal diambil langsung dari myQuran dan alarm adzan disimpan di perangkat Anda.
+            Alarm adzan & pengingat di aplikasi Android tidak memakai server iMuslim: jadwal diambil langsung dari myQuran dan alarm disimpan di perangkat Anda. Halaman Kajian
+            dan Masjid Terdekat memanggil API iMuslim yang sama dengan versi web, tanpa data identitas.
+          </p>
+          <p className="muted">
+            Halaman Masjid Terdekat mengirim perkiraan wilayah (koordinat dibulatkan ±1 km) ke server iMuslim untuk mengambil daftar masjid dari OpenStreetMap; posisi persis Anda
+            tidak dikirim. Masjid terdekat untuk notifikasi adzan disusun di perangkat dari lokasi yang Anda simpan, dan bisa dimatikan atau dihapus kapan saja.
           </p>
         </article>
       </section>

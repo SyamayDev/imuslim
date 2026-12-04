@@ -23,4 +23,10 @@ describe('jadwal → alarm adzan native', () => {
     expect(nativeConfig({ cityId: '0105', adzanEnabled: false, imsakAlert: false }, [sched], '2026-10-31')).toMatchObject({ enabled: false, events: [] });
     expect(nativeConfig({ cityId: '', adzanEnabled: true }, [], '')).toMatchObject({ enabled: false, events: [] });
   });
+  it('masjid terdekat ikut ke notifikasi native hanya bila ada (null menghapus data lama)', () => {
+    const prefs = { cityId: '0105', adzanEnabled: true };
+    expect(nativeConfig(prefs, [sched], '2026-10-31').mosque).toBeNull();
+    const mosque = { line: 'Masjid terdekat dari lokasi tersimpan: Masjid Al-Ikhlas (350 m)', url: 'https://www.google.com/maps/dir/?api=1&destination=-6.2,106.8&travelmode=walking', name: 'Masjid Al-Ikhlas' };
+    expect(nativeConfig(prefs, [sched], '2026-10-31', mosque).mosque).toEqual({ line: mosque.line, url: mosque.url });
+  });
 });

@@ -14,6 +14,10 @@ const SHELL_CACHE = `imuslim-shell-${BUILD_ID}`;
 const ASSET_CACHE = `imuslim-assets-${BUILD_ID}`;
 const PAGE_CACHE = `imuslim-pages-${BUILD_ID}`;
 const PAGE_LIMIT = 40;
+// Data kecil dari aplikasi untuk service worker (bukan cache rilis, jadi tidak dihapus saat update):
+// masjid terdekat dari lokasi tersimpan, ditulis src/features/masjid/MasjidNotifySync.jsx.
+const LOCAL_CACHE = 'imuslim-local';
+const MOSQUE_ENTRY = `${SCOPE}__local/masjid-terdekat.json`;
 const SHELL = [SCOPE, `${SCOPE}manifest.webmanifest`, `${SCOPE}favicon.svg`, `${SCOPE}icons/icon-192.png`];
 
 /** Hapus entri tertua bila cache melebihi batas. */
@@ -35,7 +39,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('imuslim-') && ![SHELL_CACHE, ASSET_CACHE, PAGE_CACHE].includes(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('imuslim-') && ![SHELL_CACHE, ASSET_CACHE, PAGE_CACHE, LOCAL_CACHE].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -105,6 +109,17 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+/** Masjid terdekat dari lokasi tersimpan ({ line, url }) atau null. Hanya rute Google Maps yang diterima. */
+async function nearestMosque() {
+  try {
+    const res = await (await caches.open(LOCAL_CACHE)).match(MOSQUE_ENTRY);
+    const m = res ? await res.json() : null;
+    return m && typeof m.line === 'string' && typeof m.url === 'string' && m.url.startsWith('https://www.google.com/maps/') ? { line: m.line.slice(0, 160), url: m.url } : null;
+  } catch {
+    return null;
+  }
+}
+
 /* ---------- Notifikasi push (pengingat waktu sholat) ---------- */
 self.addEventListener('push', (event) => {
   let data;
@@ -117,25 +132,37 @@ self.addEventListener('push', (event) => {
   // quran_streak · quran_target · dhikr · daily_reminder · test. Hanya adzan yang menetap di layar.
   const prayer = data.type === 'prayer';
   const timed = data.type === 'fasting' || data.type === 'fasting_iftar';
-  const options = {
-    body: data.body || '',
-    icon: `${SCOPE}icons/icon-192.png`,
-    badge: `${SCOPE}icons/badge-96.png`,
-    tag: data.tag || 'imuslim',
-    renotify: prayer || timed,
-    requireInteraction: prayer,
-    vibrate: prayer ? [500, 250, 500, 250, 900] : timed ? [300, 150, 300] : [200],
-    timestamp: data.at || Date.now(),
-    data: { url: new URL(data.url || '', self.registration.scope).href, key: data.key || null, at: data.at || null, type: data.type || 'info' },
-    actions: prayer ? [{ action: 'play', title: data.key === 'imsak' ? 'Putar pengumuman' : 'Putar adzan' }, { action: 'dismiss', title: 'Tutup' }] : [],
-  };
-  event.waitUntil(self.registration.showNotification(data.title || 'iMuslim', options));
+  event.waitUntil(
+    (async () => {
+      // Adzan (bukan imsak): sertakan masjid terdekat bila pengguna menyimpannya di halaman Masjid.
+      const mosque = prayer && data.key !== 'imsak' ? await nearestMosque() : null;
+      const body = data.body || '';
+      const actions = prayer ? [{ action: 'play', title: data.key === 'imsak' ? 'Putar pengumuman' : 'Putar adzan' }, mosque ? { action: 'rute', title: 'Rute ke masjid' } : { action: 'dismiss', title: 'Tutup' }] : [];
+      await self.registration.showNotification(data.title || 'iMuslim', {
+        body: mosque ? `${body}\n${mosque.line}` : body,
+        icon: `${SCOPE}icons/icon-192.png`,
+        badge: `${SCOPE}icons/badge-96.png`,
+        tag: data.tag || 'imuslim',
+        renotify: prayer || timed,
+        requireInteraction: prayer,
+        vibrate: prayer ? [500, 250, 500, 250, 900] : timed ? [300, 150, 300] : [200],
+        timestamp: data.at || Date.now(),
+        data: { url: new URL(data.url || '', self.registration.scope).href, key: data.key || null, at: data.at || null, type: data.type || 'info', mosqueUrl: mosque?.url ?? null },
+        actions,
+      });
+    })(),
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   if (event.action === 'dismiss') return;
-  const { url, key, at, type } = event.notification.data || {};
+  const { url, key, at, type, mosqueUrl } = event.notification.data || {};
+  // "Rute ke masjid": buka Google Maps (aplikasi Maps di ponsel bila terpasang).
+  if (event.action === 'rute' && mosqueUrl) {
+    event.waitUntil(self.clients.openWindow(mosqueUrl));
+    return;
+  }
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

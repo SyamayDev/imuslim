@@ -7,8 +7,9 @@ import { registerPlugin } from '@capacitor/core';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PROD_URL } from '../app/site.js';
-import { prefsStore } from '../app/stores.js';
+import { masjidStore, prefsStore } from '../app/stores.js';
 import { useToast } from '../components/ui/Toast.jsx';
+import { mosqueForNotification } from '../features/masjid/nearby.js';
 import { nativeConfig } from '../features/sholat/nativeEvents.js';
 import { getMonthlySchedule } from '../services/api/sholat.js';
 import { timezoneForCity, wallClock } from '../utils/prayer.js';
@@ -44,7 +45,7 @@ function sync(prefs = prefsStore.get()) {
     try {
       const wants = Boolean(prefs.cityId && (prefs.adzanEnabled || prefs.imsakAlert));
       const { schedules, today } = wants ? await loadSchedules(prefs.cityId) : { schedules: [], today: '' };
-      const status = await AdzanAlarm.configure(nativeConfig(prefs, schedules, today));
+      const status = await AdzanAlarm.configure(nativeConfig(prefs, schedules, today, mosqueForNotification(masjidStore.get())));
       setNativeState({ status, ready: true, syncing: false, lastSync: Date.now() });
       return status;
     } catch (error) {
@@ -81,9 +82,10 @@ setNativeApi({
 
 export default function NativeBridge() {
   const prefs = useStore(prefsStore);
+  const mosque = mosqueForNotification(useStore(masjidStore));
   const navigate = useNavigate();
   const toast = useToast();
-  const key = `${prefs.cityId}|${prefs.cityName}|${prefs.adzanEnabled}|${prefs.imsakAlert}|${JSON.stringify(prefs.adzanVolume)}`;
+  const key = `${prefs.cityId}|${prefs.cityName}|${prefs.adzanEnabled}|${prefs.imsakAlert}|${JSON.stringify(prefs.adzanVolume)}|${mosque?.line ?? ''}|${mosque?.url ?? ''}`;
 
   // Pilihan berubah → pasang ulang jadwal (sedikit ditunda agar ketukan beruntun cukup sekali).
   useEffect(() => {

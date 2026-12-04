@@ -5,6 +5,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.core.app.NotificationCompat;
@@ -27,6 +28,7 @@ final class Notifications {
     static final int ID_PRAYER = 2001;
     static final int ID_INFO = 2002;
     private static final int REQ_OPEN = 3001;
+    static final int REQ_MOSQUE = 3002;
 
     private Notifications() {}
 
@@ -74,6 +76,12 @@ final class Notifications {
         notify(ctx, id, b);
     }
 
+    /** Membuka tautan di aplikasi lain (mis. rute Google Maps ke masjid terdekat). */
+    static PendingIntent openUrl(Context ctx, String url, int req) {
+        Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(ctx, req, view, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static PendingIntent openApp(Context ctx) {
         Intent open = new Intent(ctx, MainActivity.class)
             .putExtra(MainActivity.EXTRA_ROUTE, "/sholat")
@@ -100,11 +108,14 @@ final class Notifications {
         boolean test = extras != null && extras.getBoolean(AdzanScheduler.EXTRA_TEST, false);
         AdzanStore.Config c = AdzanStore.load(ctx);
         String time = extras == null ? null : extras.getString(AdzanScheduler.EXTRA_TIME);
-        NotificationCompat.Builder b = base(ctx, CH_SOUND, Labels.title(key, test), Labels.body(time, c.tz, c.cityName, test))
+        boolean mosque = !test && !"imsak".equals(key) && c.hasMosque();
+        String body = Labels.body(time, c.tz, c.cityName, test);
+        NotificationCompat.Builder b = base(ctx, CH_SOUND, Labels.title(key, test), mosque ? body + "\n" + c.mosqueLine : body)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setAutoCancel(true);
+        if (mosque) b.addAction(R.drawable.ic_stat_imuslim, "Rute ke masjid", openUrl(ctx, c.mosqueUrl, REQ_MOSQUE));
         notify(ctx, ID_PRAYER, b);
     }
 

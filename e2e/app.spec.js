@@ -21,6 +21,7 @@ const ROUTES = [
   ['hadits/arbain/', /Arbain An-Nawawi/],
   ['kalender/', /Kalender Masehi/],
   ['kiblat/', /Arah Kiblat/],
+  ['masjid/', /Masjid Terdekat/],
   ['zakat/', /Kalkulator Zakat/],
   ['pengaturan/', /Pengaturan/],
   ['tentang/', /Tentang iMuslim/],

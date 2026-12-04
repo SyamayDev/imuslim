@@ -1,10 +1,11 @@
-import { Bell, BookOpen, CalendarDays, CircleDot, Clock, Compass, HandCoins, HandHeart, House, Info, Library, MonitorPlay, MoonStar, ScrollText, Settings, SunMoon, TrendingUp } from 'lucide-react';
+import { Bell, BookOpen, CalendarDays, CircleDot, Clock, Compass, HandCoins, HandHeart, House, Info, Library, MonitorPlay, MoonStar, Mosque, ScrollText, Settings, SunMoon, TrendingUp } from 'lucide-react';
 
 export const NAV = [
   { to: '/', label: 'Beranda', short: 'Beranda', icon: House, group: 'ibadah', end: true },
   { to: '/hari-ini', label: 'Hari Ini', short: 'Hari Ini', icon: SunMoon, group: 'ibadah' },
   { to: '/quran', label: "Al-Qur'an", short: "Qur'an", icon: BookOpen, group: 'ibadah' },
   { to: '/sholat', label: 'Jadwal Sholat', short: 'Sholat', icon: Clock, group: 'ibadah' },
+  { to: '/masjid', label: 'Masjid Terdekat', short: 'Masjid', icon: Mosque, group: 'ibadah' },
   { to: '/doa', label: 'Doa & Dzikir', short: 'Doa', icon: HandHeart, group: 'ibadah' },
   { to: '/puasa', label: 'Kalender Puasa', short: 'Puasa', icon: MoonStar, group: 'ibadah' },
   { to: '/tilawah', label: 'Tilawah & Streak', short: 'Tilawah', icon: TrendingUp, group: 'ibadah' },

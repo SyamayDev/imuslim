@@ -83,6 +83,13 @@ public final class AdzanStore {
         public List<Event> events = new ArrayList<>();
         /** Volume relatif pemutar adzan per waktu (0,1–1). Volume sistem HP tidak diubah. */
         public final Map<String, Float> volumes = new HashMap<>();
+        /** Masjid terdekat dari lokasi tersimpan (teks + rute Google Maps); kosong = tidak ditampilkan. */
+        public String mosqueLine = "";
+        public String mosqueUrl = "";
+
+        public boolean hasMosque() {
+            return !mosqueLine.isEmpty() && !mosqueUrl.isEmpty();
+        }
 
         /** Volume untuk satu waktu; 1 (penuh) bila belum diatur. */
         public float volume(String key) {
@@ -134,6 +141,7 @@ public final class AdzanStore {
             c.lastRefreshAttempt = o.optLong("lastRefreshAttempt", 0);
             c.lastStaleNotice = o.optLong("lastStaleNotice", 0);
             readVolumes(o.optJSONObject("volumes"), c);
+            readMosque(o.optJSONObject("mosque"), c);
             JSONArray arr = o.optJSONArray("events");
             List<Event> list = new ArrayList<>();
             if (arr != null) {
@@ -158,6 +166,7 @@ public final class AdzanStore {
             for (Map.Entry<String, Float> e : c.volumes.entrySet()) vol.put(e.getKey(), (double) e.getValue());
             JSONObject o = new JSONObject()
                 .put("volumes", vol)
+                .put("mosque", c.hasMosque() ? new JSONObject().put("line", c.mosqueLine).put("url", c.mosqueUrl) : JSONObject.NULL)
                 .put("enabled", c.enabled)
                 .put("adzan", c.adzan)
                 .put("imsak", c.imsak)
@@ -186,6 +195,15 @@ public final class AdzanStore {
         for (String key : KEYS) {
             if (o.has(key)) c.volumes.put(key, clampVolume(o.optDouble(key, 1.0)));
         }
+    }
+
+    /** {line, url} dari JavaScript/penyimpanan; hanya rute https://www.google.com/maps/ yang diterima. */
+    public static void readMosque(JSONObject o, Config c) {
+        String line = o == null ? "" : o.optString("line", "").trim();
+        String url = o == null ? "" : o.optString("url", "").trim();
+        boolean ok = !line.isEmpty() && line.length() <= 160 && url.startsWith("https://www.google.com/maps/") && url.length() <= 300;
+        c.mosqueLine = ok ? line : "";
+        c.mosqueUrl = ok ? url : "";
     }
 
     public static List<Event> parseEvents(JSONArray arr) {

@@ -51,6 +51,9 @@ public class AdzanService extends Service {
     private String title;
     private String body;
     private boolean test;
+    /** Masjid terdekat dari lokasi tersimpan (bukan untuk imsak/uji); kosong bila tidak diatur. */
+    private String mosqueLine = "";
+    private String mosqueUrl = "";
 
     static void start(Context ctx, Bundle extras) {
         Intent i = new Intent(ctx, AdzanService.class).setAction(ACTION_PLAY);
@@ -96,6 +99,9 @@ public class AdzanService extends Service {
         key = intent.getStringExtra(AdzanScheduler.EXTRA_KEY);
         title = Labels.title(key, test);
         body = Labels.body(intent.getStringExtra(AdzanScheduler.EXTRA_TIME), c.tz, c.cityName, test);
+        boolean mosque = !test && !"imsak".equals(key) && c.hasMosque();
+        mosqueLine = mosque ? c.mosqueLine : "";
+        mosqueUrl = mosque ? c.mosqueUrl : "";
 
         audio = getSystemService(AudioManager.class);
         int ringer = audio == null ? AudioManager.RINGER_MODE_NORMAL : audio.getRingerMode();
@@ -144,6 +150,7 @@ public class AdzanService extends Service {
             else if (ringer == AudioManager.RINGER_MODE_VIBRATE) text = body + " · HP dalam mode getar";
             else if (ringer == AudioManager.RINGER_MODE_SILENT) text = body + " · HP dalam mode senyap";
         }
+        if (!mosqueLine.isEmpty()) text = text + "\n" + mosqueLine;
         NotificationCompat.Builder b = Notifications.base(this, Notifications.CH_ADZAN, title, text)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -155,6 +162,7 @@ public class AdzanService extends Service {
         } else {
             b.setAutoCancel(true);
         }
+        if (!mosqueUrl.isEmpty()) b.addAction(R.drawable.ic_stat_imuslim, "Rute ke masjid", Notifications.openUrl(this, mosqueUrl, Notifications.REQ_MOSQUE));
         return b;
     }
 

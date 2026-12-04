@@ -1,10 +1,9 @@
 // Arah kiblat dihitung lokal: bearing lingkaran besar (great-circle initial bearing)
 // dari posisi pengguna ke Ka'bah, relatif terhadap utara sejati.
 
+import { bearingDeg, distanceKm } from './geo.js';
+
 export const KAABA = { lat: 21.422487, lon: 39.826206 };
-const R_EARTH_KM = 6371.0088;
-const toRad = (d) => (d * Math.PI) / 180;
-const toDeg = (r) => (r * 180) / Math.PI;
 
 export function isValidCoordinate(lat, lon) {
   return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
@@ -12,22 +11,12 @@ export function isValidCoordinate(lat, lon) {
 
 /** Bearing awal (derajat 0–360, searah jarum jam dari utara sejati). */
 export function qiblaBearing(lat, lon) {
-  const φ1 = toRad(lat);
-  const φ2 = toRad(KAABA.lat);
-  const Δλ = toRad(KAABA.lon - lon);
-  const y = Math.sin(Δλ) * Math.cos(φ2);
-  const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
-  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  return bearingDeg(lat, lon, KAABA.lat, KAABA.lon);
 }
 
 /** Jarak lingkaran besar (haversine) ke Ka'bah dalam km. */
 export function distanceToKaaba(lat, lon) {
-  const φ1 = toRad(lat);
-  const φ2 = toRad(KAABA.lat);
-  const Δφ = φ2 - φ1;
-  const Δλ = toRad(KAABA.lon - lon);
-  const a = Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
-  return 2 * R_EARTH_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+  return distanceKm(lat, lon, KAABA.lat, KAABA.lon);
 }
 
 const POINTS = ['utara', 'timur laut', 'timur', 'tenggara', 'selatan', 'barat daya', 'barat', 'barat laut'];

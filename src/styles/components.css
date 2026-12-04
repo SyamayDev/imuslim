@@ -413,6 +413,14 @@
   color: var(--on-brand);
 }
 
+/* Chip sebagai radio/checkbox (tasbih, hari aktif, puasa pribadi, masjid) */
+.chip[aria-checked='true'],
+.chip:has(input:checked) {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

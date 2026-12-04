@@ -442,6 +442,27 @@
       ]
     },
     {
+      "formFactor": "mobile",
+      "route": "/masjid/",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "FCP": "0.9 s",
+        "SI": "0.9 s",
+        "LCP": "1.4 s",
+        "TBT": "0 ms",
+        "CLS": "0.001"
+      },
+      "failing": [
+        "unused-css-rules (Est savings of 21 KiB)",
+        "network-dependency-tree-insight (0)"
+      ]
+    },
+    {
       "formFactor": "desktop",
       "route": "/",
       "scores": {
@@ -610,8 +631,9 @@
         "CLS": "0"
       },
       "failing": [
-        "unused-css-rules (Est savings of 20 KiB)",
-        "unused-javascript (Est savings of 36 KiB)"
+        "unused-css-rules (Est savings of 21 KiB)",
+        "unused-javascript (Est savings of 36 KiB)",
+        "network-dependency-tree-insight (0)"
       ]
     },
     {
@@ -876,6 +898,39 @@
         "unused-javascript (Est savings of 33 KiB)",
         "network-dependency-tree-insight (0)"
       ]
+    },
+    {
+      "formFactor": "desktop",
+      "route": "/masjid/",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "FCP": "0.2 s",
+        "SI": "0.2 s",
+        "LCP": "0.4 s",
+        "TBT": "0 ms",
+        "CLS": "0"
+      },
+      "failing": [
+        "unused-css-rules (Est savings of 21 KiB)",
+        "unused-javascript (Est savings of 34 KiB)"
+      ]
+    }
+  ],
+  "updated": [
+    {
+      "measuredAt": "2026-12-03T22:49:22Z",
+      "routes": [
+        "mobile /masjid/",
+        "mobile /kiblat/",
+        "desktop /masjid/",
+        "desktop /kiblat/"
+      ],
+      "note": "Diukur ulang setelah fitur Masjid Terdekat & refactor pencarian tempat Kiblat"
     }
   ]
 }

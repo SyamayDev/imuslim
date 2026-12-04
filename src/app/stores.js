@@ -143,6 +143,35 @@ export function validateQiblaLocation(v) {
 }
 export const qiblaStore = createStore('imuslim:qibla', { defaultValue: null, validate: validateQiblaLocation });
 
+// ---------- Masjid terdekat ----------
+// Lokasi terakhir yang dipilih pengguna (dibulatkan ±11 m, hanya di perangkat) dan masjid
+// terdekat darinya — dipakai halaman Masjid & ditampilkan di notifikasi adzan bila diizinkan.
+export const DEFAULT_MASJID = { here: null, radius: 3, notify: true, nearest: null };
+const validPoint = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+const round4 = (n) => Math.round(n * 1e4) / 1e4;
+export function validateMasjid(v) {
+  if (!isObj(v)) return DEFAULT_MASJID;
+  const h = isObj(v.here) ? v.here : null;
+  const here =
+    h && validPoint(Number(h.lat), Number(h.lon))
+      ? { lat: round4(Number(h.lat)), lon: round4(Number(h.lon)), label: str(h.label, 160), source: h.source === 'search' ? 'search' : 'gps', at: int(h.at, 0, 9e15) ?? 0 }
+      : null;
+  const n = isObj(v.nearest) ? v.nearest : null;
+  const nearest =
+    here && n && /^[nwr]\d{1,15}$/.test(String(n.id)) && validPoint(Number(n.lat), Number(n.lon))
+      ? {
+          id: n.id,
+          name: str(n.name, 100),
+          kind: ['masjid', 'musala'].includes(n.kind) ? n.kind : null,
+          lat: Number(n.lat),
+          lon: Number(n.lon),
+          distance: int(Math.round(Number(n.distance)), 0, 100000) ?? 0,
+        }
+      : null;
+  return { here, radius: v.radius === 8 ? 8 : 3, notify: v.notify !== false, nearest };
+}
+export const masjidStore = createStore('imuslim:masjid', { defaultValue: DEFAULT_MASJID, validate: validateMasjid });
+
 
 // ---------- Kalender puasa ----------
 const FASTING_KEYS = ['senin-kamis', 'ayyamul-bidh', 'daud', 'arafah', 'asyura', 'syawal', 'qadha', 'custom'];
@@ -317,4 +346,4 @@ export function validateChecklist(v) {
 }
 export const checklistStore = createStore('imuslim:checklist', { defaultValue: DEFAULT_CHECKLIST, validate: validateChecklist });
 
-export const ALL_STORES = [checklistStore,prefsStore, quranStore, doaStore, haditsStore, eventsStore, qiblaStore, fastingStore, reminderStore, quranGoalStore, kajianStore, booksStore, tasbihStore];
+export const ALL_STORES = [checklistStore,prefsStore, quranStore, doaStore, haditsStore, eventsStore, qiblaStore, masjidStore, fastingStore, reminderStore, quranGoalStore, kajianStore, booksStore, tasbihStore];

@@ -7,8 +7,8 @@
 // Hasil di-cache (Redis bila tersedia, memori instance, dan CDN Vercel) untuk menghemat kuota.
 import { createHash } from 'node:crypto';
 import { CHANNEL_IDS, CHANNELS } from '../../src/data/kajian.js';
+import { __clearCache, cached, rateLimit } from './cache.js';
 import { HttpError } from './http.js';
-import { redis } from './redis.js';
 
 const FEED = 'https://www.youtube.com/feeds/videos.xml?channel_id=';
 const API = 'https://www.googleapis.com/youtube/v3';
@@ -72,30 +72,6 @@ export function parseFeed(xml, expectedChannel) {
   }
   if (!channel && !videos.length) throw new Error('Feed kosong / tidak dikenali');
   return { channel, videos };
-}
-
-// ---------- Cache bertingkat ----------
-const memory = new Map();
-async function cached(key, ttlSec, load, c) {
-  const hit = memory.get(key);
-  if (hit && hit.exp > Date.now()) return hit.value;
-  const useRedis = c.redisUrl && c.redisToken;
-  if (useRedis) {
-    try {
-      const [raw] = await redis([['GET', key]], c);
-      if (raw) {
-        const value = JSON.parse(raw);
-        memory.set(key, { value, exp: Date.now() + 60000 });
-        return value;
-      }
-    } catch {
-      /* Redis gangguan → lanjut ke sumber */
-    }
-  }
-  const value = await load();
-  memory.set(key, { value, exp: Date.now() + ttlSec * 1000 });
-  if (useRedis) await redis([['SET', key, JSON.stringify(value), 'EX', ttlSec]], c).catch(() => {});
-  return value;
 }
 
 async function fetchText(url, fetchImpl, timeout = 10000) {
@@ -202,16 +178,7 @@ export async function searchVideos({ q, durasi, urutan }, { fetchImpl = fetch, c
 
 /** Batas sederhana per IP bila Redis tersedia (60 permintaan/menit). */
 export async function kajianRateLimit(request, c = kajianConfig()) {
-  if (!c.redisUrl || !c.redisToken) return;
-  const ip = (request.headers.get('x-forwarded-for') || 'anon').split(',')[0].trim().slice(0, 64);
-  try {
-    const [n] = await redis([['INCR', `kajian:rl:${ip}`], ['EXPIRE', `kajian:rl:${ip}`, 60, 'NX']], c);
-    if (n > 60) throw new HttpError(429, 'Terlalu banyak permintaan, coba lagi sebentar');
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-  }
+  if (await rateLimit(request, 'kajian', 60, c)) throw new HttpError(429, 'Terlalu banyak permintaan, coba lagi sebentar');
 }
 
-export function __clearKajianCache() {
-  memory.clear();
-}
+export const __clearKajianCache = __clearCache;

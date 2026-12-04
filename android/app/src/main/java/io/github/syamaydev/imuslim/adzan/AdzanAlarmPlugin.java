@@ -78,6 +78,7 @@ public class AdzanAlarmPlugin extends Plugin {
         c.offsetHours = offset;
         c.cityId = cityId;
         AdzanStore.readVolumes(call.getObject("volumes"), c);
+        AdzanStore.readMosque(call.getObject("mosque"), c);
         List<AdzanStore.Event> incoming = AdzanStore.parseEvents(call.getArray("events"));
         if (cityChanged) {
             c.events.clear();

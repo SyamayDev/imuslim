@@ -13,6 +13,7 @@ export const PAGES = {
   HaditsDetail: lazyPage(() => import('../pages/hadits/HaditsDetail.jsx')),
   Kalender: lazyPage(() => import('../pages/Kalender.jsx')),
   Kiblat: lazyPage(() => import('../pages/Kiblat.jsx')),
+  Masjid: lazyPage(() => import('../pages/Masjid.jsx')),
   Zakat: lazyPage(() => import('../pages/Zakat.jsx')),
   Pengaturan: lazyPage(() => import('../pages/Pengaturan.jsx')),
   Tentang: lazyPage(() => import('../pages/Tentang.jsx')),
@@ -44,6 +45,8 @@ export function pageForPath(path) {
       return PAGES.Kalender;
     case 'kiblat':
       return PAGES.Kiblat;
+    case 'masjid':
+      return PAGES.Masjid;
     case 'zakat':
       return PAGES.Zakat;
     case 'pengaturan':

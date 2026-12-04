@@ -1,0 +1,1368 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-03T14:44:24Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 3661027846,
+  "lat": -6.2625737,
+  "lon": 106.9790054,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Mesjid Nurul Muttaqin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 3641703812,
+  "lat": -6.2620263,
+  "lon": 106.9834721,
+  "tags": {
+    "addr:city": "Bekasi",
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13584417919,
+  "lat": -6.2628971,
+  "lon": 107.0067736,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Masjid As Sidiq",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13584417924,
+  "lat": -6.2651767,
+  "lon": 107.0060474,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Mushola Baiturrohman",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 11211822192,
+  "lat": -6.2577530,
+  "lon": 106.9949845,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Masjid Al Ukhuwah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 4145925203,
+  "lat": -6.2506736,
+  "lon": 106.9944635,
+  "tags": {
+    "addr:city": "South Bekasi",
+    "addr:street": "Kemakmuran",
+    "amenity": "place_of_worship",
+    "name": "Mushola Al Barkah",
+    "place_of_worship": "musalla",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12543237687,
+  "lat": -6.2473506,
+  "lon": 106.9849783,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Masjid Al Hikmah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14332301300,
+  "lat": -6.2386364,
+  "lon": 106.9862795,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12012847674,
+  "lat": -6.2718028,
+  "lon": 107.0079828,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14089904901,
+  "lat": -6.2689597,
+  "lon": 107.0181711,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Masjid Nurul Iman",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 4909872990,
+  "lat": -6.2653286,
+  "lon": 107.0075950,
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13784706235,
+  "lat": -6.2653501,
+  "lon": 107.0085872,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Musala SPBU",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13308041290,
+  "lat": -6.2683711,
+  "lon": 107.0165941,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 6841413250,
+  "lat": -6.2644281,
+  "lon": 107.0204010,
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Masjid Ziyaadaturrahman",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12589925616,
+  "lat": -6.2631589,
+  "lon": 107.0204279,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13789132747,
+  "lat": -6.2571349,
+  "lon": 107.0178194,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Masjid Miftahul Jannah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13722869767,
+  "lat": -6.2363023,
+  "lon": 107.0334175,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Masjid AL-Muhadjirin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721087272,
+  "center": {
+    "lat": -6.2590042,
+    "lon": 106.9713607
+  },
+  "tags": {
+    "addr:street": "Jalan Taman Soka III",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Jannatul Firdaus",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1301676426,
+  "center": {
+    "lat": -6.2610812,
+    "lon": 106.9729723
+  },
+  "tags": {
+    "air_conditioning": "yes",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "sunni",
+    "name": "Masjid Al Furqon",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721087291,
+  "center": {
+    "lat": -6.2570069,
+    "lon": 106.9760512
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Darussalam",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 231952566,
+  "center": {
+    "lat": -6.2689924,
+    "lon": 106.9837263
+  },
+  "tags": {
+    "addr:city": "Bekasi",
+    "addr:housename": "Pekayon Jaya",
+    "addr:street": "jalan damar 2",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "denomination": "sunni",
+    "name": "Mesjid Al Jihad",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 441567380,
+  "center": {
+    "lat": -6.2627580,
+    "lon": 106.9902607
+  },
+  "tags": {
+    "addr:city": "Bekasi",
+    "addr:postcode": "17114",
+    "addr:street": "Jalan Akalipa",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "denomination": "sunni",
+    "name": "Masjid Baitur Rahman",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 566231209,
+  "center": {
+    "lat": -6.2670580,
+    "lon": 106.9879559
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "7",
+    "denomination": "sunni",
+    "name": "Masjid Al-Fajar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 544502868,
+  "center": {
+    "lat": -6.2726038,
+    "lon": 106.9980994
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Miftahussa'adah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 544497511,
+  "center": {
+    "lat": -6.2730899,
+    "lon": 107.0026921
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Al Manzilatul Khairiyah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 545217894,
+  "center": {
+    "lat": -6.2704145,
+    "lon": 107.0060677
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Al Falah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 532718164,
+  "center": {
+    "lat": -6.2647269,
+    "lon": 106.9949302
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 545217898,
+  "center": {
+    "lat": -6.2627674,
+    "lon": 106.9988905
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 409719031,
+  "center": {
+    "lat": -6.2628647,
+    "lon": 107.0022929
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "check_date": "2026-01-18",
+    "denomination": "sunni",
+    "name": "Masjid At Taqwa Rawalumbu",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 544503736,
+  "center": {
+    "lat": -6.2656045,
+    "lon": 107.0045217
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 931936412,
+  "center": {
+    "lat": -6.2636356,
+    "lon": 107.0052294
+  },
+  "tags": {
+    "address": "Jl Selecta Raya Blok VI",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Daarul Fikri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 442712911,
+  "center": {
+    "lat": -6.2595221,
+    "lon": 106.9875369
+  },
+  "tags": {
+    "addr:city": "Bekasi",
+    "addr:street": "Jalan Pekayon Raya",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "check_date": "2023-08-08",
+    "name": "Masjid Raya At Taqwa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1569004861,
+  "center": {
+    "lat": -6.2563644,
+    "lon": 106.9965785
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Ar Raudhoh",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 544503739,
+  "center": {
+    "lat": -6.2608295,
+    "lon": 107.0043664
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "sunni",
+    "name": "Masjid Al Muhajirin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1556585830,
+  "center": {
+    "lat": -6.2574913,
+    "lon": 107.0060286
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Al Fatah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 338509134,
+  "center": {
+    "lat": -6.2488339,
+    "lon": 107.0005123
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Jami Al Akhyar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1290199001,
+  "center": {
+    "lat": -6.2546061,
+    "lon": 107.0042225
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Jami Al Mubarok",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1406390403,
+  "center": {
+    "lat": -6.2456024,
+    "lon": 106.9659073
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 340168697,
+  "center": {
+    "lat": -6.2481897,
+    "lon": 106.9728336
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Jami Al-Azhar Jakapermai",
+    "religion": "muslim",
+    "url": "https://bisikbekasi.rf.gd/p/?page=masjid-jami-al-azhar-jakapermai"
+  }
+},
+{
+  "type": "way",
+  "id": 438554054,
+  "center": {
+    "lat": -6.2356377,
+    "lon": 106.9708135
+  },
+  "tags": {
+    "addr:full": "Komp. Depnakertrans",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "1",
+    "name": "Masjid Al-Ikhlas",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1406390404,
+  "center": {
+    "lat": -6.2396084,
+    "lon": 106.9720046
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1406390405,
+  "center": {
+    "lat": -6.2384831,
+    "lon": 106.9703233
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 307391212,
+  "center": {
+    "lat": -6.2300074,
+    "lon": 106.9671483
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "check_date": "2024-11-22",
+    "name": "Masjid Raya Nurul I'tishom",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 792512489,
+  "center": {
+    "lat": -6.2326348,
+    "lon": 106.9766788
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Mushollah Nur Agung",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1190671699,
+  "center": {
+    "lat": -6.2311684,
+    "lon": 106.9756082
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Al-Mabur",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1118643788,
+  "center": {
+    "lat": -6.2249091,
+    "lon": 106.9706807
+  },
+  "tags": {
+    "addr:street": "Jalan Gelatik Raya",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1268051015,
+  "center": {
+    "lat": -6.2425858,
+    "lon": 106.9860525
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Nurul Huda",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 778452656,
+  "center": {
+    "lat": -6.2467457,
+    "lon": 106.9893325
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 339873353,
+  "center": {
+    "lat": -6.2458995,
+    "lon": 106.9939732
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Islamic Centre Bekasi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 121674621,
+  "center": {
+    "lat": -6.2414669,
+    "lon": 106.9910341
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Al-Muhajirin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1040862669,
+  "center": {
+    "lat": -6.2363903,
+    "lon": 106.9903904
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1040980195,
+  "center": {
+    "lat": -6.2399586,
+    "lon": 106.9936447
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 339873369,
+  "center": {
+    "lat": -6.2443704,
+    "lon": 106.9960305
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid An Namiroh",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 504486971,
+  "center": {
+    "lat": -6.2435574,
+    "lon": 107.0049389
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Besar El Muwahhidin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721087280,
+  "center": {
+    "lat": -6.2408128,
+    "lon": 106.9995751
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Agung Al-Barkah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 722666791,
+  "center": {
+    "lat": -6.2411713,
+    "lon": 106.9958027
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1198546826,
+  "center": {
+    "lat": -6.2391403,
+    "lon": 107.0057564
+  },
+  "tags": {
+    "addr:city": "Bekasi",
+    "addr:postcode": "17112",
+    "addr:street": "Jl. Kimangun Sarkoro, RT.003/RW.005, Bekasi Jaya, Kec. Bekasi Tim., Kota Bks, Jawa Barat 17112",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "sunni",
+    "name": "Musholla Al-Fattah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1053482837,
+  "center": {
+    "lat": -6.2314898,
+    "lon": 106.9845057
+  },
+  "tags": {
+    "addr:city": "Bekasi",
+    "addr:street": "jalan Sawo Rt 01/026",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Al-Ikhlas",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 293643740,
+  "center": {
+    "lat": -6.2351517,
+    "lon": 106.9953259
+  },
+  "tags": {
+    "addr:city": "Bekasi",
+    "addr:street": "Jalan Ir. H. Juanda",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Al-Amin Pemkot Kota Bekasi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 339850175,
+  "center": {
+    "lat": -6.2340436,
+    "lon": 106.9963029
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 502260023,
+  "center": {
+    "lat": -6.2267138,
+    "lon": 107.0062136
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 927234542,
+  "center": {
+    "lat": -6.2689395,
+    "lon": 107.0076058
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "At Taubah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 927228586,
+  "center": {
+    "lat": -6.2685381,
+    "lon": 107.0126677
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Musholla Ummuna Hawa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 545217886,
+  "center": {
+    "lat": -6.2632440,
+    "lon": 107.0100621
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 545217889,
+  "center": {
+    "lat": -6.2658106,
+    "lon": 107.0116424
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Jami Pondok Hijau",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 632573481,
+  "center": {
+    "lat": -6.2681096,
+    "lon": 107.0089311
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Daarul Khoir",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 927214035,
+  "center": {
+    "lat": -6.2658341,
+    "lon": 107.0101123
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Al Fatah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 964157212,
+  "center": {
+    "lat": -6.2661082,
+    "lon": 107.0163569
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Jami' Al-Khoir",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 502177519,
+  "center": {
+    "lat": -6.2644327,
+    "lon": 107.0204072
+  },
+  "tags": {
+    "addr:city": "Kabupaten Bekasi",
+    "addr:housenumber": "C 337",
+    "addr:postcode": "17510",
+    "addr:street": "Jalan Kecapi 3",
+    "air_conditioning": "yes",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "building:levels": "2",
+    "denomination": "sunni",
+    "name": "Masjid Ziyaadaturrahman",
+    "religion": "muslim",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 499509431,
+  "center": {
+    "lat": -6.2584175,
+    "lon": 107.0136295
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "2",
+    "name": "Masjid Al-Hidayah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1217791194,
+  "center": {
+    "lat": -6.2580934,
+    "lon": 107.0124352
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "2",
+    "name": "Masjid Al-Khairat",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1507459262,
+  "center": {
+    "lat": -6.2574169,
+    "lon": 107.0106451
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "2",
+    "name": "Masjid Al-Falah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1082822467,
+  "center": {
+    "lat": -6.2500008,
+    "lon": 107.0137172
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid At-Taqwa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1298971340,
+  "center": {
+    "lat": -6.2539896,
+    "lon": 107.0116938
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "2",
+    "name": "Masjid Baital Ma'mur",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 499212362,
+  "center": {
+    "lat": -6.2507449,
+    "lon": 107.0199942
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1575393944,
+  "center": {
+    "lat": -6.2560322,
+    "lon": 107.0257184
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 342868200,
+  "center": {
+    "lat": -6.2554635,
+    "lon": 107.0223078
+  },
+  "tags": {
+    "addr:street": "Jalan H. Mulyadi Joyomartono",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Jami' Amar Ma'ruf",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1508983751,
+  "center": {
+    "lat": -6.2531930,
+    "lon": 107.0241013
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Jami' Nurul Huda",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 642829489,
+  "center": {
+    "lat": -6.2495779,
+    "lon": 107.0313695
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 642829507,
+  "center": {
+    "lat": -6.2500888,
+    "lon": 107.0295560
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Al-Muhadjirin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1575393949,
+  "center": {
+    "lat": -6.2541236,
+    "lon": 107.0285025
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1248813396,
+  "center": {
+    "lat": -6.2479859,
+    "lon": 107.0109301
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "highway": "footway",
+    "name": "Masjid Jami Al Makmur",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1082812955,
+  "center": {
+    "lat": -6.2483871,
+    "lon": 107.0155070
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Al-Falah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 504490164,
+  "center": {
+    "lat": -6.2384933,
+    "lon": 107.0155934
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1507069510,
+  "center": {
+    "lat": -6.2485458,
+    "lon": 107.0212340
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1284803569,
+  "center": {
+    "lat": -6.2226145,
+    "lon": 107.0100914
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 500990724,
+  "center": {
+    "lat": -6.2261856,
+    "lon": 107.0152016
+  },
+  "tags": {
+    "addr:street": "Jalan K.H. Agus Salim Kav. Mesjid Bunga Bangsa",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Mesjid Bunga Bangsa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 782888736,
+  "center": {
+    "lat": -6.2227366,
+    "lon": 107.0223611
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 500065073,
+  "center": {
+    "lat": -6.2222174,
+    "lon": 106.9733720
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Nurani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 499654455,
+  "center": {
+    "lat": -6.2202630,
+    "lon": 106.9772659
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 499668739,
+  "center": {
+    "lat": -6.2210545,
+    "lon": 106.9806882
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 499760212,
+  "center": {
+    "lat": -6.2191210,
+    "lon": 106.9760898
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 499654328,
+  "center": {
+    "lat": -6.2217913,
+    "lon": 106.9822787
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 500201285,
+  "center": {
+    "lat": -6.2133601,
+    "lon": 106.9834352
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Al-Araaf SMAN 4 Bekasi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 500151061,
+  "center": {
+    "lat": -6.2102186,
+    "lon": 106.9891872
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 500914033,
+  "center": {
+    "lat": -6.2192489,
+    "lon": 106.9962269
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 447821804,
+  "center": {
+    "lat": -6.2216753,
+    "lon": 107.0019063
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Masjid Raya Al Azhar Summarecon",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 639180904,
+  "center": {
+    "lat": -6.2175833,
+    "lon": 107.0055582
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "2",
+    "name": "Masjid Al-Hijrah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "relation",
+  "id": 9441559,
+  "center": {
+    "lat": -6.2450668,
+    "lon": 107.0334094
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masjid Al-Muawanah",
+    "religion": "muslim",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}

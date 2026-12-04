@@ -2,10 +2,9 @@ import { Compass, LocateFixed, MapPin, Navigation, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { qiblaStore } from '../app/stores.js';
 import { PageHeader, SourceNote } from '../components/ui/Content.jsx';
+import { PlaceSearch as SharedPlaceSearch } from '../components/ui/PlaceSearch.jsx';
 import { Medallion, Rosette } from '../components/ui/Ornament.jsx';
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js';
-import { describeError } from '../services/api/errors.js';
-import { searchPlace } from '../services/api/misc.js';
 import { number } from '../utils/format.js';
 import { angleDiff, cardinalName, distanceToKaaba, headingFromEvent, KAABA, qiblaBearing } from '../utils/qibla.js';
 import { useStore } from '../utils/storage.js';
@@ -111,68 +110,17 @@ function StartPanel({ locator }) {
   );
 }
 
-/** Pencarian kota/kabupaten (tanpa istilah koordinat). */
+/** Pencarian kota/kabupaten; hasil yang dipilih menjadi lokasi kiblat. */
 function PlaceSearch({ autoFocus = false, onPicked }) {
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState({ status: 'idle', results: [], message: '' });
-  const inputRef = useRef(null);
-
-  // Fokus otomatis hanya setelah pengguna sendiri memilih untuk mengetik nama kota.
-  useEffect(() => {
-    if (autoFocus) inputRef.current?.focus();
-  }, [autoFocus]);
-
-  const runSearch = async (e) => {
-    e.preventDefault();
-    if (query.trim().length < 3) {
-      setSearch({ status: 'error', results: [], message: 'Ketik minimal 3 huruf nama kota.' });
-      return;
-    }
-    setSearch({ status: 'loading', results: [], message: 'Mencari…' });
-    try {
-      const results = await searchPlace(query.trim());
-      setSearch({ status: 'done', results, message: results.length ? 'Pilih yang sesuai:' : 'Kota tidak ditemukan. Coba nama kota atau kabupaten lain.' });
-    } catch (err) {
-      setSearch({ status: 'error', results: [], message: describeError(err) });
-    }
-  };
-
   return (
-    <form onSubmit={runSearch} className="place-search" role="search">
-      <label htmlFor="cari-kota" className="field__label">
-        Nama kota atau kabupaten
-      </label>
-      <div className="place-search__row">
-        <input ref={inputRef} id="cari-kota" className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="mis. Medan" autoComplete="off" enterKeyHint="search" />
-        <button type="submit" className="btn btn--primary" disabled={search.status === 'loading'} aria-label="Cari kota">
-          {search.status === 'loading' ? <span className="spinner" aria-hidden="true" /> : <Search aria-hidden="true" />}
-        </button>
-      </div>
-      {search.message && (
-        <p className={`field__hint ${search.status === 'error' ? 'field__error' : ''}`} role="status">
-          {search.message}
-        </p>
-      )}
-      {search.results.length > 0 && (
-        <ul className="place-results">
-          {search.results.map((p) => (
-            <li key={`${p.lat},${p.lon}`}>
-              <button
-                type="button"
-                onClick={() => {
-                  qiblaStore.set({ lat: p.lat, lon: p.lon, label: p.displayName, source: 'search' });
-                  setSearch({ status: 'idle', results: [], message: '' });
-                  onPicked?.();
-                }}
-              >
-                <strong>{p.name}</strong>
-                <span>{p.displayName}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </form>
+    <SharedPlaceSearch
+      id="cari-kota"
+      autoFocus={autoFocus}
+      onPick={(p) => {
+        qiblaStore.set({ lat: p.lat, lon: p.lon, label: p.displayName, source: 'search' });
+        onPicked?.();
+      }}
+    />
   );
 }
 

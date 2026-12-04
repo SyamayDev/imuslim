@@ -52,6 +52,8 @@ describe('origin CORS', () => {
     expect(allowedOrigin('https://imuslim-seven.vercel.app')).toBeTruthy();
     expect(allowedOrigin('https://imuslim-git-main-syamaydevs-projects.vercel.app')).toBeTruthy();
     expect(allowedOrigin('http://localhost:4173')).toBeTruthy();
+    expect(allowedOrigin('https://localhost')).toBeTruthy(); // WebView aplikasi Android (Capacitor)
+    expect(allowedOrigin('https://localhost.evil.com')).toBeNull();
     expect(allowedOrigin('https://evil.example.com')).toBeNull();
     expect(allowedOrigin('https://syamaydev.github.io.evil.com')).toBeNull();
   });

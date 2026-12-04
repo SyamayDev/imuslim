@@ -1,7 +1,7 @@
 {
   "name": "imuslim",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "iMuslim — aplikasi web Islami: Al-Qur'an, jadwal sholat, doa, hadits, kalender Hijriah, arah kiblat, dan kalkulator zakat.",
   "type": "module",
   "homepage": "https://syamaydev.github.io/imuslim/",

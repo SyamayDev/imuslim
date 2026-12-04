@@ -7,6 +7,7 @@ const ALLOWED = [
   /^https:\/\/imuslim-seven\.vercel\.app$/,
   /^https:\/\/imuslim-[a-z0-9-]+\.vercel\.app$/, // deployment pratinjau proyek ini
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+  /^https:\/\/localhost$/, // aplikasi Android: WebView Capacitor dilayani dari https://localhost/
 ];
 
 export function allowedOrigin(origin) {

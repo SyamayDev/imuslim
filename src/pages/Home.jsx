@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, BookOpen, Info, CalendarDays, CircleDot, Clock, Compass, Copy, ExternalLink, HandCoins, HandHeart, Library, MonitorPlay, MoonStar, Play, ScrollText, Settings, Share2, Sun, Sunrise, SunMoon, Sunset, TrendingUp } from 'lucide-react';
+import { ArrowRight, Bell, BookOpen, Info, CalendarDays, CircleDot, Clock, Compass, Copy, ExternalLink, HandCoins, HandHeart, Library, MonitorPlay, MoonStar, Mosque, Play, ScrollText, Settings, Share2, Sun, Sunrise, SunMoon, Sunset, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { prefetchProps } from '../app/pages.js';
 import { eventsStore, prefsStore, quranStore } from '../app/stores.js';
@@ -24,6 +24,7 @@ const FEATURES = [
   { to: '/hari-ini', label: 'Hari Ini', desc: 'Ibadah sesuai waktu & checklist', icon: SunMoon },
   { to: '/quran', label: "Al-Qur'an", desc: '114 surah, audio 6 qari, tafsir', icon: BookOpen },
   { to: '/sholat', label: 'Jadwal Sholat', desc: 'Harian, imsakiyah & adzan', icon: Clock },
+  { to: '/masjid', label: 'Masjid Terdekat', desc: 'Jarak, arah & rute', icon: Mosque },
   { to: '/puasa', label: 'Kalender Puasa', desc: 'Puasa sunnah & pengingat', icon: MoonStar },
   { to: '/tilawah', label: 'Tilawah & Streak', desc: 'Target harian & khatam', icon: TrendingUp },
   { to: '/doa', label: 'Doa & Dzikir', desc: 'Doa harian & dzikir pilihan', icon: HandHeart },

@@ -1,0 +1,788 @@
+{
+ "mosques": [
+  {
+   "id": "w721087280",
+   "name": "Masjid Agung Al-Barkah",
+   "kind": "masjid",
+   "lat": -6.240813,
+   "lon": 106.999575,
+   "address": ""
+  },
+  {
+   "id": "w722666791",
+   "name": "",
+   "kind": null,
+   "lat": -6.241171,
+   "lon": 106.995803,
+   "address": ""
+  },
+  {
+   "id": "w1198546826",
+   "name": "Musholla Al-Fattah",
+   "kind": "musala",
+   "lat": -6.23914,
+   "lon": 107.005756,
+   "address": "Jl. Kimangun Sarkoro, RT.003/RW.005, Bekasi Jaya, Kec. Bekasi Tim., Kota Bks, Ja, Bekasi"
+  },
+  {
+   "id": "w339873369",
+   "name": "Masjid An Namiroh",
+   "kind": "masjid",
+   "lat": -6.24437,
+   "lon": 106.996031,
+   "address": ""
+  },
+  {
+   "id": "w504486971",
+   "name": "Masjid Besar El Muwahhidin",
+   "kind": "masjid",
+   "lat": -6.243557,
+   "lon": 107.004939,
+   "address": ""
+  },
+  {
+   "id": "w1040980195",
+   "name": "",
+   "kind": null,
+   "lat": -6.239959,
+   "lon": 106.993645,
+   "address": ""
+  },
+  {
+   "id": "w293643740",
+   "name": "Masjid Al-Amin Pemkot Kota Bekasi",
+   "kind": "masjid",
+   "lat": -6.235152,
+   "lon": 106.995326,
+   "address": "Jalan Ir. H. Juanda, Bekasi"
+  },
+  {
+   "id": "w339850175",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.234044,
+   "lon": 106.996303,
+   "address": ""
+  },
+  {
+   "id": "w339873353",
+   "name": "Islamic Centre Bekasi",
+   "kind": "masjid",
+   "lat": -6.245899,
+   "lon": 106.993973,
+   "address": ""
+  },
+  {
+   "id": "w338509134",
+   "name": "Masjid Jami Al Akhyar",
+   "kind": "masjid",
+   "lat": -6.248834,
+   "lon": 107.000512,
+   "address": ""
+  },
+  {
+   "id": "w121674621",
+   "name": "Masjid Al-Muhajirin",
+   "kind": "masjid",
+   "lat": -6.241467,
+   "lon": 106.991034,
+   "address": ""
+  },
+  {
+   "id": "w1040862669",
+   "name": "",
+   "kind": null,
+   "lat": -6.23639,
+   "lon": 106.99039,
+   "address": ""
+  },
+  {
+   "id": "n4145925203",
+   "name": "Mushola Al Barkah",
+   "kind": "musala",
+   "lat": -6.250674,
+   "lon": 106.994464,
+   "address": "Kemakmuran, South Bekasi"
+  },
+  {
+   "id": "w778452656",
+   "name": "",
+   "kind": null,
+   "lat": -6.246746,
+   "lon": 106.989333,
+   "address": ""
+  },
+  {
+   "id": "w1248813396",
+   "name": "Masjid Jami Al Makmur",
+   "kind": "masjid",
+   "lat": -6.247986,
+   "lon": 107.01093,
+   "address": ""
+  },
+  {
+   "id": "n14332301300",
+   "name": "",
+   "kind": null,
+   "lat": -6.238636,
+   "lon": 106.98628,
+   "address": ""
+  },
+  {
+   "id": "w1268051015",
+   "name": "Masjid Nurul Huda",
+   "kind": "masjid",
+   "lat": -6.242586,
+   "lon": 106.986053,
+   "address": ""
+  },
+  {
+   "id": "w502260023",
+   "name": "",
+   "kind": null,
+   "lat": -6.226714,
+   "lon": 107.006214,
+   "address": ""
+  },
+  {
+   "id": "w1290199001",
+   "name": "Masjid Jami Al Mubarok",
+   "kind": "masjid",
+   "lat": -6.254606,
+   "lon": 107.004223,
+   "address": ""
+  },
+  {
+   "id": "w504490164",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.238493,
+   "lon": 107.015593,
+   "address": ""
+  },
+  {
+   "id": "n12543237687",
+   "name": "Masjid Al Hikmah",
+   "kind": "masjid",
+   "lat": -6.247351,
+   "lon": 106.984978,
+   "address": ""
+  },
+  {
+   "id": "w1569004861",
+   "name": "Masjid Ar Raudhoh",
+   "kind": "masjid",
+   "lat": -6.256364,
+   "lon": 106.996579,
+   "address": ""
+  },
+  {
+   "id": "w1082822467",
+   "name": "Masjid At-Taqwa",
+   "kind": "masjid",
+   "lat": -6.250001,
+   "lon": 107.013717,
+   "address": ""
+  },
+  {
+   "id": "w1082812955",
+   "name": "Masjid Al-Falah",
+   "kind": "masjid",
+   "lat": -6.248387,
+   "lon": 107.015507,
+   "address": ""
+  },
+  {
+   "id": "w1053482837",
+   "name": "Masjid Al-Ikhlas",
+   "kind": "masjid",
+   "lat": -6.23149,
+   "lon": 106.984506,
+   "address": "jalan Sawo Rt 01/026, Bekasi"
+  },
+  {
+   "id": "w1298971340",
+   "name": "Masjid Baital Ma'mur",
+   "kind": "masjid",
+   "lat": -6.25399,
+   "lon": 107.011694,
+   "address": ""
+  },
+  {
+   "id": "w447821804",
+   "name": "Masjid Raya Al Azhar Summarecon",
+   "kind": "masjid",
+   "lat": -6.221675,
+   "lon": 107.001906,
+   "address": ""
+  },
+  {
+   "id": "n11211822192",
+   "name": "Masjid Al Ukhuwah",
+   "kind": "masjid",
+   "lat": -6.257753,
+   "lon": 106.994985,
+   "address": ""
+  },
+  {
+   "id": "w1556585830",
+   "name": "Masjid Al Fatah",
+   "kind": "masjid",
+   "lat": -6.257491,
+   "lon": 107.006029,
+   "address": ""
+  },
+  {
+   "id": "w1284803569",
+   "name": "",
+   "kind": null,
+   "lat": -6.222614,
+   "lon": 107.010091,
+   "address": ""
+  },
+  {
+   "id": "w1507459262",
+   "name": "Masjid Al-Falah",
+   "kind": "masjid",
+   "lat": -6.257417,
+   "lon": 107.010645,
+   "address": ""
+  },
+  {
+   "id": "w500990724",
+   "name": "Mesjid Bunga Bangsa",
+   "kind": "masjid",
+   "lat": -6.226186,
+   "lon": 107.015202,
+   "address": "Jalan K.H. Agus Salim Kav. Mesjid Bunga Bangsa"
+  },
+  {
+   "id": "w500914033",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.219249,
+   "lon": 106.996227,
+   "address": ""
+  },
+  {
+   "id": "w544503739",
+   "name": "Masjid Al Muhajirin",
+   "kind": "masjid",
+   "lat": -6.260829,
+   "lon": 107.004366,
+   "address": ""
+  },
+  {
+   "id": "w1217791194",
+   "name": "Masjid Al-Khairat",
+   "kind": "masjid",
+   "lat": -6.258093,
+   "lon": 107.012435,
+   "address": ""
+  },
+  {
+   "id": "w499212362",
+   "name": "",
+   "kind": null,
+   "lat": -6.250745,
+   "lon": 107.019994,
+   "address": ""
+  },
+  {
+   "id": "w1507069510",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.248546,
+   "lon": 107.021234,
+   "address": ""
+  },
+  {
+   "id": "w545217898",
+   "name": "",
+   "kind": null,
+   "lat": -6.262767,
+   "lon": 106.998891,
+   "address": ""
+  },
+  {
+   "id": "w499509431",
+   "name": "Masjid Al-Hidayah",
+   "kind": "masjid",
+   "lat": -6.258417,
+   "lon": 107.01363,
+   "address": ""
+  },
+  {
+   "id": "w409719031",
+   "name": "Masjid At Taqwa Rawalumbu",
+   "kind": "masjid",
+   "lat": -6.262865,
+   "lon": 107.002293,
+   "address": ""
+  },
+  {
+   "id": "w639180904",
+   "name": "Masjid Al-Hijrah",
+   "kind": "masjid",
+   "lat": -6.217583,
+   "lon": 107.005558,
+   "address": ""
+  },
+  {
+   "id": "w442712911",
+   "name": "Masjid Raya At Taqwa",
+   "kind": "masjid",
+   "lat": -6.259522,
+   "lon": 106.987537,
+   "address": "Jalan Pekayon Raya, Bekasi"
+  },
+  {
+   "id": "n13584417919",
+   "name": "Masjid As Sidiq",
+   "kind": "masjid",
+   "lat": -6.262897,
+   "lon": 107.006774,
+   "address": ""
+  },
+  {
+   "id": "w931936412",
+   "name": "Daarul Fikri",
+   "kind": null,
+   "lat": -6.263636,
+   "lon": 107.005229,
+   "address": ""
+  },
+  {
+   "id": "w792512489",
+   "name": "Mushollah Nur Agung",
+   "kind": null,
+   "lat": -6.232635,
+   "lon": 106.976679,
+   "address": ""
+  },
+  {
+   "id": "n13789132747",
+   "name": "Masjid Miftahul Jannah",
+   "kind": "masjid",
+   "lat": -6.257135,
+   "lon": 107.017819,
+   "address": ""
+  },
+  {
+   "id": "w441567380",
+   "name": "Masjid Baitur Rahman",
+   "kind": "masjid",
+   "lat": -6.262758,
+   "lon": 106.990261,
+   "address": "Jalan Akalipa, Bekasi"
+  },
+  {
+   "id": "w532718164",
+   "name": "",
+   "kind": null,
+   "lat": -6.264727,
+   "lon": 106.99493,
+   "address": ""
+  },
+  {
+   "id": "w545217886",
+   "name": "",
+   "kind": null,
+   "lat": -6.263244,
+   "lon": 107.010062,
+   "address": ""
+  },
+  {
+   "id": "w499654328",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.221791,
+   "lon": 106.982279,
+   "address": ""
+  },
+  {
+   "id": "w1190671699",
+   "name": "Masjid Al-Mabur",
+   "kind": "masjid",
+   "lat": -6.231168,
+   "lon": 106.975608,
+   "address": ""
+  },
+  {
+   "id": "n13584417924",
+   "name": "Mushola Baiturrohman",
+   "kind": "musala",
+   "lat": -6.265177,
+   "lon": 107.006047,
+   "address": ""
+  },
+  {
+   "id": "w544503736",
+   "name": "",
+   "kind": null,
+   "lat": -6.265604,
+   "lon": 107.004522,
+   "address": ""
+  },
+  {
+   "id": "n4909872990",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.265329,
+   "lon": 107.007595,
+   "address": ""
+  },
+  {
+   "id": "n13784706235",
+   "name": "Musala SPBU",
+   "kind": "musala",
+   "lat": -6.26535,
+   "lon": 107.008587,
+   "address": ""
+  },
+  {
+   "id": "w499668739",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.221054,
+   "lon": 106.980688,
+   "address": ""
+  },
+  {
+   "id": "w342868200",
+   "name": "Masjid Jami' Amar Ma'ruf",
+   "kind": "masjid",
+   "lat": -6.255463,
+   "lon": 107.022308,
+   "address": "Jalan H. Mulyadi Joyomartono"
+  },
+  {
+   "id": "w1508983751",
+   "name": "Masjid Jami' Nurul Huda",
+   "kind": "masjid",
+   "lat": -6.253193,
+   "lon": 107.024101,
+   "address": ""
+  },
+  {
+   "id": "n3641703812",
+   "name": "",
+   "kind": null,
+   "lat": -6.262026,
+   "lon": 106.983472,
+   "address": "Bekasi"
+  },
+  {
+   "id": "w927214035",
+   "name": "Al Fatah",
+   "kind": null,
+   "lat": -6.265834,
+   "lon": 107.010112,
+   "address": ""
+  },
+  {
+   "id": "w1406390404",
+   "name": "",
+   "kind": null,
+   "lat": -6.239608,
+   "lon": 106.972005,
+   "address": ""
+  },
+  {
+   "id": "w782888736",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.222737,
+   "lon": 107.022361,
+   "address": ""
+  },
+  {
+   "id": "w340168697",
+   "name": "Masjid Jami Al-Azhar Jakapermai",
+   "kind": "masjid",
+   "lat": -6.24819,
+   "lon": 106.972834,
+   "address": ""
+  },
+  {
+   "id": "w545217889",
+   "name": "Masjid Jami Pondok Hijau",
+   "kind": "masjid",
+   "lat": -6.265811,
+   "lon": 107.011642,
+   "address": ""
+  },
+  {
+   "id": "w721087291",
+   "name": "Masjid Darussalam",
+   "kind": "masjid",
+   "lat": -6.257007,
+   "lon": 106.976051,
+   "address": ""
+  },
+  {
+   "id": "w438554054",
+   "name": "Masjid Al-Ikhlas",
+   "kind": "masjid",
+   "lat": -6.235638,
+   "lon": 106.970814,
+   "address": "Komp. Depnakertrans"
+  },
+  {
+   "id": "w632573481",
+   "name": "Daarul Khoir",
+   "kind": null,
+   "lat": -6.26811,
+   "lon": 107.008931,
+   "address": ""
+  },
+  {
+   "id": "w1406390405",
+   "name": "",
+   "kind": null,
+   "lat": -6.238483,
+   "lon": 106.970323,
+   "address": ""
+  },
+  {
+   "id": "w566231209",
+   "name": "Masjid Al-Fajar",
+   "kind": "masjid",
+   "lat": -6.267058,
+   "lon": 106.987956,
+   "address": ""
+  },
+  {
+   "id": "w927234542",
+   "name": "At Taubah",
+   "kind": null,
+   "lat": -6.268939,
+   "lon": 107.007606,
+   "address": ""
+  },
+  {
+   "id": "w499654455",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.220263,
+   "lon": 106.977266,
+   "address": ""
+  },
+  {
+   "id": "w1575393944",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.256032,
+   "lon": 107.025718,
+   "address": ""
+  },
+  {
+   "id": "n3661027846",
+   "name": "Mesjid Nurul Muttaqin",
+   "kind": "masjid",
+   "lat": -6.262574,
+   "lon": 106.979005,
+   "address": ""
+  },
+  {
+   "id": "w964157212",
+   "name": "Masjid Jami' Al-Khoir",
+   "kind": "masjid",
+   "lat": -6.266108,
+   "lon": 107.016357,
+   "address": ""
+  },
+  {
+   "id": "n12589925616",
+   "name": "",
+   "kind": null,
+   "lat": -6.263159,
+   "lon": 107.020428,
+   "address": ""
+  },
+  {
+   "id": "w545217894",
+   "name": "Al Falah",
+   "kind": null,
+   "lat": -6.270414,
+   "lon": 107.006068,
+   "address": ""
+  },
+  {
+   "id": "w642829507",
+   "name": "Masjid Al-Muhadjirin",
+   "kind": "masjid",
+   "lat": -6.250089,
+   "lon": 107.029556,
+   "address": ""
+  },
+  {
+   "id": "w927228586",
+   "name": "Musholla Ummuna Hawa",
+   "kind": "musala",
+   "lat": -6.268538,
+   "lon": 107.012668,
+   "address": ""
+  },
+  {
+   "id": "w500201285",
+   "name": "Masjid Al-Araaf SMAN 4 Bekasi",
+   "kind": "masjid",
+   "lat": -6.21336,
+   "lon": 106.983435,
+   "address": ""
+  },
+  {
+   "id": "w499760212",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.219121,
+   "lon": 106.97609,
+   "address": ""
+  },
+  {
+   "id": "w1575393949",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.254124,
+   "lon": 107.028503,
+   "address": ""
+  },
+  {
+   "id": "w500151061",
+   "name": "",
+   "kind": "masjid",
+   "lat": -6.210219,
+   "lon": 106.989187,
+   "address": ""
+  },
+  {
+   "id": "n6841413250",
+   "name": "Masjid Ziyaadaturrahman",
+   "kind": "masjid",
+   "lat": -6.264428,
+   "lon": 107.020401,
+   "address": ""
+  },
+  {
+   "id": "w502177519",
+   "name": "Masjid Ziyaadaturrahman",
+   "kind": "masjid",
+   "lat": -6.264433,
+   "lon": 107.020407,
+   "address": "Jalan Kecapi 3 C 337, Kabupaten Bekasi"
+  },
+  {
+   "id": "w500065073",
+   "name": "Masjid Nurani",
+   "kind": "masjid",
+   "lat": -6.222217,
+   "lon": 106.973372,
+   "address": ""
+  },
+  {
+   "id": "w642829489",
+   "name": "",
+   "kind": null,
+   "lat": -6.249578,
+   "lon": 107.03137,
+   "address": ""
+  },
+  {
+   "id": "w544502868",
+   "name": "Masjid Miftahussa'adah",
+   "kind": "masjid",
+   "lat": -6.272604,
+   "lon": 106.998099,
+   "address": ""
+  },
+  {
+   "id": "n12012847674",
+   "name": "",
+   "kind": null,
+   "lat": -6.271803,
+   "lon": 107.007983,
+   "address": ""
+  },
+  {
+   "id": "n13308041290",
+   "name": "",
+   "kind": null,
+   "lat": -6.268371,
+   "lon": 107.016594,
+   "address": ""
+  },
+  {
+   "id": "w1118643788",
+   "name": "",
+   "kind": null,
+   "lat": -6.224909,
+   "lon": 106.970681,
+   "address": "Jalan Gelatik Raya"
+  },
+  {
+   "id": "w544497511",
+   "name": "Al Manzilatul Khairiyah",
+   "kind": null,
+   "lat": -6.27309,
+   "lon": 107.002692,
+   "address": ""
+  },
+  {
+   "id": "w231952566",
+   "name": "Mesjid Al Jihad",
+   "kind": "masjid",
+   "lat": -6.268992,
+   "lon": 106.983726,
+   "address": "jalan damar 2, Bekasi"
+  },
+  {
+   "id": "n13722869767",
+   "name": "Masjid AL-Muhadjirin",
+   "kind": "masjid",
+   "lat": -6.236302,
+   "lon": 107.033418,
+   "address": ""
+  },
+  {
+   "id": "r9441559",
+   "name": "Masjid Al-Muawanah",
+   "kind": "masjid",
+   "lat": -6.245067,
+   "lon": 107.033409,
+   "address": ""
+  },
+  {
+   "id": "n14089904901",
+   "name": "Masjid Nurul Iman",
+   "kind": "masjid",
+   "lat": -6.26896,
+   "lon": 107.018171,
+   "address": ""
+  },
+  {
+   "id": "w1301676426",
+   "name": "Masjid Al Furqon",
+   "kind": "masjid",
+   "lat": -6.261081,
+   "lon": 106.972972,
+   "address": ""
+  },
+  {
+   "id": "w307391212",
+   "name": "Masjid Raya Nurul I'tishom",
+   "kind": "masjid",
+   "lat": -6.230007,
+   "lon": 106.967148,
+   "address": ""
+  }
+ ],
+ "source": "overpass",
+ "complete": true,
+ "cell": {
+  "lat": -6.24,
+  "lon": 107
+ },
+ "radius": 3,
+ "fetchedAt": "2026-12-03T14:45:00.000Z"
+}

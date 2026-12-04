@@ -188,3 +188,49 @@ aplikasi hanya menyebut bahwa sebagian ulama menyebutnya dan menyarankan bertany
   ditandai perkiraan; penetapan resmi Indonesia bisa berbeda ±1 hari.
 - **Palet penanda jenis puasa** memakai palet kategorikal 8 slot yang lolos validator (CVD ΔE ≥ 8,4; normal
   ≥ 19,3) di permukaan terang & gelap iMuslim, dan selalu disertai label teks.
+
+## 8. Masjid Terdekat & perbaikan CORS aplikasi Android (3–4 Desember 2026)
+
+### 8.1 Kajian tidak bisa dicari di aplikasi Android
+
+- Pencarian di web sudah bekerja setelah `YOUTUBE_API_KEY` dipasang dan deployment baru dibuat
+  (`/api/kajian/search/?q=tafsir` → 200 berisi video). Redeploy pertama pengguna tidak pernah terbentuk:
+  satu-satunya deployment produksi saat itu dibuat ±14 menit **sebelum** variabel ditambahkan.
+- Di aplikasi Android, WebView Capacitor memanggil API dari origin `https://localhost`. Origin itu tidak ada di
+  daftar CORS `api/_lib/http.js`, sehingga respons (feed & pencarian kajian) diblokir browser walau server
+  menjawab 200. Diuji: `curl -H "Origin: https://localhost"` → 200 tanpa `Access-Control-Allow-Origin`.
+  Perbaikan: `https://localhost` ditambahkan (tes: `api/_lib/push.test.js`). Berlaku setelah deploy server;
+  APK tidak perlu diubah untuk perbaikan ini.
+
+### 8.2 Pengujian sumber data masjid
+
+| Endpoint | Hasil (3 Des 2026) | CORS | Keputusan |
+|---|---|---|---|
+| `overpass-api.de/api/interpreter` | Dari Chrome: **502** "server is currently at capacity". Dari curl/Node (User-Agent iMuslim): **406** Not Acceptable | — | Tetap dicoba terakhir; tidak diandalkan sendirian. |
+| `overpass.private.coffee`, `overpass.kumi.systems` | 200 berisi **halaman galat HTML** (`runtime error: open64 … osm3s_osm_base`) | `*` | Server cermin: JSON divalidasi, halaman galat dianggap gagal. |
+| `maps.mail.ru/osm/tools/overpass/api/interpreter` | Sekali 200 (40 tempat, ±14 dtk), lalu 504 | `*` | Server cermin. |
+| Overpass via `api/masjid/terdekat` (Bekasi, −6,24/107,00, r 3 km) | 200 · 97 tempat (65 masjid, 5 musala, 27 jenis tak diketahui; 33 tanpa nama) | — | Rekaman asli: `src/test/fixtures/overpass-masjid-bekasi.json`. |
+| `photon.komoot.io/api` (`q`=masjid/musholla/mushola, `osm_tag=amenity:place_of_worship`, bbox) | 200 · 50/50/34 hasil · ±0,5–1,3 dtk | `*` | **Cadangan**. Hanya menemukan nama yang memuat kata kunci → hasil ditandai `complete: false` ("daftar sementara"). Jakarta Pusat: 127 tempat. Rekaman: `src/test/fixtures/photon-musholla-jakarta.json`. |
+| `nominatim.openstreetmap.org/search?q=masjid&bounded=1` | 200 · **0 hasil** | `*` | Tidak cocok untuk "terdekat"; tetap dipakai hanya untuk mencari nama tempat. |
+| `www.openstreetmap.org/export/embed.html` + tile | 200 (tile termuat di Chrome) | iframe | Peta lokasi, dimuat hanya saat tombol "Peta" ditekan. |
+
+**Rute** memakai URL publik Google Maps (`https://www.google.com/maps/dir/?api=1&destination=…&travelmode=…`) dan
+OpenStreetMap directions — tidak memerlukan kunci API maupun biaya. Google Maps Platform (Places/Directions API)
+sengaja tidak dipakai: wajib kunci + penagihan, dan kunci tidak boleh berada di aplikasi.
+
+### 8.3 Keputusan rancangan
+
+- **Lewat server iMuslim**, bukan langsung dari ponsel: Overpass publik tidak stabil, jadi hasil di-cache per
+  petak 0,01° (±1,1 km) — Redis 30 hari untuk data Overpass, 2 hari untuk cadangan Photon; CDN 1 hari / 6 jam.
+  Permintaan berikutnya di area yang sama tidak membebani layanan OSM sukarelawan. Batas 30 permintaan/menit/IP.
+- **Privasi**: klien hanya mengirim petak (koordinat dibulatkan 2 desimal); server membulatkan lagi. Jarak, arah,
+  dan urutan dihitung di perangkat dari posisi persis yang tidak pernah dikirim.
+- **Tidak mengarang**: jenis masjid/musala hanya dari nama/tag OSM (selain itu "Tempat sholat"); tempat tanpa nama
+  ditampilkan apa adanya; bila semua sumber gagal → 502 `upstream` + tautan pencarian Google Maps.
+- **Notifikasi adzan** menyebut masjid terdekat dari **lokasi tersimpan** (teks menyebutnya demikian) dan
+  menambahkan tombol "Rute ke masjid":
+  - web/PWA: halaman menyalin `{ line, url }` ke Cache Storage `imuslim-local` (tidak dihapus saat update);
+    service worker membacanya saat push adzan datang;
+  - Android: `AdzanAlarm.configure({ mosque })` → SharedPreferences; `AdzanService`/notifikasi cadangan
+    menambahkan baris & aksi `ACTION_VIEW` ke Google Maps. Hanya URL `https://www.google.com/maps/` diterima.
+  - Imsak & notifikasi uji tidak menyertakan masjid. Lokasi tidak dibaca di latar belakang.

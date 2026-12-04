@@ -228,50 +228,6 @@
   text-align: left;
 }
 
-/* ---------- Cari kota ---------- */
-.place-search {
-  display: grid;
-  gap: 6px;
-}
-.place-search__row {
-  display: flex;
-  gap: 8px;
-}
-.place-search__row .input {
-  flex: 1;
-  min-width: 0;
-}
-.place-search__row .btn {
-  flex-shrink: 0;
-  width: 48px;
-  padding: 0;
-}
-.place-results {
-  list-style: none;
-  display: grid;
-  gap: 4px;
-  margin-top: 4px;
-}
-.place-results button {
-  width: 100%;
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  text-align: left;
-  font-size: var(--fs-sm);
-  overflow-wrap: anywhere;
-}
-.place-results button:hover {
-  border-color: var(--brand);
-}
-.place-results span {
-  font-size: var(--fs-xs);
-  color: var(--ink-3);
-}
-
 .kiblat-howto {
   align-self: start;
 }

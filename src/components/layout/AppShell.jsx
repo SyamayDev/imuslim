@@ -15,6 +15,7 @@ import { Footer } from './Footer.jsx';
 import { ErrorBoundary } from './ErrorBoundary.jsx';
 import { OfflineBanner } from './OfflineBanner.jsx';
 import { PrayerAlarm } from './PrayerAlarm.jsx';
+import MasjidNotifySync from '../../features/masjid/MasjidNotifySync.jsx';
 
 // Jembatan alarm adzan native — hanya ikut di build aplikasi Android.
 const NativeBridge = __NATIVE__ ? lazy(() => import('../../native/NativeBridge.jsx')) : null;
@@ -154,6 +155,7 @@ export function AppShell() {
         <Topbar />
         <OfflineBanner />
         <PrayerAlarm />
+        {!__NATIVE__ && <MasjidNotifySync />}
         {NativeBridge && (
           <Suspense fallback={null}>
             <NativeBridge />

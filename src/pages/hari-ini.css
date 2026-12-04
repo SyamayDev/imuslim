@@ -414,14 +414,6 @@
   }
 }
 
-/* Chip sebagai radio/checkbox (tasbih, hari aktif, jadwal puasa pribadi) */
-.chip[aria-checked='true'],
-.chip:has(input:checked) {
-  background: var(--brand-soft);
-  border-color: var(--brand);
-  color: var(--brand-ink);
-}
-
 .pengingat .settings-section__title,
 .remind-status .settings-section__title {
   display: flex;

@@ -17,8 +17,11 @@ export function nativeEvents(schedules, fromIso) {
   return out.sort((a, b) => a.at - b.at);
 }
 
-/** Konfigurasi untuk AdzanAlarm.configure. schedules boleh kosong (mis. mematikan adzan). */
-export function nativeConfig(prefs, schedules, fromIso) {
+/**
+ * Konfigurasi untuk AdzanAlarm.configure. schedules boleh kosong (mis. mematikan adzan).
+ * `mosque` ({ line, url } dari mosqueForNotification) ditampilkan di notifikasi adzan native.
+ */
+export function nativeConfig(prefs, schedules, fromIso, mosque = null) {
   const tz = schedules[0]?.timezone ?? 'WIB';
   const enabled = Boolean(prefs.cityId && (prefs.adzanEnabled || prefs.imsakAlert));
   return {
@@ -32,5 +35,7 @@ export function nativeConfig(prefs, schedules, fromIso) {
     events: enabled ? nativeEvents(schedules, fromIso) : [],
     // Volume relatif pemutar adzan native (0,1–1); volume sistem HP tidak diubah.
     volumes: { ...prefs.adzanVolume },
+    // Masjid terdekat dari lokasi tersimpan; null = tidak ditampilkan (native menghapus data lama).
+    mosque: mosque ? { line: mosque.line, url: mosque.url } : null,
   };
 }

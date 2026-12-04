@@ -82,6 +82,11 @@ export const ROUTES = [
     description: "Hitung arah kiblat dari lokasi Anda ke Ka'bah, lengkap dengan derajat, jarak, dan kompas perangkat bila didukung.",
   },
   {
+    path: '/masjid',
+    title: 'Masjid Terdekat · iMuslim',
+    description: 'Temukan masjid dan musala terdekat dari lokasi Anda, lengkap dengan jarak, arah, dan rute lewat Google Maps atau OpenStreetMap.',
+  },
+  {
     path: '/zakat',
     title: 'Kalkulator Zakat · iMuslim',
     description: 'Hitung zakat penghasilan, zakat maal, dan zakat fitrah dengan rumus yang transparan dan nilai acuan yang dapat Anda sesuaikan.',
@@ -182,6 +187,7 @@ function pageModuleFor(path) {
     hadits: c ? 'src/pages/hadits/HaditsDetail.jsx' : b ? 'src/pages/hadits/HaditsBook.jsx' : 'src/pages/hadits/HaditsIndex.jsx',
     kalender: 'src/pages/Kalender.jsx',
     kiblat: 'src/pages/Kiblat.jsx',
+    masjid: 'src/pages/Masjid.jsx',
     zakat: 'src/pages/Zakat.jsx',
     pengaturan: 'src/pages/Pengaturan.jsx',
     tentang: 'src/pages/Tentang.jsx',

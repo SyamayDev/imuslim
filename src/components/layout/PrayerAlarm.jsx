@@ -1,8 +1,9 @@
-import { BellRing, Play, X } from 'lucide-react';
+import { BellRing, MapPin, Play, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { prefsStore } from '../../app/stores.js';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { masjidStore, prefsStore } from '../../app/stores.js';
 import { useAudioControls, useAudioState } from '../../app/audio.jsx';
+import { mosqueForNotification } from '../../features/masjid/nearby.js';
 import { ADZAN_AUDIO } from '../../features/sholat/adzan.js';
 import { pushWant, usePushStatus, usePushSync } from '../../features/sholat/usePushSync.js';
 import { useTodayPrayer } from '../../features/sholat/usePrayerTimes.js';
@@ -58,6 +59,7 @@ function markFired(id) {
  */
 export function PrayerAlarm() {
   const prefs = useStore(prefsStore);
+  const mosque = mosqueForNotification(useStore(masjidStore));
   usePushSync(prefs);
   const pushStatus = usePushStatus();
   const enabled = Boolean((prefs.adzanEnabled || prefs.imsakAlert) && prefs.cityId);
@@ -145,7 +147,7 @@ export function PrayerAlarm() {
     if (prefs.adzanNotify && !pushActive && 'Notification' in window && Notification.permission === 'granted') {
       try {
         new Notification(alert.key === 'imsak' ? 'Waktu imsak telah tiba' : `Waktu ${alert.label} telah tiba`, {
-          body: `${alert.time} ${TIMEZONES[schedule.tz]?.label ?? ''} · ${prefs.cityName}`,
+          body: `${alert.time} ${TIMEZONES[schedule.tz]?.label ?? ''} · ${prefs.cityName}${mosque && alert.key !== 'imsak' ? `\n${mosque.line}` : ''}`,
           icon: `${import.meta.env.BASE_URL}icons/icon-192.png`,
           tag: alert.id,
         });
@@ -153,7 +155,7 @@ export function PrayerAlarm() {
         /* sebagian browser seluler hanya mengizinkan notifikasi via service worker */
       }
     }
-  }, [alert, fresh, requested, play, pushActive, prefs.adzanNotify, prefs.cityName, schedule.tz]);
+  }, [alert, fresh, requested, play, pushActive, prefs.adzanNotify, prefs.cityName, schedule.tz, mosque]);
 
   const isAdzan = audioState.queue?.kind === 'adzan' && !audioState.queue.id.startsWith('preview');
   const nativePlaying = __NATIVE__ && Boolean(native.status?.playing);
@@ -182,6 +184,7 @@ export function PrayerAlarm() {
             Hentikan adzan
           </button>
         )}
+        {mosque && requested.key !== 'imsak' && <MosqueLink name={mosque.name} />}
         <button type="button" className="icon-btn icon-btn--sm" style={{ color: 'inherit' }} onClick={() => setDismissed(reqId)} aria-label="Tutup pengingat">
           <X />
         </button>
@@ -208,9 +211,19 @@ export function PrayerAlarm() {
           Hentikan adzan
         </button>
       )}
+      {mosque && alert.key !== 'imsak' && <MosqueLink name={mosque.name} />}
       <button type="button" className="icon-btn icon-btn--sm" style={{ color: 'inherit' }} onClick={() => setDismissed(alert.id)} aria-label="Tutup pengingat">
         <X />
       </button>
     </div>
+  );
+}
+
+/** Pintasan ke halaman Masjid Terdekat dari banner adzan. */
+function MosqueLink({ name }) {
+  return (
+    <Link to="/masjid?dari=adzan" className="btn btn--sm" aria-label={`Masjid terdekat: ${name}. Lihat rute`}>
+      <MapPin aria-hidden="true" width={16} height={16} /> Masjid terdekat
+    </Link>
   );
 }
