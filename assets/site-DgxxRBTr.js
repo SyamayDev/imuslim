@@ -1,0 +1,1 @@
+var e=`https://syamaydev.github.io/imuslim`,t=`https://github.com/SyamayDev/imuslim`,n=`https://imuslim-seven.vercel.app/api`;export{t as n,e as r,n as t};

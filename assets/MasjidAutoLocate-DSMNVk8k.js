@@ -1,0 +1,1 @@
+import{r as e,t}from"./react-DvXU6kJ2.js";import{t as n}from"./location-DfI1RRYZ.js";var r=e(t(),1);function i(){return(0,r.useEffect)(()=>{let e=()=>document.visibilityState===`visible`&&n().catch(()=>{});return e(),document.addEventListener(`visibilitychange`,e),()=>document.removeEventListener(`visibilitychange`,e)},[]),null}export{i as default};
