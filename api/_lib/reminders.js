@@ -108,5 +108,6 @@ export async function takeDue(minute, c = config()) {
 
 /** Payload notifikasi push untuk satu pengingat (dibaca public/sw.js). */
 export function reminderPayload(item) {
-  return { type: item.cat, title: item.title, body: item.body, tag: item.id, at: item.at, url: item.url || '' };
+  // Pengingat streak bertingkat (…:s1, …:s2) memakai tag hari yang sama → saling menggantikan.
+  return { type: item.cat, title: item.title, body: item.body, tag: item.id.replace(/:s\d+$/, ''), at: item.at, url: item.url || '' };
 }

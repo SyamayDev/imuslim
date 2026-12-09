@@ -115,6 +115,41 @@ test.describe('doa, hadits, kalender, kiblat, zakat', () => {
     await ctx.close();
   });
 
+  test('kiblat: kompas hanya menyatakan "menghadap kiblat" bila sensor dapat dipercaya', async ({ browser }) => {
+    // Izin sensor diberikan seperti saat pengguna menekan "Izinkan".
+    const ctx = await browser.newContext({ geolocation: { latitude: -6.2088, longitude: 106.8456 }, permissions: ['geolocation', 'accelerometer', 'gyroscope', 'magnetometer'] });
+    const page = await ctx.newPage();
+    await open(page, 'http://localhost:4173/imuslim/kiblat/');
+    await page.getByRole('button', { name: 'Gunakan lokasi saya' }).click();
+    await expect(page.locator('.compass-readout__deg')).toHaveText(/295[,.][12]°/);
+    await page.getByRole('button', { name: 'Aktifkan kompas' }).click();
+    const fire = (type, init) =>
+      page.evaluate(([t, i]) => {
+        for (let n = 0; n < 12; n++) window.dispatchEvent(new DeviceOrientationEvent(t, i));
+      }, [type, init]);
+    const status = page.locator('.compass-status');
+
+    // Ponsel mendatar, atas layar ke 294,5° magnetik (+0,65° deklinasi Jakarta ≈ 295,15° sejati).
+    await fire('deviceorientationabsolute', { alpha: 360 - 294.5, beta: 5, gamma: -3, absolute: true });
+    await expect(status).toHaveText('Anda sudah menghadap kiblat.');
+    await expect(page.locator('.compass-note')).toContainText(/deklinasi magnetik \+0[,.][67]°/);
+
+    // Event relatif (bukan acuan utara) diabaikan: tidak boleh menggeser arah.
+    await fire('deviceorientation', { alpha: 10, beta: 5, gamma: 0, absolute: false });
+    await expect(status).toHaveText('Anda sudah menghadap kiblat.');
+
+    // Dimiringkan melewati posisi tegak: rumus orientasi bisa meleset 180° → arah tidak dipakai.
+    await fire('deviceorientationabsolute', { alpha: 360 - 294.5, beta: 120, gamma: 0, absolute: true });
+    await expect(status).toContainText('Letakkan ponsel mendatar');
+    await expect(page.locator('.compass')).toHaveClass(/is-unreliable/);
+    await expect(page.locator('.compass')).not.toHaveClass(/is-aligned/);
+
+    // Mendatar lagi tetapi menghadap timur: arahan memutar ke kiri.
+    await fire('deviceorientationabsolute', { alpha: 360 - 90, beta: 0, gamma: 0, absolute: true });
+    await expect(status).toContainText(/putar ke kiri/);
+    await ctx.close();
+  });
+
   test('kiblat: izin lokasi ditolak → pesan jelas & bisa ketik nama kota', async ({ browser }) => {
     const ctx = await browser.newContext({ permissions: [] });
     const page = await ctx.newPage();

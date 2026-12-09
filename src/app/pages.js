@@ -22,6 +22,7 @@ export const PAGES = {
   Tilawah: lazyPage(() => import('../pages/Tilawah.jsx')),
   Kajian: lazyPage(() => import('../pages/Kajian.jsx')),
   Buku: lazyPage(() => import('../pages/Buku.jsx')),
+  BukuBaca: lazyPage(() => import('../pages/BukuBaca.jsx')),
   Tasbih: lazyPage(() => import('../pages/Tasbih.jsx')),
   Pengingat: lazyPage(() => import('../pages/Pengingat.jsx')),
   NotFound: lazyPage(() => import('../pages/NotFound.jsx')),
@@ -62,7 +63,7 @@ export function pageForPath(path) {
     case 'kajian':
       return PAGES.Kajian;
     case 'buku':
-      return PAGES.Buku;
+      return b === 'baca' ? PAGES.BukuBaca : PAGES.Buku;
     case 'tasbih':
       return PAGES.Tasbih;
     case 'pengingat':

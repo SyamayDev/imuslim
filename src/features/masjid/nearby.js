@@ -55,8 +55,21 @@ export function mosqueForNotification(state) {
   const m = state?.notify ? state.nearest : null;
   if (!m) return null;
   return {
-    line: `Masjid terdekat dari lokasi tersimpan: ${placeName(m)} (${formatDistance(m.distance)})`,
+    line: `Masjid terdekat dari lokasi terakhir Anda: ${placeName(m)} (${formatDistance(m.distance)})`,
     url: directionsUrl(m),
     name: placeName(m),
   };
+}
+
+/** Masjid terdekat (dalam radius) dalam bentuk yang disimpan untuk notifikasi, atau null. */
+export function nearestSummary(list, here, radiusKm) {
+  const m = rankMosques(list, here).find((x) => x.distance <= radiusKm * 1000);
+  return m ? { id: m.id, name: m.name, kind: m.kind, lat: m.lat, lon: m.lon, distance: m.distance } : null;
+}
+
+/** Perpindahan (meter) yang dianggap "sudah pindah tempat" → daftar & notifikasi dihitung ulang. */
+export const MOVE_THRESHOLD_M = 150;
+
+export function movedMeters(a, b) {
+  return Math.round(distanceKm(a.lat, a.lon, b.lat, b.lon) * 1000);
 }

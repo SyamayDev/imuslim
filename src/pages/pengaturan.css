@@ -146,3 +146,42 @@
   font-size: var(--fs-xs);
   overflow-wrap: anywhere;
 }
+
+/* Pilihan intensitas pengingat streak tilawah */
+.streak-mode {
+  display: grid;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.streak-mode:disabled {
+  opacity: 0.55;
+}
+.streak-mode__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.streak-mode__option.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.streak-mode__option input {
+  margin-top: 3px;
+  accent-color: var(--brand);
+}
+.streak-mode__option > span {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+}
+.streak-mode__option > span > span {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}

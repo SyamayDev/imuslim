@@ -1,4 +1,4 @@
-import { angleDiff, cardinalName, distanceToKaaba, headingFromEvent, isValidCoordinate, KAABA, qiblaBearing } from './qibla.js';
+import { angleDiff, cardinalName, distanceToKaaba, isValidCoordinate, KAABA, qiblaBearing } from './qibla.js';
 
 describe('arah kiblat', () => {
   // Nilai pembanding dari kalkulator kiblat great-circle yang umum dipakai.
@@ -41,10 +41,4 @@ describe('arah kiblat', () => {
     expect(isValidCoordinate(Number.NaN, 0)).toBe(false);
   });
 
-  it('heading dari event: iOS, absolut, dan relatif (ditolak)', () => {
-    expect(headingFromEvent({ webkitCompassHeading: 90 })).toBe(90);
-    expect(headingFromEvent({ absolute: true, alpha: 90 })).toBe(270);
-    expect(headingFromEvent({ absolute: false, alpha: 90 })).toBeNull();
-    expect(headingFromEvent({})).toBeNull();
-  });
 });

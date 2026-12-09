@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { addHistory, history } from '../app/activity.js';
 import { useCollection } from '../app/activity-db.js';
-import { booksStore } from '../app/stores.js';
+import { booksStore, readingStore } from '../app/stores.js';
 import { Paragraphs, PageHeader, SourceNote } from '../components/ui/Content.jsx';
 import { Dialog } from '../components/ui/Dialog.jsx';
 import { Pagination } from '../components/ui/Pagination.jsx';
@@ -12,12 +12,14 @@ import { useToast } from '../components/ui/Toast.jsx';
 import { BOOK_CATEGORIES, BOOK_PICK_QUERY, BOOK_PICKS, bookCategoryById } from '../data/books.js';
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js';
 import { useResource } from '../hooks/useResource.js';
+import { getIslamhouseCatalog } from '../services/api/islamhouse.js';
 import { ACCESS, coverUrl, getBookDetail, LANGUAGES, languageLabel, PAGE_SIZE, searchBooks, workUrl } from '../services/api/books.js';
 import { useStore } from '../utils/storage.js';
 import './kajian.css';
 
 const TABS = [
-  { id: 'jelajah', label: 'Jelajah', icon: Sparkles },
+  { id: 'baca', label: 'Baca di iMuslim', icon: BookOpen },
+  { id: 'jelajah', label: 'Katalog', icon: Sparkles },
   { id: 'favorit', label: 'Favorit', icon: Heart },
   { id: 'ingin-dibaca', label: 'Ingin dibaca', icon: BookMarked },
   { id: 'riwayat', label: 'Riwayat', icon: History },
@@ -32,7 +34,7 @@ export default function Buku() {
     path: '/buku',
   });
   const [params, setParams] = useSearchParams();
-  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'jelajah';
+  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'baca';
   const books = useStore(booksStore);
   const [open, setOpen] = useState(null);
   const setParam = (patch) => {
@@ -53,14 +55,14 @@ export default function Buku() {
       <PageHeader
         eyebrow="Belajar"
         title="Perpustakaan Buku"
-        description="Katalog buku keislaman dari Open Library. Setiap buku diberi label: bisa dibaca penuh secara legal, bisa dipinjam digital, atau hanya informasi katalog."
+        description="Ratusan buku Islam berbahasa Indonesia dari IslamHouse yang bisa dibaca langsung di sini, ditambah katalog Open Library dengan label ketersediaan yang jujur."
         icon={Library}
       />
       <div className="segmented kajian-tabs" role="tablist" aria-label="Bagian perpustakaan">
         {TABS.map(({ id, label, icon: Icon }) => {
           const count = id === 'favorit' ? books.favorites.length : id === 'ingin-dibaca' ? books.wantToRead.length : 0;
           return (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setParam({ tab: id === 'jelajah' ? null : id, halaman: null })}>
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setParam({ tab: id === 'baca' ? null : id, halaman: null })}>
               <Icon aria-hidden="true" /> {label}
               {count > 0 && <span className="badge">{count}</span>}
             </button>
@@ -68,6 +70,7 @@ export default function Buku() {
         })}
       </div>
 
+      {tab === 'baca' && <ReadShelf />}
       {tab === 'jelajah' && <Explore params={params} setParam={setParam} books={books} onOpen={show} />}
       {tab === 'favorit' && <SavedList list={books.favorites} books={books} onOpen={show} empty="Tekan ikon hati pada buku untuk menyimpannya di sini." />}
       {tab === 'ingin-dibaca' && <SavedList list={books.wantToRead} books={books} onOpen={show} empty="Tandai buku dengan “Ingin dibaca” untuk membuat daftar bacaan." />}
@@ -76,12 +79,95 @@ export default function Buku() {
       <BookDialog book={open} books={books} onClose={() => setOpen(null)} />
 
       <SourceNote>
-        Data katalog, sampul, dan status ketersediaan berasal dari <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a> (Internet Archive) dan
-        ditampilkan apa adanya — katalog komunitas ini bisa memuat data yang kurang lengkap. iMuslim tidak menyimpan atau menampilkan isi buku. Label “Bisa dibaca penuh” hanya dipakai
+        Buku “Baca di iMuslim” berasal dari{' '}
+        <a href="https://islamhouse.com/id/" target="_blank" rel="noopener noreferrer">
+          IslamHouse.com
+        </a>{' '}
+        dan dibaca langsung dari server IslamHouse. Data katalog, sampul, dan status ketersediaan berasal dari <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">Open Library</a> (Internet Archive) dan
+        ditampilkan apa adanya — katalog komunitas ini bisa memuat data yang kurang lengkap. Isi buku Open Library tidak ditampilkan di iMuslim. Label “Bisa dibaca penuh” hanya dipakai
         bila Open Library menandai buku itu domain publik; buku lain mungkin tersedia di toko atau perpustakaan. Google Books belum dipakai karena API-nya kini memerlukan kunci
         (diuji 2 Desember 2026).
       </SourceNote>
     </div>
+  );
+}
+
+const SHELF_STEP = 24;
+
+/** Buku IslamHouse yang bisa dibaca penuh di iMuslim + lanjutkan bacaan. */
+function ReadShelf() {
+  const id = useId();
+  const reading = useStore(readingStore).books;
+  const res = useResource('buku:islamhouse', ({ signal, force }) => getIslamhouseCatalog({ signal, force }), { isEmpty: (d) => !d?.books?.length });
+  const [q, setQ] = useState('');
+  const [shown, setShown] = useState(SHELF_STEP);
+  const needle = q.trim().toLowerCase();
+  const list = (res.data?.books ?? []).filter((b) => !needle || b.title.toLowerCase().includes(needle));
+
+  return (
+    <>
+      {reading.length > 0 && (
+        <section className="section" aria-labelledby="lanjut-baca">
+          <h2 id="lanjut-baca" className="section__title">
+            Lanjutkan membaca
+          </h2>
+          <ul className="shelf shelf--continue">
+            {reading.slice(0, 4).map((b) => (
+              <ShelfBook key={b.id} book={b} note={b.pages ? `Halaman ${b.page} dari ${b.pages}` : `Halaman ${b.page}`} />
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className="kajian-search" role="search">
+        <label htmlFor={id} className="visually-hidden">
+          Cari judul buku
+        </label>
+        <div className="search">
+          <Search aria-hidden="true" />
+          <input id={id} className="input" type="search" value={q} onChange={(e) => (setQ(e.target.value), setShown(SHELF_STEP))} placeholder="Cari judul, mis. sholat, puasa, aqidah" maxLength={100} />
+        </div>
+      </div>
+      {res.status === 'loading' || res.status === 'idle' ? (
+        <BookSkeleton />
+      ) : res.status === 'error' ? (
+        <ErrorState error={res.error} onRetry={res.reload} title="Katalog buku belum bisa dimuat" />
+      ) : (
+        <section aria-labelledby="rak-buku">
+          <DataNotice meta={res.meta} error={res.error} onRetry={res.reload} />
+          <h2 id="rak-buku" className="section__title">
+            {needle ? `${list.length} buku cocok` : `${list.length} buku bisa dibaca di iMuslim`}
+          </h2>
+          {list.length === 0 ? (
+            <EmptyState icon="search" title="Tidak ada judul yang cocok" text="Coba kata lain, mis. “wudhu”, “zakat”, atau “akhlak”." />
+          ) : (
+            <ul className="shelf">
+              {list.slice(0, shown).map((b) => (
+                <ShelfBook key={b.id} book={b} note={b.size ? `PDF · ${b.size}` : 'PDF'} />
+              ))}
+            </ul>
+          )}
+          {list.length > shown && (
+            <button type="button" className="btn btn--block" onClick={() => setShown((n) => n + SHELF_STEP)}>
+              Tampilkan {Math.min(SHELF_STEP, list.length - shown)} buku lagi
+            </button>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
+function ShelfBook({ book, note }) {
+  return (
+    <li>
+      <Link to={`/buku/baca/?id=${book.id}`} className="shelf__book">
+        {book.image ? <img src={book.image} alt="" width="96" height="136" loading="lazy" decoding="async" /> : <span className="shelf__cover" aria-hidden="true" />}
+        <span className="shelf__text">
+          <span className="shelf__title">{book.title}</span>
+          <span className="shelf__note">{note}</span>
+        </span>
+      </Link>
+    </li>
   );
 }
 

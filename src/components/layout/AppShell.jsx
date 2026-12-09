@@ -4,7 +4,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { NAV, NAV_GROUPS, BOTTOM_NAV, titleForPath } from '../../app/nav.js';
 import { prefetchProps } from '../../app/pages.js';
 import { useAudioState } from '../../app/audio.jsx';
-import { reminderStore } from '../../app/stores.js';
+import { masjidStore, onboardingStore, reminderStore } from '../../app/stores.js';
+import { useHydrated } from '../../hooks/useHydrated.js';
 import { useStore } from '../../utils/storage.js';
 import { BrandSprite, Mark, Wordmark } from '../brand/Logo.jsx';
 import { Dialog } from '../ui/Dialog.jsx';
@@ -21,6 +22,10 @@ import MasjidNotifySync from '../../features/masjid/MasjidNotifySync.jsx';
 const NativeBridge = __NATIVE__ ? lazy(() => import('../../native/NativeBridge.jsx')) : null;
 // Pengingat ibadah (puasa, tilawah, dzikir): hanya dimuat bila pengguna mengaktifkannya.
 const ReminderSync = lazy(() => import('../../features/reminders/ReminderSync.jsx'));
+// Panduan singkat pertama kali: hanya dimuat bila belum pernah dilihat.
+const Onboarding = lazy(() => import('../../features/onboarding/Onboarding.jsx'));
+// Lokasi masjid terdekat ikut diperbarui saat aplikasi dibuka (hanya bila izin lokasi sudah ada).
+const MasjidAutoLocate = lazy(() => import('../../features/masjid/MasjidAutoLocate.jsx'));
 
 function Sidebar() {
   return (
@@ -133,6 +138,11 @@ export function AppShell() {
   const { pathname } = useLocation();
   const audio = useAudioState();
   const reminders = useStore(reminderStore);
+  const onboarding = useStore(onboardingStore);
+  const masjidGps = useStore(masjidStore).here?.source === 'gps';
+  const hydrated = useHydrated();
+  // Muncul saat beranda/aplikasi pertama dibuka — tidak menutupi tautan yang dibagikan (mis. doa).
+  const showGuide = hydrated && !onboarding.done && (pathname === '/' || __NATIVE__);
   // Transisi halaman hanya setelah navigasi pertama di dalam aplikasi (bukan saat halaman
   // prerender pertama kali tampil) → konten awal langsung terlihat penuh.
   const [firstPath] = useState(pathname);
@@ -164,6 +174,16 @@ export function AppShell() {
         {reminders.enabled && (
           <Suspense fallback={null}>
             <ReminderSync />
+          </Suspense>
+        )}
+        {hydrated && masjidGps && (
+          <Suspense fallback={null}>
+            <MasjidAutoLocate />
+          </Suspense>
+        )}
+        {showGuide && (
+          <Suspense fallback={null}>
+            <Onboarding />
           </Suspense>
         )}
         <main id="konten" className="app__main" tabIndex={-1}>

@@ -22,6 +22,8 @@ export default defineConfig({
     locale: 'id-ID',
     timezoneId: 'Asia/Jakarta',
     trace: 'retain-on-failure',
+    // Panduan pertama kali dianggap sudah dilihat; diuji tersendiri di e2e/onboarding.spec.js.
+    storageState: 'e2e/storage-state.json',
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1280, height: 860 } } },

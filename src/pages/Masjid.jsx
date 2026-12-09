@@ -7,6 +7,7 @@ import { Medallion, Rosette } from '../components/ui/Ornament.jsx';
 import { PlaceSearch } from '../components/ui/PlaceSearch.jsx';
 import { EmptyState, ErrorState, LoadingBlock } from '../components/ui/Status.jsx';
 import { SwitchRow } from '../components/ui/Switch.jsx';
+import { refreshMasjidLocation } from '../features/masjid/location.js';
 import { directionsUrl, embedUrl, formatDistance, KIND_LABEL, mapsSearchUrl, osmDirectionsUrl, placeName, rankMosques, walkMinutes } from '../features/masjid/nearby.js';
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js';
 import { useHydrated } from '../hooks/useHydrated.js';
@@ -83,6 +84,10 @@ export default function Masjid() {
   const [params] = useSearchParams();
   const hydrated = useHydrated();
   const fromAdzan = hydrated && params.get('dari') === 'adzan';
+  // Buka halaman → perbarui posisi bila izin lokasi sudah ada (tanpa dialog izin baru).
+  useEffect(() => {
+    refreshMasjidLocation({ force: true }).catch(() => {});
+  }, []);
 
   return (
     <div className="page masjid">
@@ -96,7 +101,7 @@ export default function Masjid() {
         <div className="notice notice--neutral" role="status">
           <MapPin aria-hidden="true" />
           <div className="notice__body">
-            Dibuka dari notifikasi adzan. Daftar memakai <strong>lokasi tersimpan</strong> — tekan “Perbarui lokasi” bila Anda sedang di tempat lain.
+            Dibuka dari notifikasi adzan. Lokasi diperbarui otomatis bila izin lokasi aktif; bila tidak, tekan “Perbarui lokasi”.
           </div>
         </div>
       )}
@@ -373,7 +378,7 @@ function NotifySettings({ state }) {
       </h2>
       <SwitchRow
         label="Tampilkan masjid terdekat"
-        description="Notifikasi adzan (kecuali imsak) menyebut masjid terdekat dari lokasi tersimpan, dengan tombol “Rute ke masjid”. Notifikasi tidak membaca lokasi baru."
+        description="Notifikasi adzan (kecuali imsak) menyebut masjid terdekat dengan tombol “Rute ke masjid”. Lokasi diperbarui setiap kali iMuslim dibuka (bila izin lokasi aktif); bila sudah berpindah ≥ 150 m, masjidnya dihitung ulang."
         checked={state.notify}
         onChange={(v) => masjidStore.set((s) => ({ ...s, notify: v }))}
       />

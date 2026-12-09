@@ -1,8 +1,8 @@
 import { Database, Download, ExternalLink, Maximize, Moon, Smartphone, Sun, Trash2, Upload } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ALL_COLLECTIONS } from '../app/activity.js';
-import { ALL_STORES, prefsStore } from '../app/stores.js';
+import { ALL_STORES, onboardingStore, prefsStore } from '../app/stores.js';
 import { setTheme, useResolvedTheme } from '../app/theme.js';
 import { ArabicText, PageHeader } from '../components/ui/Content.jsx';
 import { Dialog } from '../components/ui/Dialog.jsx';
@@ -213,6 +213,7 @@ export default function Pengaturan() {
         <DataSection />
 
         <Section id="s-bantuan" title="Bantuan">
+          <GuideButton />
           <ul className="help-links">
             <li>
               <Link to="/tentang">Tentang iMuslim & sumber data</Link>
@@ -332,5 +333,24 @@ function DataSection() {
         <p className="muted">Saran: ekspor data terlebih dahulu bila ingin menyimpannya.</p>
       </Dialog>
     </Section>
+  );
+}
+
+/** Buka lagi panduan singkat (tampil di beranda). */
+function GuideButton() {
+  const navigate = useNavigate();
+  return (
+    <div>
+      <button
+        type="button"
+        className="btn btn--sm"
+        onClick={() => {
+          onboardingStore.set({ done: false });
+          navigate('/');
+        }}
+      >
+        Lihat panduan singkat lagi
+      </button>
+    </div>
   );
 }

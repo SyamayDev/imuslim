@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_FASTING, DEFAULT_REMINDERS, validateReminders } from '../../app/stores.js';
-import { inQuietHours, localInstant, planReminders, planSignature } from './plan.js';
+import { inQuietHours, lastCallTime, localInstant, planReminders, planSignature, streakTimes } from './plan.js';
 
 const rem = (patch = {}) => validateReminders({ ...DEFAULT_REMINDERS, enabled: true, ...patch });
 const prayerDay = () => ({ times: { imsak: '04:05', subuh: '04:15', maghrib: '17:55' }, tz: 'WIB' });
@@ -39,7 +39,7 @@ describe('perencana pengingat', () => {
   });
 
   it('jam tenang, hari aktif, batas per hari, dan tanpa duplikat', () => {
-    const r = rem({ quran: { on: true, time: '23:00', days: [1, 3], extra: { on: false, time: '21:30' } }, maxPerDay: 1 });
+    const r = rem({ quran: { on: true, mode: 'sekali', time: '23:00', days: [1, 3], extra: { on: false, time: '21:30' } }, maxPerDay: 1 });
     const items = planReminders({ now: localInstant('2026-12-02', '08:00'), rem: r, fasting: DEFAULT_FASTING });
     expect(items.some((i) => i.cat === 'quran_streak')).toBe(false); // 23:00 di jam tenang
     const perDay = {};
@@ -51,6 +51,37 @@ describe('perencana pengingat', () => {
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
     expect(inQuietHours(localInstant('2026-12-02', '02:00'), { on: true, from: '22:00', to: '04:00' })).toBe(true);
     expect(inQuietHours(localInstant('2026-12-02', '12:00'), { on: true, from: '22:00', to: '04:00' })).toBe(false);
+  });
+
+  it('streak mode ketat (bawaan): 5× sehari sampai membaca, makin mendesak, tag sama, tidak terpotong batas harian', () => {
+    const now = localInstant('2026-12-02', '06:00');
+    const r = rem({ maxPerDay: 1 });
+    expect(r.quran.mode).toBe('ketat');
+    expect(streakTimes(r)).toEqual(['07:00', '12:00', '17:00', '19:30', '21:30']); // jam tenang 22:00 → terakhir 21:30
+    const today = planReminders({ now, rem: r, fasting: DEFAULT_FASTING, quranToday: { date: '2026-12-02', read: false, goalMet: false, streak: 12 } }).filter((i) => i.cat === 'quran_streak' && i.id.includes('2026-12-02'));
+    expect(today.map((i) => new Date(i.at).getHours())).toEqual([7, 12, 17, 19, 21]);
+    expect(today[0].body).toContain('Streak 12 hari');
+    expect(today[3].title).toBe('Streak 12 hari belum aman');
+    expect(today[4].title).toBe('Kesempatan terakhir hari ini');
+    expect(new Set(today.map((i) => i.tag))).toEqual(new Set(['quran_streak:2026-12-02']));
+    expect(new Set(today.map((i) => i.id)).size).toBe(5);
+    // Hari berikutnya: panjang streak belum diketahui → teks umum, tanpa angka.
+    const tomorrow = planReminders({ now, rem: r, fasting: DEFAULT_FASTING, quranToday: { date: '2026-12-02', read: false, goalMet: false, streak: 12 } }).filter((i) => i.id.startsWith('quran_streak:2026-12-03'));
+    expect(tomorrow).toHaveLength(5);
+    expect(tomorrow.every((i) => !/d+ hari/.test(i.body))).toBe(true);
+  });
+
+  it('streak: sudah membaca → sisa pengingat hari itu batal; jam tenang dihormati; mode sekali & sangat ketat', () => {
+    const now = localInstant('2026-12-02', '13:00');
+    const done = planReminders({ now, rem: rem(), fasting: DEFAULT_FASTING, quranToday: { date: '2026-12-02', read: true, goalMet: true, streak: 3 } });
+    expect(done.some((i) => i.id.startsWith('quran_streak:2026-12-02'))).toBe(false);
+    expect(lastCallTime({ on: true, from: '21:00', to: '05:00' })).toBe('20:30');
+    expect(lastCallTime({ on: false, from: '22:00', to: '04:00' })).toBe('22:30');
+    expect(streakTimes(rem({ quiet: { on: true, from: '21:00', to: '08:00' } }))).toEqual(['07:00', '12:00', '17:00', '19:30', '20:30']);
+    const early = planReminders({ now: localInstant('2026-12-02', '06:00'), rem: rem({ quiet: { on: true, from: '21:00', to: '08:00' } }), fasting: DEFAULT_FASTING }).filter((i) => i.id.startsWith('quran_streak:2026-12-02'));
+    expect(early.map((i) => new Date(i.at).getHours())).toEqual([12, 17, 19, 20]); // 07:00 jatuh di jam tenang
+    expect(streakTimes(rem({ quran: { ...DEFAULT_REMINDERS.quran, mode: 'sekali' } }))).toEqual(['19:30']);
+    expect(streakTimes(rem({ quran: { ...DEFAULT_REMINDERS.quran, mode: 'sangat-ketat' } }))).toHaveLength(9);
   });
 
   it('tidak ada pengingat di masa lalu; tanda tangan berubah bila isi berubah', () => {

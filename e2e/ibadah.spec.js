@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const FEED = JSON.parse(readFileSync(new URL('./fixtures/kajian-feed.json', import.meta.url), 'utf8'));
+const IH_CATALOG = JSON.parse(readFileSync(new URL('./fixtures/islamhouse-catalog.json', import.meta.url), 'utf8'));
 // Rabu, 2 Desember 2026 pukul 08.00 WIB (Kamis 24 Des = 15 Rajab 1448 → Senin–Kamis + Ayyamul Bidh).
 const NOW = new Date('2026-12-02T08:00:00+07:00');
 
@@ -105,12 +106,14 @@ test.describe('Pengingat', () => {
     await expect(page.getByRole('heading', { name: 'Pengingat ibadah aktif' })).toBeVisible();
     const list = page.locator('.remind-list');
     await expect(list).toContainText('Besok merupakan hari Kamis. Apakah kamu ingin melaksanakan puasa sunnah?');
-    await expect(list).toContainText('Sudahkah kamu membaca Al-Qur’an hari ini?');
+    // Mode streak ketat (bawaan): berulang sampai membaca, ditutup "kesempatan terakhir" sebelum jam tenang.
+    await expect(list).toContainText('Sudah tilawah hari ini?');
+    await expect(list).toContainText('Kesempatan terakhir hari ini');
     // Server push mati → status jujur.
     await expect(page.getByRole('status').filter({ hasText: /Server notifikasi iMuslim belum aktif|selama iMuslim terbuka/ }).first()).toBeVisible();
     // Matikan pengingat tilawah → hilang dari daftar.
     await page.getByRole('switch', { name: "Pengingat membaca Al-Qur'an" }).uncheck();
-    await expect(list).not.toContainText('Sudahkah kamu membaca');
+    await expect(list).not.toContainText('Kesempatan terakhir hari ini');
     await page.getByRole('button', { name: 'Kirim notifikasi uji' }).click();
     await expect(page.getByText('Notifikasi uji ditampilkan.')).toBeVisible();
     await page.reload();
@@ -157,7 +160,7 @@ test.describe('Kajian', () => {
 
 test.describe('Perpustakaan buku', () => {
   test('kategori → kartu dengan label ketersediaan → detail → favorit (Open Library sungguhan)', async ({ page }) => {
-    await open(page, 'buku/');
+    await open(page, 'buku/?tab=jelajah');
     await page.getByRole('group', { name: 'Kategori buku' }).getByRole('button', { name: 'Panduan sholat' }).click();
     const card = page.locator('.bcard').first();
     await expect(card).toBeVisible({ timeout: 30000 });
@@ -171,9 +174,34 @@ test.describe('Perpustakaan buku', () => {
     await expect(page.locator('.bcard')).toHaveCount(1);
   });
 
+  test('IslamHouse: rak buku → dibaca langsung di iMuslim (PDF asli via PDF.js) → posisi halaman diingat', async ({ page }) => {
+    test.setTimeout(120000);
+    await page.route('**/api/buku/islamhouse/', (r) => r.fulfill({ json: IH_CATALOG }));
+    await open(page, 'buku/');
+    await expect(page.getByRole('tab', { name: 'Baca di iMuslim' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('heading', { name: `${IH_CATALOG.books.length} buku bisa dibaca di iMuslim` })).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Cari judul buku' }).fill('masjid nabawi');
+    const book = IH_CATALOG.books[0];
+    await page.locator('.shelf__book').first().click();
+    await expect(page).toHaveURL((url) => url.pathname.endsWith('/buku/baca/') && url.searchParams.get('id') === String(book.id));
+    // PDF diambil langsung dari d1.islamhouse.com lalu dirender ke kanvas.
+    const canvas = page.locator('canvas.reader__canvas');
+    await expect(canvas).toBeVisible({ timeout: 90000 });
+    await expect(canvas).toHaveAttribute('aria-label', /^Halaman 1 dari \d+/);
+    await expect.poll(() => canvas.evaluate((c) => c.width > 200 && c.height > 200), { timeout: 30000 }).toBe(true);
+    await page.getByRole('button', { name: 'Berikutnya', exact: true }).click();
+    await expect(canvas).toHaveAttribute('aria-label', /^Halaman 2 dari/);
+    await expect(page.getByRole('link', { name: 'Unduh PDF' })).toHaveAttribute('href', book.pdf);
+    await page.reload();
+    await expect(page.locator('canvas.reader__canvas')).toHaveAttribute('aria-label', /^Halaman 2 dari/, { timeout: 90000 });
+    await page.getByRole('link', { name: 'Perpustakaan' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Lanjutkan membaca' })).toBeVisible();
+    await expect(page.locator('.shelf--continue')).toContainText('Halaman 2 dari');
+  });
+
   test('Open Library gagal → error jelas dengan tombol coba lagi', async ({ page }) => {
     await page.route('https://openlibrary.org/**', (r) => r.fulfill({ status: 503, body: 'down' }));
-    await open(page, 'buku/?q=fiqih');
+    await open(page, 'buku/?tab=jelajah&q=fiqih');
     await expect(page.getByRole('alert')).toContainText('Katalog buku belum bisa dimuat');
     await expect(page.getByRole('button', { name: 'Coba lagi' })).toBeVisible();
   });

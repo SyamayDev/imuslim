@@ -118,6 +118,7 @@ export const ROUTES = [
     title: 'Perpustakaan Buku Keislaman · iMuslim',
     description: 'Temukan buku keislaman dari katalog Open Library dengan label ketersediaan yang jujur: bisa dibaca penuh, pinjam digital, atau informasi katalog.',
   },
+  { path: '/buku/baca', title: 'Baca Buku · iMuslim', description: 'Baca buku Islam berbahasa Indonesia dari IslamHouse langsung di iMuslim.' },
   { path: '/tasbih', title: 'Tasbih Digital · iMuslim', description: 'Penghitung dzikir digital dengan target, getaran opsional, dan riwayat harian yang tersimpan di perangkat.' },
   {
     path: '/pengingat',
@@ -195,7 +196,7 @@ function pageModuleFor(path) {
     puasa: 'src/pages/Puasa.jsx',
     tilawah: 'src/pages/Tilawah.jsx',
     kajian: 'src/pages/Kajian.jsx',
-    buku: 'src/pages/Buku.jsx',
+    buku: b === 'baca' ? 'src/pages/BukuBaca.jsx' : 'src/pages/Buku.jsx',
     tasbih: 'src/pages/Tasbih.jsx',
     pengingat: 'src/pages/Pengingat.jsx',
   };

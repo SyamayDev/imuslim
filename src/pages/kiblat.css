@@ -116,6 +116,23 @@
   justify-items: center;
   gap: 8px;
 }
+/* Sensor belum dapat dipercaya: penanda Ka'bah diredupkan, pesan peringatan tampil. */
+.compass.is-unreliable .compass__qibla {
+  opacity: 0.35;
+}
+.compass.is-unreliable .compass__ring {
+  stroke-dasharray: 6 6;
+}
+.compass-status.is-warning {
+  color: var(--danger);
+  font-weight: 600;
+}
+.compass-note {
+  max-width: 46ch;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  text-align: center;
+}
 .compass-status {
   min-height: 1.4em;
   max-width: 44ch;

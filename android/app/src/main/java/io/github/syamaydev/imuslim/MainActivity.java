@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 import io.github.syamaydev.imuslim.adzan.AdzanAlarmPlugin;
+import io.github.syamaydev.imuslim.kiblat.CompassPlugin;
 
 public class MainActivity extends BridgeActivity {
 
@@ -14,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AdzanAlarmPlugin.class);
+        registerPlugin(CompassPlugin.class);
         super.onCreate(savedInstanceState);
         capture(getIntent());
     }

@@ -1,0 +1,96 @@
+/* Pembaca buku (PDF) */
+.buku-baca .page-head__title {
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 1.9rem);
+  overflow-wrap: anywhere;
+}
+.reader {
+  display: grid;
+  gap: 12px;
+}
+.reader__bar {
+  position: sticky;
+  top: calc(var(--topbar-h, 0px) + 8px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+.reader__nav,
+.reader__zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reader__zoom span {
+  min-width: 3.5ch;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+.reader__page {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+.reader__page .input {
+  width: 4.5em;
+  text-align: center;
+}
+.reader__page-wrap {
+  overflow-x: auto;
+  scroll-margin-top: 90px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  min-height: 60vh;
+}
+.reader__canvas {
+  display: block;
+  margin: 0 auto;
+  background: #fff;
+}
+.reader__loading {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 60vh;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+.reader__bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reader-note {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  text-align: center;
+}
+.reader-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.reader-note svg {
+  width: 14px;
+  height: 14px;
+}
+.reader-gate {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+}
+.reader-gate__title {
+  font-weight: 700;
+  font-size: var(--fs-lg);
+}

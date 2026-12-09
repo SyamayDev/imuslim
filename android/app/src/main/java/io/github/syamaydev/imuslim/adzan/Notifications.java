@@ -63,10 +63,13 @@ final class Notifications {
         return PendingIntent.getActivity(ctx, req, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** Satu notifikasi pengingat ibadah (ID per pengingat agar tidak saling menimpa). */
+    /**
+     * Satu notifikasi pengingat ibadah (ID per pengingat agar tidak saling menimpa). Pengingat streak
+     * bertingkat ("…:s1", "…:s2") memakai ID hari yang sama, jadi yang baru menggantikan yang lama.
+     */
     static void showReminder(Context ctx, ReminderStore.Item it) {
         ensureChannels(ctx);
-        int id = 5000 + (it.id.hashCode() & 0x0fff);
+        int id = 5000 + (it.id.replaceFirst(":s\\d+$", "").hashCode() & 0x0fff);
         NotificationCompat.Builder b = base(ctx, CH_REMIND, it.title, it.body)
             .setContentIntent(openRoute(ctx, it.route(), 6000 + (it.id.hashCode() & 0x0fff)))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

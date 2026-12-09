@@ -221,7 +221,8 @@ const slot = (v, on, t) => ({ on: isObj(v) ? v.on === true : on, time: time(isOb
 export const DEFAULT_REMINDERS = {
   enabled: false, // pengguna menekan "Aktifkan pengingat" (izin notifikasi diminta saat itu)
   fasting: { eve: { on: true, time: '20:30' }, sahur: { on: false, before: 45 }, iftar: { on: true }, mark: { on: false, time: '21:00' }, autoPlan: false },
-  quran: { on: true, time: '19:30', days: [0, 1, 2, 3, 4, 5, 6], extra: { on: false, time: '21:30' } },
+  // mode: 'sekali' (satu pengingat di `time`) · 'ketat' / 'sangat-ketat' (berulang sampai ada bacaan hari itu)
+  quran: { on: true, mode: 'ketat', time: '19:30', days: [0, 1, 2, 3, 4, 5, 6], extra: { on: false, time: '21:30' } },
   dhikr: { morning: { on: false, time: '06:30' }, evening: { on: false, time: '16:45' } },
   quiet: { on: true, from: '22:00', to: '04:00' },
   maxPerDay: 5,
@@ -243,7 +244,7 @@ export function validateReminders(v) {
       mark: slot(f.mark, d.fasting.mark.on, d.fasting.mark.time),
       autoPlan: f.autoPlan === true,
     },
-    quran: { on: q.on !== false, time: time(q.time, d.quran.time), days, extra: slot(q.extra, false, d.quran.extra.time) },
+    quran: { on: q.on !== false, mode: ['sekali', 'ketat', 'sangat-ketat'].includes(q.mode) ? q.mode : 'ketat', time: time(q.time, d.quran.time), days, extra: slot(q.extra, false, d.quran.extra.time) },
     dhikr: { morning: slot(z.morning, false, d.dhikr.morning.time), evening: slot(z.evening, false, d.dhikr.evening.time) },
     quiet: { on: quiet.on !== false, from: time(quiet.from, '22:00'), to: time(quiet.to, '04:00') },
     maxPerDay: int(v.maxPerDay, 1, 8) ?? 5,
@@ -346,4 +347,29 @@ export function validateChecklist(v) {
 }
 export const checklistStore = createStore('imuslim:checklist', { defaultValue: DEFAULT_CHECKLIST, validate: validateChecklist });
 
-export const ALL_STORES = [checklistStore,prefsStore, quranStore, doaStore, haditsStore, eventsStore, qiblaStore, masjidStore, fastingStore, reminderStore, quranGoalStore, kajianStore, booksStore, tasbihStore];
+// ---------- Buku yang sedang dibaca di iMuslim (IslamHouse) ----------
+// Posisi halaman terakhir per buku (maks. 50 buku terakhir).
+export function validateReading(v) {
+  const list = isObj(v) && Array.isArray(v.books) ? v.books : [];
+  const seen = new Set();
+  const books = list
+    .filter((b) => isObj(b) && Number.isInteger(b.id) && b.id > 0 && !seen.has(b.id) && seen.add(b.id) && str(b.title).trim() && typeof b.pdf === 'string' && b.pdf.startsWith('https://d1.islamhouse.com/'))
+    .map((b) => ({
+      id: b.id,
+      title: str(b.title, 300).trim(),
+      image: typeof b.image === 'string' && b.image.startsWith('https://d1.islamhouse.com/') ? b.image : '',
+      pdf: b.pdf,
+      page: int(b.page, 1, 100000) ?? 1,
+      pages: int(b.pages, 0, 100000) ?? 0,
+      at: Number(b.at) || 0,
+    }))
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 50);
+  return { books };
+}
+export const readingStore = createStore('imuslim:baca', { defaultValue: { books: [] }, validate: validateReading });
+
+// ---------- Panduan singkat saat pertama kali dibuka ----------
+export const onboardingStore = createStore('imuslim:onboarding', { defaultValue: { done: false }, validate: (v) => ({ done: isObj(v) && v.done === true }) });
+
+export const ALL_STORES = [onboardingStore, readingStore, checklistStore,prefsStore, quranStore, doaStore, haditsStore, eventsStore, qiblaStore, masjidStore, fastingStore, reminderStore, quranGoalStore, kajianStore, booksStore, tasbihStore];

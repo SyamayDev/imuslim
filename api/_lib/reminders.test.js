@@ -28,6 +28,8 @@ describe('validasi pengingat dari aplikasi', () => {
 
   it('payload push memakai kategori sebagai type', () => {
     expect(reminderPayload(item('quran_streak:a', 5))).toMatchObject({ type: 'quran_streak', tag: 'quran_streak:a', url: 'tilawah/' });
+    // Streak bertingkat: satu tag per hari → notifikasi berikutnya menggantikan, tidak menumpuk.
+    expect(reminderPayload(item('quran_streak:2026-12-04:s3', 5)).tag).toBe('quran_streak:2026-12-04');
   });
 
   it('langganan pengingat saja boleh tanpa kota; adzan tetap butuh kota', () => {

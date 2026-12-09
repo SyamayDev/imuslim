@@ -6,7 +6,9 @@ import { PlaceSearch as SharedPlaceSearch } from '../components/ui/PlaceSearch.j
 import { Medallion, Rosette } from '../components/ui/Ornament.jsx';
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js';
 import { number } from '../utils/format.js';
-import { angleDiff, cardinalName, distanceToKaaba, headingFromEvent, KAABA, qiblaBearing } from '../utils/qibla.js';
+import { createJumpDetector, norm, readingFromEvent, readingFromNative, readingProblem, smoothHeading, unwrapRotation } from '../utils/compass.js';
+import { angleDiff, cardinalName, distanceToKaaba, KAABA, qiblaBearing } from '../utils/qibla.js';
+import { magneticDeclination } from '../utils/wmm.js';
 import { useStore } from '../utils/storage.js';
 import './kiblat.css';
 
@@ -65,14 +67,16 @@ export default function Kiblat() {
           <ol>
             <li>Tekan “Gunakan lokasi saya”, lalu pilih “Izinkan” saat browser meminta lokasi.</li>
             <li>Arah kiblat tampil dalam derajat dari arah utara, lengkap dengan penanda Ka'bah pada lingkaran kompas.</li>
-            <li>Di ponsel, tekan “Aktifkan kompas”, letakkan ponsel mendatar, jauhkan dari logam/magnet, lalu putar badan sampai penanda Ka'bah berada di atas.</li>
-            <li>Bila arah tampak melompat-lompat, gerakkan ponsel membentuk angka 8 untuk mengkalibrasi kompas.</li>
+            <li>Di ponsel, tekan “Aktifkan kompas”. Pegang ponsel tegak (portrait) dan <strong>mendatar</strong> dengan layar menghadap ke atas, jauh dari logam, magnet, dan casing bermagnet.</li>
+            <li>Putar badan sampai penanda Ka'bah berada di atas. iMuslim hanya menyatakan “sudah menghadap kiblat” bila ponsel mendatar dan sensornya dapat dipercaya; selain itu muncul peringatan.</li>
+            <li>Bila diminta kalibrasi atau arah melompat-lompat, gerakkan ponsel membentuk angka 8 beberapa kali.</li>
+            <li>Untuk memastikan, bandingkan dengan arah saf di masjid terdekat. Kompas ponsel tetap bisa terganggu benda logam di sekitar Anda.</li>
           </ol>
         </section>
       </div>
       <SourceNote>
-        Arah dihitung di perangkat dengan rumus lingkaran besar (great-circle) menuju Ka'bah ({KAABA.lat}°, {KAABA.lon}°). Kompas perangkat memakai utara magnetik dan dapat
-        terganggu logam atau medan magnet, sehingga selisih beberapa derajat bisa terjadi. Pencarian kota memakai Nominatim © OpenStreetMap contributors.
+        Arah dihitung di perangkat dengan rumus lingkaran besar (great-circle) menuju Ka'bah ({KAABA.lat}°, {KAABA.lon}°). Kompas perangkat membaca utara magnetik; iMuslim mengoreksinya ke utara sejati dengan
+        deklinasi World Magnetic Model 2025 (NOAA/BGS). Sensor tetap dapat terganggu logam atau medan magnet, sehingga selisih beberapa derajat bisa terjadi. Pencarian kota memakai Nominatim © OpenStreetMap contributors.
       </SourceNote>
     </div>
   );
@@ -124,50 +128,105 @@ function PlaceSearch({ autoFocus = false, onPicked }) {
   );
 }
 
+const PROBLEM_TEXT = {
+  landscape: 'Putar ponsel ke posisi tegak (portrait). Arah pada posisi lanskap tidak dipakai.',
+  tilt: 'Letakkan ponsel mendatar dengan layar menghadap ke atas. Saat ponsel miring, kompas bisa meleset jauh.',
+  calibrate: 'Kompas perlu dikalibrasi: gerakkan ponsel membentuk angka 8 beberapa kali, jauh dari logam dan magnet.',
+  unstable: 'Arah melompat-lompat — kemungkinan ada logam, magnet, atau casing bermagnet di dekat ponsel. Jauhkan, lalu kalibrasi (gerakan angka 8).',
+};
+
+/**
+ * Kompas perangkat. Aplikasi Android memakai sensor native (dengan status kalibrasi sistem);
+ * browser memakai satu jenis event saja: deviceorientationabsolute bila ada, selain itu
+ * deviceorientation (iOS: webkitCompassHeading). Arah dikoreksi deklinasi (utara sejati) dan hanya
+ * dianggap dapat dipercaya bila readingProblem() tidak menemukan masalah.
+ */
 function useCompass() {
-  const [state, setState] = useState({ status: 'off', heading: null, message: '' });
+  const [state, setState] = useState({ status: 'off', heading: null, rotation: 0, problem: null, accuracy: null, declination: null, message: '' });
   const cleanupRef = useRef(null);
 
   useEffect(() => () => cleanupRef.current?.(), []);
 
-  const start = async () => {
+  const start = async (declination) => {
+    cleanupRef.current?.();
+    cleanupRef.current = null;
+    let smoothed = null;
+    let rotation = 0;
+    let frame = 0;
+    let latest = null;
+    let received = false;
+    const jumpy = createJumpDetector();
+    const correction = declination ?? 0;
+
+    const handle = (reading, screenAngle) => {
+      received = true;
+      const unstable = jumpy(reading.heading, performance.now());
+      const problem = readingProblem(reading, { screenAngle }) ?? (unstable ? 'unstable' : null);
+      smoothed = smoothHeading(smoothed, reading.heading, 0.3);
+      latest = { problem, accuracy: reading.accuracy };
+      if (frame) return;
+      // Paling banyak satu render per frame layar.
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const heading = norm(smoothed + correction);
+        rotation = unwrapRotation(rotation, -heading);
+        setState({ status: 'on', heading, rotation, problem: latest.problem, accuracy: latest.accuracy, declination, message: '' });
+      });
+    };
+    const waiting = { status: 'waiting', heading: null, rotation: 0, problem: null, accuracy: null, declination, message: 'Menunggu data kompas… letakkan ponsel mendatar.' };
+
+    if (__NATIVE__) {
+      setState(waiting);
+      try {
+        const { startNativeCompass } = await import('../native/compass.js');
+        const stopNative = await startNativeCompass((d) => {
+          const r = readingFromNative(d);
+          if (r) handle(r, 0);
+        });
+        cleanupRef.current = () => {
+          stopNative();
+          cancelAnimationFrame(frame);
+        };
+        return;
+      } catch {
+        /* sensor native tidak tersedia → coba sensor browser */
+      }
+    }
+
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
-      setState({ status: 'unsupported', heading: null, message: 'Browser ini tidak menyediakan sensor orientasi. Gunakan derajat kiblat dengan kompas fisik.' });
+      setState({ ...waiting, status: 'unsupported', message: 'Browser ini tidak menyediakan sensor orientasi. Gunakan derajat kiblat dengan kompas fisik.' });
       return;
     }
     try {
       if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
         const perm = await window.DeviceOrientationEvent.requestPermission();
         if (perm !== 'granted') {
-          setState({ status: 'denied', heading: null, message: 'Izin sensor gerak ditolak. Aktifkan dari pengaturan browser bila ingin memakai kompas.' });
+          setState({ ...waiting, status: 'denied', message: 'Izin sensor gerak ditolak. Aktifkan dari pengaturan browser bila ingin memakai kompas.' });
           return;
         }
       }
     } catch {
-      setState({ status: 'denied', heading: null, message: 'Izin sensor gerak tidak dapat diminta di browser ini.' });
+      setState({ ...waiting, status: 'denied', message: 'Izin sensor gerak tidak dapat diminta di browser ini.' });
       return;
     }
-    setState({ status: 'waiting', heading: null, message: 'Menunggu data kompas… gerakkan ponsel perlahan.' });
-    let received = false;
+    setState(waiting);
     let relativeOnly = false;
     const onEvent = (e) => {
-      const angle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
-      const h = headingFromEvent(e, Number(angle) || 0);
-      if (h === null) {
+      const r = readingFromEvent(e);
+      if (!r) {
         if (typeof e.alpha === 'number') relativeOnly = true;
         return;
       }
-      received = true;
-      setState({ status: 'on', heading: h, message: '' });
+      handle(r, Number(window.screen?.orientation?.angle ?? window.orientation ?? 0) || 0);
     };
-    const absEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-    window.addEventListener(absEvent, onEvent);
-    if (absEvent !== 'deviceorientation') window.addEventListener('deviceorientation', onEvent);
+    // Satu sumber saja: mencampur event absolut & relatif membuat arah melompat-lompat.
+    const type = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+    window.addEventListener(type, onEvent);
     const timer = setTimeout(() => {
       if (!received) {
         setState({
+          ...waiting,
           status: 'unsupported',
-          heading: null,
           message: relativeOnly
             ? 'Sensor perangkat tidak memberikan arah utara absolut, sehingga kompas tidak dapat dipakai. Gunakan derajat kiblat.'
             : 'Tidak ada data kompas dari perangkat (umumnya laptop/desktop tidak memiliki magnetometer). Gunakan derajat kiblat.',
@@ -177,15 +236,15 @@ function useCompass() {
     }, 3500);
     cleanupRef.current = () => {
       clearTimeout(timer);
-      window.removeEventListener(absEvent, onEvent);
-      window.removeEventListener('deviceorientation', onEvent);
+      cancelAnimationFrame(frame);
+      window.removeEventListener(type, onEvent);
     };
   };
 
   const stop = () => {
     cleanupRef.current?.();
     cleanupRef.current = null;
-    setState({ status: 'off', heading: null, message: '' });
+    setState({ status: 'off', heading: null, rotation: 0, problem: null, accuracy: null, declination: null, message: '' });
   };
 
   return { ...state, start, stop };
@@ -195,8 +254,10 @@ function CompassPanel({ bearing, distance, location, locator }) {
   const compass = useCompass();
   const [changing, setChanging] = useState(false);
   const heading = compass.status === 'on' ? compass.heading : null;
-  const rotation = heading === null ? 0 : -heading;
-  const diff = heading !== null && bearing !== null ? angleDiff(bearing, heading) : null;
+  const rotation = heading === null ? 0 : compass.rotation;
+  // Arah hanya dipakai untuk "menghadap kiblat" bila sensornya dapat dipercaya.
+  const trusted = heading !== null && compass.problem === null;
+  const diff = trusted && bearing !== null ? angleDiff(bearing, heading) : null;
   const aligned = diff !== null && Math.abs(diff) <= 4;
   const wasAligned = useRef(false);
 
@@ -221,7 +282,7 @@ function CompassPanel({ bearing, distance, location, locator }) {
         <p className="compass-readout__meta">Jarak ke Ka'bah ± {number(distance, 0)} km</p>
       </div>
 
-      <div className={`compass ${aligned ? 'is-aligned' : ''}`}>
+      <div className={`compass ${aligned ? 'is-aligned' : ''} ${heading !== null && !trusted ? 'is-unreliable' : ''}`}>
         {heading !== null && <span className="compass__device" aria-hidden="true" />}
         <svg viewBox="-160 -160 320 320" role="img" aria-label={`Dial kompas: kiblat ${number(bearing, 1)} derajat dari utara`} style={{ transform: `rotate(${rotation}deg)` }}>
           <circle r="150" className="compass__ring" />
@@ -256,17 +317,27 @@ function CompassPanel({ bearing, distance, location, locator }) {
             Matikan kompas
           </button>
         ) : (
-          <button type="button" className="btn btn--primary" onClick={compass.start}>
+          <button type="button" className="btn btn--primary" onClick={() => compass.start(magneticDeclination(location.lat, location.lon))}>
             <Navigation aria-hidden="true" /> Aktifkan kompas
           </button>
         )}
-        <p className="compass-status" role="status" aria-live="polite">
+        <p className={`compass-status ${heading !== null && !trusted ? 'is-warning' : ''}`} role="status" aria-live="polite">
           {compass.status === 'on'
-            ? aligned
-              ? 'Anda sudah menghadap kiblat.'
-              : `Arah perangkat ${number(heading, 0)}° — putar ${diff > 0 ? 'ke kanan' : 'ke kiri'} ${number(Math.abs(diff), 0)}°.`
+            ? !trusted
+              ? PROBLEM_TEXT[compass.problem]
+              : aligned
+                ? 'Anda sudah menghadap kiblat.'
+                : `Arah perangkat ${number(heading, 0)}° — putar ${diff > 0 ? 'ke kanan' : 'ke kiri'} ${number(Math.abs(diff), 0)}°.`
             : compass.message}
         </p>
+        {compass.status === 'on' && (
+          <p className="compass-note">
+            {compass.declination != null
+              ? `Sudah dikoreksi ke utara sejati (deklinasi magnetik ${compass.declination >= 0 ? '+' : '−'}${number(Math.abs(compass.declination), 1)}°, WMM2025).`
+              : 'Koreksi deklinasi magnetik tidak tersedia untuk tanggal ini; arah mengacu utara magnetik.'}
+            {compass.accuracy != null && compass.accuracy >= 0 ? ` Akurasi sensor ± ${number(compass.accuracy, 0)}°.` : ''}
+          </p>
+        )}
       </div>
 
       <div className="qibla-place">

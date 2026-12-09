@@ -6,6 +6,7 @@ import { PageHeader, SourceNote } from '../components/ui/Content.jsx';
 import { SwitchRow } from '../components/ui/Switch.jsx';
 import { useToast } from '../components/ui/Toast.jsx';
 import { showLocalNotification } from '../features/reminders/notify.js';
+import { streakTimes } from '../features/reminders/plan.js';
 import { useReminderStatus } from '../features/reminders/status.js';
 import { useReminderPlan } from '../features/reminders/useReminderPlan.js';
 import { isIosBrowserTab, pushSupported, sendTestPush } from '../features/sholat/push.js';
@@ -17,6 +18,12 @@ import { nativeApi, useNativeState } from '../native/state.js';
 import { DAY_NAMES, formatDateTime } from '../utils/format.js';
 import { useStore } from '../utils/storage.js';
 import './pengaturan.css';
+
+const STREAK_MODES = [
+  { id: 'ketat', label: 'Ketat', desc: 'Berulang sampai Anda membaca:' },
+  { id: 'sangat-ketat', label: 'Sangat ketat', desc: 'Lebih sering, sampai Anda membaca:' },
+  { id: 'sekali', label: 'Sekali sehari', desc: 'Satu pengingat pada jam pilihan Anda.' },
+];
 
 const CAT_LABEL = {
   fasting: 'Sahur',
@@ -231,8 +238,20 @@ export default function Pengingat() {
           <h2 id="r-quran" className="settings-section__title">
             <BookOpen aria-hidden="true" /> Tilawah
           </h2>
-          <SwitchRow label="Pengingat membaca Al-Qur'an" description="Hanya bila hari itu belum ada bacaan tercatat." checked={rem.quran.on} onChange={(v) => setIn('quran', { on: v })} />
-          <TimeField label="Jam" value={rem.quran.time} disabled={!rem.quran.on} onChange={(t) => setIn('quran', { time: t })} />
+          <SwitchRow label="Pengingat membaca Al-Qur'an" description="Hanya bila hari itu belum ada bacaan tercatat; berhenti begitu Anda membaca." checked={rem.quran.on} onChange={(v) => setIn('quran', { on: v })} />
+          <fieldset className="streak-mode" disabled={!rem.quran.on}>
+            <legend className="field__label">Seberapa sering diingatkan</legend>
+            {STREAK_MODES.map((m) => (
+              <label key={m.id} className={`streak-mode__option ${rem.quran.mode === m.id ? 'is-active' : ''}`}>
+                <input type="radio" name="streak-mode" value={m.id} checked={rem.quran.mode === m.id} onChange={() => setIn('quran', { mode: m.id })} />
+                <span>
+                  <strong>{m.label}</strong>
+                  <span>{m.id === 'sekali' ? m.desc : `${m.desc} ${streakTimes({ ...rem, quran: { ...rem.quran, mode: m.id } }).join(' · ')}`}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          {rem.quran.mode === 'sekali' && <TimeField label="Jam" value={rem.quran.time} disabled={!rem.quran.on} onChange={(t) => setIn('quran', { time: t })} />}
           <fieldset className="weekday-pick" disabled={!rem.quran.on && !rem.quran.extra.on}>
             <legend className="field__label">Hari aktif</legend>
             {DAY_NAMES.map((d, i) => (

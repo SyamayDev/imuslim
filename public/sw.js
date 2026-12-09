@@ -143,7 +143,7 @@ self.addEventListener('push', (event) => {
         icon: `${SCOPE}icons/icon-192.png`,
         badge: `${SCOPE}icons/badge-96.png`,
         tag: data.tag || 'imuslim',
-        renotify: prayer || timed,
+        renotify: prayer || timed || data.type === 'quran_streak', // streak: pengingat berikutnya tetap berbunyi
         requireInteraction: prayer,
         vibrate: prayer ? [500, 250, 500, 250, 900] : timed ? [300, 150, 300] : [200],
         timestamp: data.at || Date.now(),

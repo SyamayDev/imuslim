@@ -6,7 +6,7 @@ import { AudioProvider } from './audio.jsx';
 import { PAGES } from './pages.js';
 import { ThemeController } from './ThemeController.jsx';
 
-const { Home, QuranIndex, SurahPage, Sholat, DoaIndex, DoaDetail, HaditsIndex, HaditsBook, HaditsDetail, Kalender, Kiblat, Masjid, Zakat, Pengaturan, Tentang, NotFound, HariIni, Puasa, Tilawah, Kajian, Buku, Tasbih, Pengingat } = PAGES;
+const { Home, QuranIndex, SurahPage, Sholat, DoaIndex, DoaDetail, HaditsIndex, HaditsBook, HaditsDetail, Kalender, Kiblat, Masjid, Zakat, Pengaturan, Tentang, NotFound, HariIni, Puasa, Tilawah, Kajian, Buku, BukuBaca, Tasbih, Pengingat } = PAGES;
 
 /** Alamat lama (situs HTML statis sebelumnya) dialihkan ke route baru, query/hash dipertahankan. */
 function LegacyRedirect({ to }) {
@@ -54,6 +54,7 @@ export default function App() {
             <Route path="tilawah" element={<Tilawah />} />
             <Route path="kajian" element={<Kajian />} />
             <Route path="buku" element={<Buku />} />
+            <Route path="buku/baca" element={<BukuBaca />} />
             <Route path="tasbih" element={<Tasbih />} />
             <Route path="pengingat" element={<Pengingat />} />
             {/* Alamat versi lama */}

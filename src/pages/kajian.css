@@ -486,3 +486,55 @@ details.kajian-interests summary {
 details.kajian-interests[open] .chips {
   margin: 6px 0 4px;
 }
+
+/* Rak buku IslamHouse (dibaca langsung di iMuslim) */
+.shelf {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.shelf__book {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  height: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+.shelf__book:hover {
+  border-color: var(--brand);
+}
+.shelf__book img,
+.shelf__cover {
+  flex-shrink: 0;
+  width: 64px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+}
+.shelf__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.shelf__title {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.shelf__note {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}

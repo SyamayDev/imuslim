@@ -14,13 +14,13 @@
       },
       "metrics": {
         "FCP": "0.9 s",
-        "SI": "1.2 s",
+        "SI": "1.8 s",
         "LCP": "1.4 s",
-        "TBT": "0 ms",
+        "TBT": "10 ms",
         "CLS": "0.001"
       },
       "failing": [
-        "unused-css-rules (Est savings of 17 KiB)",
+        "unused-css-rules (Est savings of 18 KiB)",
         "network-dependency-tree-insight (0)"
       ]
     },
@@ -169,8 +169,8 @@
         "CLS": "0.001"
       },
       "failing": [
-        "unused-css-rules (Est savings of 21 KiB)",
-        "unused-javascript (Est savings of 36 KiB)",
+        "unused-css-rules (Est savings of 22 KiB)",
+        "unused-javascript (Est savings of 34 KiB)",
         "network-dependency-tree-insight (0)"
       ]
     },
@@ -213,7 +213,7 @@
         "CLS": "0.001"
       },
       "failing": [
-        "unused-css-rules (Est savings of 20 KiB)",
+        "unused-css-rules (Est savings of 21 KiB)",
         "unused-javascript (Est savings of 33 KiB)",
         "network-dependency-tree-insight (0)"
       ]
@@ -356,20 +356,20 @@
       "scores": {
         "performance": 100,
         "accessibility": 100,
-        "best-practices": 96,
+        "best-practices": 100,
         "seo": 100
       },
       "metrics": {
         "FCP": "1.0 s",
         "SI": "1.0 s",
         "LCP": "1.4 s",
-        "TBT": "50 ms",
+        "TBT": "40 ms",
         "CLS": "0.001"
       },
       "failing": [
-        "errors-in-console (0)",
-        "unused-css-rules (Est savings of 20 KiB)",
-        "unused-javascript (Est savings of 32 KiB)",
+        "unused-css-rules (Est savings of 21 KiB)",
+        "cache-insight (Est savings of 85 KiB)",
+        "image-delivery-insight (Est savings of 21 KiB)",
         "network-dependency-tree-insight (0)"
       ]
     },
@@ -379,7 +379,7 @@
       "scores": {
         "performance": 100,
         "accessibility": 100,
-        "best-practices": 100,
+        "best-practices": 96,
         "seo": 100
       },
       "metrics": {
@@ -387,13 +387,11 @@
         "SI": "1.0 s",
         "LCP": "1.4 s",
         "TBT": "30 ms",
-        "CLS": "0.001"
+        "CLS": "0.022"
       },
       "failing": [
-        "mainthread-work-breakdown (2.3 s)",
-        "unused-css-rules (Est savings of 20 KiB)",
-        "unused-javascript (Est savings of 33 KiB)",
-        "image-delivery-insight (Est savings of 33 KiB)",
+        "errors-in-console (0)",
+        "unused-css-rules (Est savings of 22 KiB)",
         "network-dependency-tree-insight (0)"
       ]
     },
@@ -432,11 +430,11 @@
         "FCP": "1.0 s",
         "SI": "1.0 s",
         "LCP": "1.4 s",
-        "TBT": "40 ms",
+        "TBT": "50 ms",
         "CLS": "0.001"
       },
       "failing": [
-        "unused-css-rules (Est savings of 20 KiB)",
+        "unused-css-rules (Est savings of 21 KiB)",
         "unused-javascript (Est savings of 33 KiB)",
         "network-dependency-tree-insight (0)"
       ]
@@ -458,7 +456,29 @@
         "CLS": "0.001"
       },
       "failing": [
-        "unused-css-rules (Est savings of 21 KiB)",
+        "unused-css-rules (Est savings of 22 KiB)",
+        "unused-javascript (Est savings of 34 KiB)",
+        "network-dependency-tree-insight (0)"
+      ]
+    },
+    {
+      "formFactor": "mobile",
+      "route": "/buku/baca/",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "FCP": "0.9 s",
+        "SI": "0.9 s",
+        "LCP": "1.4 s",
+        "TBT": "0 ms",
+        "CLS": "0.021"
+      },
+      "failing": [
+        "unused-css-rules (Est savings of 22 KiB)",
         "network-dependency-tree-insight (0)"
       ]
     },
@@ -473,14 +493,13 @@
       },
       "metrics": {
         "FCP": "0.3 s",
-        "SI": "0.3 s",
+        "SI": "0.5 s",
         "LCP": "0.4 s",
         "TBT": "0 ms",
         "CLS": "0"
       },
       "failing": [
-        "unused-css-rules (Est savings of 16 KiB)",
-        "network-dependency-tree-insight (0)"
+        "unused-css-rules (Est savings of 17 KiB)"
       ]
     },
     {
@@ -631,8 +650,8 @@
         "CLS": "0"
       },
       "failing": [
-        "unused-css-rules (Est savings of 21 KiB)",
-        "unused-javascript (Est savings of 36 KiB)",
+        "unused-css-rules (Est savings of 22 KiB)",
+        "unused-javascript (Est savings of 34 KiB)",
         "network-dependency-tree-insight (0)"
       ]
     },
@@ -675,7 +694,7 @@
         "CLS": "0"
       },
       "failing": [
-        "unused-css-rules (Est savings of 20 KiB)",
+        "unused-css-rules (Est savings of 21 KiB)",
         "unused-javascript (Est savings of 33 KiB)",
         "network-dependency-tree-insight (0)"
       ]
@@ -816,20 +835,23 @@
       "scores": {
         "performance": 100,
         "accessibility": 100,
-        "best-practices": 96,
+        "best-practices": 100,
         "seo": 100
       },
       "metrics": {
         "FCP": "0.3 s",
-        "SI": "0.4 s",
-        "LCP": "0.3 s",
+        "SI": "0.3 s",
+        "LCP": "0.7 s",
         "TBT": "0 ms",
-        "CLS": "0.034"
+        "CLS": "0"
       },
       "failing": [
-        "errors-in-console (0)",
-        "unused-css-rules (Est savings of 20 KiB)",
-        "unused-javascript (Est savings of 32 KiB)"
+        "unused-css-rules (Est savings of 21 KiB)",
+        "unused-javascript (Est savings of 32 KiB)",
+        "cache-insight (Est savings of 202 KiB)",
+        "image-delivery-insight (Est savings of 50 KiB)",
+        "lcp-discovery-insight (0)",
+        "network-dependency-tree-insight (0)"
       ]
     },
     {
@@ -838,21 +860,21 @@
       "scores": {
         "performance": 100,
         "accessibility": 100,
-        "best-practices": 100,
+        "best-practices": 96,
         "seo": 100
       },
       "metrics": {
         "FCP": "0.3 s",
         "SI": "0.3 s",
-        "LCP": "0.4 s",
+        "LCP": "0.3 s",
         "TBT": "0 ms",
-        "CLS": "0.035"
+        "CLS": "0.016"
       },
       "failing": [
-        "unused-css-rules (Est savings of 20 KiB)",
-        "unused-javascript (Est savings of 33 KiB)",
-        "cache-insight (Est savings of 29 KiB)",
-        "image-delivery-insight (Est savings of 66 KiB)"
+        "errors-in-console (0)",
+        "unused-css-rules (Est savings of 21 KiB)",
+        "unused-javascript (Est savings of 32 KiB)",
+        "network-dependency-tree-insight (0)"
       ]
     },
     {
@@ -894,7 +916,7 @@
         "CLS": "0"
       },
       "failing": [
-        "unused-css-rules (Est savings of 20 KiB)",
+        "unused-css-rules (Est savings of 21 KiB)",
         "unused-javascript (Est savings of 33 KiB)",
         "network-dependency-tree-insight (0)"
       ]
@@ -916,8 +938,31 @@
         "CLS": "0"
       },
       "failing": [
-        "unused-css-rules (Est savings of 21 KiB)",
-        "unused-javascript (Est savings of 34 KiB)"
+        "unused-css-rules (Est savings of 22 KiB)",
+        "unused-javascript (Est savings of 34 KiB)",
+        "network-dependency-tree-insight (0)"
+      ]
+    },
+    {
+      "formFactor": "desktop",
+      "route": "/buku/baca/",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "FCP": "0.2 s",
+        "SI": "0.2 s",
+        "LCP": "0.4 s",
+        "TBT": "0 ms",
+        "CLS": "0.006"
+      },
+      "failing": [
+        "unused-css-rules (Est savings of 22 KiB)",
+        "unused-javascript (Est savings of 33 KiB)",
+        "network-dependency-tree-insight (0)"
       ]
     }
   ],
@@ -931,6 +976,34 @@
         "desktop /kiblat/"
       ],
       "note": "Diukur ulang setelah fitur Masjid Terdekat & refactor pencarian tempat Kiblat"
+    },
+    {
+      "measuredAt": "2026-12-08T14:27:38.845Z",
+      "routes": [
+        "mobile /",
+        "mobile /buku/",
+        "mobile /buku/baca/",
+        "mobile /masjid/",
+        "mobile /kiblat/",
+        "mobile /pengingat/",
+        "mobile /pengaturan/",
+        "desktop /",
+        "desktop /buku/",
+        "desktop /buku/baca/",
+        "desktop /masjid/",
+        "desktop /kiblat/",
+        "desktop /pengingat/",
+        "desktop /pengaturan/"
+      ],
+      "note": "Diukur ulang setelah tutorial, kompas, streak ketat, dan pembaca buku"
+    },
+    {
+      "measuredAt": "2026-12-08T14:29:47.788Z",
+      "routes": [
+        "mobile /kajian/",
+        "desktop /kajian/"
+      ],
+      "note": "/kajian/ diukur ulang setelah API kajian aktif di produksi"
     }
   ]
 }

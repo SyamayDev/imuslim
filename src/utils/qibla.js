@@ -28,19 +28,3 @@ export function cardinalName(deg) {
 export function angleDiff(a, b) {
   return ((((a - b) % 360) + 540) % 360) - 180;
 }
-
-/**
- * Ambil heading kompas (derajat dari utara, searah jarum jam) dari event orientasi.
- * Mengembalikan null bila sensor tidak memberi arah absolut.
- */
-export function headingFromEvent(event, screenAngle = 0) {
-  if (typeof event?.webkitCompassHeading === 'number' && Number.isFinite(event.webkitCompassHeading)) {
-    // iOS: sudah heading magnetik searah jarum jam.
-    return (event.webkitCompassHeading + screenAngle + 360) % 360;
-  }
-  if (event?.absolute === true && typeof event.alpha === 'number' && Number.isFinite(event.alpha)) {
-    // alpha berlawanan arah jarum jam; konversi ke heading searah jarum jam.
-    return (360 - event.alpha + screenAngle + 360) % 360;
-  }
-  return null;
-}

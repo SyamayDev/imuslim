@@ -34,6 +34,13 @@ export default defineConfig(({ mode, isSsrBuild }) => {
       modulePreload: { polyfill: false },
       chunkSizeWarningLimit: 400,
       reportCompressedSize: false,
+      rollupOptions: {
+        output: {
+          // Worker PDF.js (aset .mjs) dikeluarkan sebagai .js: sebagian server — termasuk server
+          // lokal aplikasi Android — mengirim .mjs dengan MIME salah sehingga worker gagal dimuat.
+          assetFileNames: (asset) => (asset.names?.some((n) => n.endsWith('.mjs')) ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]'),
+        },
+      },
     },
     ssr: {
       // Bundel semua dependensi ke entry server agar prerender tidak bergantung pada

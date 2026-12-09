@@ -434,6 +434,21 @@ a.next-prayer:hover {
   width: 20px;
   height: 20px;
 }
+/* Streak tilawah: belum aman → warna peringatan; sudah aman → hijau tenang */
+.continue__item--streak.is-risk {
+  border-color: color-mix(in oklab, var(--danger) 45%, var(--line));
+}
+.continue__item--streak.is-risk .continue__icon {
+  background: color-mix(in oklab, var(--danger) 14%, var(--surface));
+  color: var(--danger);
+}
+.continue__item--streak.is-risk .continue__label {
+  color: var(--danger);
+}
+.continue__item--streak.is-safe .continue__icon {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
 .continue__text {
   flex: 1;
   min-width: 0;

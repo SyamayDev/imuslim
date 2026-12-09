@@ -42,6 +42,52 @@ const QURAN_MESSAGES = [
   ['Jangan lupa tilawah hari ini', 'Jangan lupa melanjutkan tilawah hari ini.'],
 ];
 
+// Mode streak ketat (seperti aplikasi belajar bahasa): pengingat berulang sepanjang hari sampai ada
+// bacaan tercatat, ditutup "kesempatan terakhir" 30 menit sebelum jam tenang. Begitu ada ayat yang
+// terbaca hari itu, sisa pengingat hari itu dibatalkan (rencana disusun ulang dari histori bacaan).
+export const STREAK_SLOTS = {
+  ketat: ['07:00', '12:00', '17:00', '19:30'],
+  'sangat-ketat': ['07:00', '10:00', '12:30', '15:00', '17:00', '18:30', '19:30', '20:30'],
+};
+
+const fmtMinutes = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+/** Jam "kesempatan terakhir": 30 menit sebelum jam tenang dimulai, atau 22:30 tanpa jam tenang. */
+export function lastCallTime(quiet) {
+  if (!quiet?.on || quiet.from === quiet.to) return '22:30';
+  return fmtMinutes((toMinutes(quiet.from) - 30 + 1440) % 1440);
+}
+
+/** Jam-jam pengingat tilawah untuk satu hari menurut mode. */
+export function streakTimes(rem) {
+  const base = STREAK_SLOTS[rem.quran.mode];
+  if (!base) return [rem.quran.time];
+  const last = lastCallTime(rem.quiet);
+  return [...base.filter((t) => toMinutes(t) < toMinutes(last) - 20), last];
+}
+
+/**
+ * Teks pengingat tilawah ke-`index` dari `total` hari itu. Makin larut makin mendesak, tetapi tanpa
+ * menyalahkan. Panjang streak hanya disebut untuk hari ini (hari berikutnya belum diketahui).
+ */
+export function streakText(index, total, streak, dayNum) {
+  const s = streak > 0 ? streak : null;
+  if (total === 1) {
+    const [title, body] = QURAN_MESSAGES[dayNum % QURAN_MESSAGES.length];
+    return s ? [title, `Streak ${s} hari menunggumu. ${body}`] : [title, body];
+  }
+  if (index === total - 1) {
+    return ['Kesempatan terakhir hari ini', s ? `Baca beberapa ayat sekarang agar streak ${s} hari tidak terputus.` : 'Baca beberapa ayat sebelum hari berganti agar tilawah hari ini tercatat.'];
+  }
+  if (index === total - 2) {
+    return s ? [`Streak ${s} hari belum aman`, `Streak ${s} hari akan terputus malam ini bila belum membaca. Cukup beberapa ayat.`] : ['Hari ini belum ada tilawah', 'Belum ada bacaan tercatat hari ini. Cukup beberapa ayat untuk menjaganya.'];
+  }
+  if (index === 0) {
+    return s ? ['Jaga streak tilawahmu', `Streak ${s} hari menunggumu hari ini. Lanjutkan dari bacaan terakhirmu.`] : ['Mulai hari dengan tilawah', 'Beberapa ayat pagi ini sudah cukup untuk menjaga kebiasaan baik.'];
+  }
+  return [s ? `Streak ${s} hari masih menunggu` : 'Sudah tilawah hari ini?', 'Luangkan 5 menit untuk beberapa ayat. Pengingat berhenti setelah ada bacaan hari ini.'];
+}
+
 function eveText(info) {
   const types = info.items.map((i) => i.type);
   if (types.includes('arafah')) return ['Besok Hari Arafah', 'Besok 9 Zulhijah (perkiraan kalender). Jangan lupa puasa Arafah jika kamu berencana menjalankannya.'];
@@ -62,7 +108,7 @@ function eveText(info) {
  * @param ctx {
  *   now, rem (reminderStore), fasting (fastingStore), offset (penyesuaian Hijriah),
  *   prayerDay(iso) → { times: {imsak, subuh, maghrib}, tz } | null,
- *   quranToday: { date, read, goalMet }
+ *   quranToday: { date, read, goalMet, streak }
  * }
  * @returns [{ id, cat, at, title, body, url, tag }] urut waktu, maks. MAX_ITEMS.
  */
@@ -73,7 +119,7 @@ export function planReminders({ now, rem, fasting, offset = 0, prayerDay = () =>
   const add = (item) => {
     if (item.at <= now + 30000) return;
     if (item.cat !== 'fasting' && inQuietHours(item.at, rem.quiet)) return; // sahur sengaja dikecualikan
-    items.push({ ...item, tag: item.id });
+    items.push({ ...item, tag: item.tag ?? item.id });
   };
   const plan = fasting ?? {};
   const isPlanned = (info) => {
@@ -126,8 +172,12 @@ export function planReminders({ now, rem, fasting, offset = 0, prayerDay = () =>
     const weekday = new Date(localInstant(date, '12:00')).getDay();
     const isToday = date === today;
     if (rem.quran.on && rem.quran.days.includes(weekday) && !(isToday && quranToday?.read)) {
-      const [title, body] = QURAN_MESSAGES[dayNumber(date) % QURAN_MESSAGES.length];
-      add({ id: `quran_streak:${date}`, cat: 'quran_streak', at: localInstant(date, rem.quran.time), title, body, url: 'tilawah/' });
+      const times = streakTimes(rem);
+      times.forEach((t, n) => {
+        const [title, body] = streakText(n, times.length, isToday ? (quranToday?.streak ?? 0) : 0, dayNumber(date));
+        // Satu tag per hari: pengingat berikutnya menggantikan yang sebelumnya, tidak menumpuk.
+        add({ id: n === 0 ? `quran_streak:${date}` : `quran_streak:${date}:s${n}`, tag: `quran_streak:${date}`, cat: 'quran_streak', at: localInstant(date, t), title, body, url: 'tilawah/' });
+      });
     }
     if (rem.quran.extra.on && rem.quran.days.includes(weekday) && !(isToday && quranToday?.goalMet)) {
       add({ id: `quran_target:${date}`, cat: 'quran_target', at: localInstant(date, rem.quran.extra.time), title: 'Target tilawah hari ini', body: 'Target bacaan hari ini belum tercapai. Sedikit lagi, insyaAllah.', url: 'tilawah/' });
@@ -147,10 +197,12 @@ export function planReminders({ now, rem, fasting, offset = 0, prayerDay = () =>
     if (!byDay.has(key)) byDay.set(key, []);
     byDay.get(key).push(it);
   }
+  // Pengingat streak mode ketat sengaja tidak dihitung dalam batas harian: pengguna memilihnya.
+  const exempt = (it) => it.cat === 'quran_streak' && rem.quran.mode !== 'sekali';
   const kept = [];
   for (const list of byDay.values()) {
     list.sort((a, b) => PRIORITY[a.cat] - PRIORITY[b.cat] || a.at - b.at);
-    kept.push(...list.slice(0, rem.maxPerDay));
+    kept.push(...list.filter(exempt), ...list.filter((it) => !exempt(it)).slice(0, rem.maxPerDay));
   }
   return kept.sort((a, b) => a.at - b.at).slice(0, MAX_ITEMS);
 }

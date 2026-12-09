@@ -234,3 +234,62 @@ sengaja tidak dipakai: wajib kunci + penagihan, dan kunci tidak boleh berada di 
   - Android: `AdzanAlarm.configure({ mosque })` → SharedPreferences; `AdzanService`/notifikasi cadangan
     menambahkan baris & aksi `ACTION_VIEW` ke Google Maps. Hanya URL `https://www.google.com/maps/` diterima.
   - Imsak & notifikasi uji tidak menyertakan masjid. Lokasi tidak dibaca di latar belakang.
+
+## 9. Kompas kiblat, streak ketat, panduan pertama kali, baca buku, lokasi masjid (4–8 Desember 2026)
+
+### 9.1 Kompas kiblat yang kadang salah arah
+
+Akar masalah yang ditemukan di kode lama:
+
+1. Dua sumber event dicampur (`deviceorientationabsolute` **dan** `deviceorientation`). Di sebagian browser
+   Android keduanya menandai diri "absolut" dengan acuan berbeda → arah melompat-lompat.
+2. Tanpa cek kemiringan: rumus `360 − alpha` hanya benar selama |beta| < 90°. Saat ponsel dimiringkan
+   melewati posisi tegak, arah meleset **180°** (dibuktikan di `src/utils/compass.test.js` dengan matriks
+   rotasi W3C).
+3. Animasi rotasi CSS mengambil jalur terjauh saat melewati utara (359° → 1°).
+4. Kompas membaca utara magnetik, sedangkan bearing kiblat mengacu utara sejati (deklinasi tidak dikoreksi).
+
+Perbaikan: satu sumber event; arah hanya dipakai bila ponsel portrait & kemiringan ≤ 45°, terkalibrasi
+(iOS `webkitCompassAccuracy`, Android status sensor), dan tanpa lonjakan berulang; selain itu peringatan
+jujur dan penanda Ka'bah diredupkan. Deklinasi dihitung lokal dengan WMM2025 (`src/utils/wmm.js`,
+implementasi sendiri) yang cocok dengan **12 nilai uji resmi NOAA** (X/Y/Z ±0,2 nT, D/I ±0,01°).
+Contoh deklinasi Desember 2026: Banda Aceh −0,58°, Jakarta +0,65°, Makassar +0,42°, Jayapura +2,74°.
+Aplikasi Android memakai plugin native `Compass` (rotation vector + remap rotasi layar + status kalibrasi
+magnetometer). Paket npm `magvar` sempat dipertimbangkan, tetapi dependensi baru ditolak sistem izin;
+koefisien WMM2025 (domain publik) dipakai langsung.
+
+### 9.2 Pengingat streak ketat
+
+Mode `ketat` (bawaan) 07.00 · 12.00 · 17.00 · 19.30 + "kesempatan terakhir" 30 menit sebelum jam tenang;
+`sangat-ketat` ±9×; `sekali`. Teks menyebut panjang streak (hanya untuk hari ini) dan makin mendesak tanpa
+menyalahkan. Satu tag per hari (`quran_streak:YYYY-MM-DD`; ID bertingkat `…:sN`) sehingga notifikasi
+berikutnya menggantikan yang lama, di web/PWA (service worker, `renotify`), server push, dan Android.
+Pengingat streak mode ketat tidak dihitung dalam batas harian. Setelah ada ayat terbaca, rencana disusun
+ulang dan sisa pengingat hari itu batal.
+
+### 9.3 Buku yang dibaca langsung di iMuslim
+
+| Endpoint | Hasil (8 Des 2026) | CORS | Keputusan |
+|---|---|---|---|
+| `api3.islamhouse.com/v3/{kunci}/main/books/id/id/{hal}/50/json` | 200 · 368 buku berbahasa Indonesia (8 halaman), 365 ber-PDF | `*` | Sumber buku utama, lewat `api/buku/islamhouse` (cache 12 jam). Rekaman: `src/test/fixtures/islamhouse-books-id-p1.json`. |
+| `d1.islamhouse.com/…/*.pdf` | 200 `application/pdf`; Range → 206, tetapi `Accept-Ranges` tidak diekspos lewat CORS | `*` | Dibaca langsung dengan PDF.js (berkas diunduh utuh; ≥ 20 MB meminta konfirmasi). |
+
+Keputusan pemilik proyek (8 Des 2026): memakai IslamHouse walau situsnya tidak memuat pernyataan lisensi
+tertulis dan kunci API hanya terdokumentasi di SDK komunitas; memasang `pdfjs-dist` 6.5.438 (Apache-2.0).
+Isi buku tidak disalin ke server iMuslim; atribusi & tautan sumber selalu tampil. Worker PDF.js dikeluarkan
+sebagai `.js` karena server lokal (dan server lokal Capacitor) mengirim `.mjs` dengan MIME salah.
+
+### 9.4 Lokasi masjid terdekat ikut berpindah
+
+Laporan pengguna: setelah berpindah ±12 km, notifikasi masih menyebut masjid 300 m dari lokasi lama.
+Perbaikan: bila pengguna pernah memakai "Gunakan lokasi saya" dan izin lokasi **sudah** diberikan (dicek
+tanpa dialog: Permissions API di web, `checkSelfPermission` di Android), posisi diperbarui saat iMuslim
+dibuka/kembali ke depan (paling sering tiap 10 menit) dan setiap kali halaman Masjid dibuka. Pindah ≥ 150 m →
+masjid terdekat dihitung ulang; data gagal diambil → masjid lama dihapus dari notifikasi.
+
+### 9.5 Panduan pertama kali
+
+Lima langkah singkat, muncul sekali di beranda / saat aplikasi Android dibuka, bisa dilewati (Esc), dan bisa
+dibuka lagi dari Pengaturan. Tidak menutupi tautan langsung (mis. halaman doa yang dibagikan). Teks dibuat
+ringkas; versi awal yang panjang membuat paragraf dialog menjadi elemen LCP (Lighthouse mobile 88) — setelah
+diringkas kembali 100 dengan panduan tetap tampil.

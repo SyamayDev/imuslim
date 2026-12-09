@@ -82,6 +82,12 @@ const SOURCES = [
     note: 'Diambil lewat server iMuslim (kunci API tidak pernah ada di browser). Diputar dengan pemutar resmi YouTube setelah Anda menekan putar.',
   },
   {
+    feature: 'Buku yang dibaca di iMuslim',
+    primary: ['IslamHouse.com (API v3, buku berbahasa Indonesia)', 'https://islamhouse.com/id/'],
+    fallback: 'Katalog yang pernah dimuat; tautan unduh PDF asli',
+    note: 'PDF dibaca langsung dari server IslamHouse dengan PDF.js (Mozilla), tidak disalin ke server iMuslim. Buku ≥ 20 MB dibuka setelah konfirmasi.',
+  },
+  {
     feature: 'Perpustakaan buku',
     primary: ['Open Library (Internet Archive)', 'https://openlibrary.org/developers/api'],
     fallback: 'Data yang pernah dimuat, ditandai “mungkin usang”',

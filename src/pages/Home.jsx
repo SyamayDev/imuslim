@@ -1,5 +1,7 @@
-import { ArrowRight, Bell, BookOpen, Info, CalendarDays, CircleDot, Clock, Compass, Copy, ExternalLink, HandCoins, HandHeart, Library, MonitorPlay, MoonStar, Mosque, Play, ScrollText, Settings, Share2, Sun, Sunrise, SunMoon, Sunset, TrendingUp } from 'lucide-react';
+import { ArrowRight, Bell, BookOpen, Info, CalendarDays, CircleDot, Clock, Compass, Copy, ExternalLink, Flame, HandCoins, HandHeart, Library, MonitorPlay, MoonStar, Mosque, Play, ScrollText, Settings, Share2, Sun, Sunrise, SunMoon, Sunset, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { quranDays } from '../app/activity.js';
+import { useCollection } from '../app/activity-db.js';
 import { prefetchProps } from '../app/pages.js';
 import { eventsStore, prefsStore, quranStore } from '../app/stores.js';
 import { Mark } from '../components/brand/Logo.jsx';
@@ -17,6 +19,7 @@ import { VIDEOS, youtubeUrl } from '../data/videos.js';
 import { formatLongDate, greeting, localIso } from '../utils/format.js';
 import { formatHijri, toHijri } from '../utils/hijri.js';
 import { useStore } from '../utils/storage.js';
+import { streakSummary } from '../utils/quran-stats.js';
 import { truncate } from '../utils/text.js';
 import './home.css';
 
@@ -70,6 +73,9 @@ export default function Home() {
   const hour = now == null ? null : new Date(now).getHours();
   const hijri = today ? toHijri(...today.split('-').map(Number), prefs.hijriOffset) : null;
   const todayEvents = today ? (events[today] ?? []) : [];
+  const days = useCollection(quranDays);
+  // Kartu streak hanya bila sudah ada riwayat bacaan (pengunjung baru tidak melihat kartu kosong).
+  const streak = today && days.ready && days.map.size > 0 ? streakSummary(days.map, today) : null;
 
   return (
     <div className="page home">
@@ -121,8 +127,9 @@ export default function Home() {
         <NextPrayerCard cityId={prefs.cityId} cityName={prefs.cityName} />
       </section>
 
-      {(quran.lastRead || todayEvents.length > 0) && (
+      {(quran.lastRead || todayEvents.length > 0 || streak) && (
         <section className="continue" aria-label="Lanjutkan">
+          {streak && <StreakCard streak={streak} lastRead={quran.lastRead} hour={hour} />}
           {quran.lastRead && <LastReadCard lastRead={quran.lastRead} />}
           {todayEvents.length > 0 && (
             <Link to="/kalender" className="continue__item">
@@ -195,6 +202,32 @@ export default function Home() {
         </ul>
       </section>
     </div>
+  );
+}
+
+/** Streak tilawah: mendesak bila hari ini belum membaca, tenang bila sudah. */
+function StreakCard({ streak, lastRead, hour }) {
+  const safe = streak.todayRead;
+  const n = streak.current;
+  const hoursLeft = 24 - hour;
+  const to = safe ? '/tilawah' : lastRead ? `/quran/${lastRead.surah}?ayat=${lastRead.ayah}` : '/quran';
+  const title = safe
+    ? `Streak ${n} hari · hari ini sudah membaca`
+    : n > 0
+      ? `Streak ${n} hari belum aman hari ini`
+      : 'Mulai streak tilawah hari ini';
+  const label = safe ? 'Streak tilawah' : hour >= 17 ? `Tinggal ±${hoursLeft} jam lagi` : 'Baca beberapa ayat hari ini';
+  return (
+    <Link to={to} className={`continue__item continue__item--streak ${safe ? 'is-safe' : 'is-risk'}`}>
+      <span className="continue__icon">
+        <Flame aria-hidden="true" />
+      </span>
+      <span className="continue__text">
+        <span className="continue__label">{label}</span>
+        <span className="continue__title">{title}</span>
+      </span>
+      <ArrowRight aria-hidden="true" className="continue__arrow" />
+    </Link>
   );
 }
 
