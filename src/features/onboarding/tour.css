@@ -1,0 +1,240 @@
+/* Panduan sorotan (lihat Tour.jsx) */
+.tour {
+  --tour-dim: rgba(8, 15, 12, 0.66);
+  --tour-ring: var(--gold-line);
+  --tour-glow: #f3d48f;
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+}
+.tour__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+.tour__dim {
+  position: absolute;
+  inset: 0;
+  background: var(--tour-dim);
+  animation: fade-in var(--dur-3) var(--ease-out);
+}
+
+/* Lubang: kotak transparan dengan bayangan raksasa = layar gelap di sekelilingnya.
+   Posisi diatur lewat `translate` (Tour.jsx) agar perpindahan tidak memicu layout. */
+.tour__hole,
+.tour__ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 16px;
+  transition:
+    translate var(--dur-3) var(--ease-out),
+    width var(--dur-3) var(--ease-out),
+    height var(--dur-3) var(--ease-out),
+    border-radius var(--dur-3) var(--ease-out);
+}
+.tour__hole {
+  box-shadow: 0 0 0 200vmax var(--tour-dim);
+}
+.tour__hole.is-round,
+.tour__ring.is-round {
+  border-radius: 50%;
+}
+
+/* Cincin: dua riak yang mengembang + garis putus-putus yang berputar mengelilingi elemen. */
+.tour__ring {
+  --ripple: 1.06;
+  border: 2px solid var(--tour-ring);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+.tour__ring.is-round {
+  --ripple: 1.4;
+}
+/* Riak: hanya transform & opacity (tanpa layout/paint ulang tiap frame). */
+.tour__ripple {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--tour-glow);
+  border-radius: inherit;
+  opacity: 0;
+  animation: tour-ripple 2s var(--ease-out) infinite;
+}
+.tour__ripple--late {
+  animation-delay: 1s;
+}
+.tour__orbit {
+  position: absolute;
+  inset: -2px;
+  overflow: visible;
+}
+.tour__dash,
+.tour__comet {
+  fill: none;
+  stroke-linecap: round;
+}
+.tour__dash {
+  stroke: var(--tour-glow);
+  stroke-width: 2;
+  stroke-dasharray: 2 4;
+  opacity: 0.85;
+  animation: tour-orbit 9s linear infinite;
+}
+.tour__comet {
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 9 91;
+  filter: drop-shadow(0 0 4px var(--tour-glow));
+  animation: tour-orbit 2.6s linear infinite;
+}
+
+@keyframes tour-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(var(--ripple));
+    opacity: 0;
+  }
+}
+@keyframes tour-orbit {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Kartu penjelasan */
+.tour__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-3);
+  pointer-events: auto;
+  visibility: hidden;
+  outline: none;
+}
+.tour__card.is-placed {
+  visibility: visible;
+  animation: tour-card-in var(--dur-3) var(--ease-spring);
+  transition: translate var(--dur-3) var(--ease-out);
+}
+.tour__card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Panah kecil yang menunjuk ke elemen */
+.tour__card.is-below::before,
+.tour__card.is-above::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--arrow, 50%) - 7px);
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+.tour__card.is-below::before {
+  top: -8px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.tour__card.is-above::before {
+  bottom: -8px;
+  border-left: 0;
+  border-top: 0;
+}
+.tour__card.is-below,
+.tour__card.is-above {
+  overflow: visible;
+}
+@keyframes tour-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+.tour__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px -6px -4px 0;
+}
+.tour__count {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.tour__mark {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+.tour__mark svg {
+  width: 100%;
+  height: 100%;
+}
+.tour__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: 1.25;
+}
+.tour__text {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.tour__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tour__progress {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.tour__progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  transition: width var(--dur-3) var(--ease-out);
+}
+.tour__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__hole,
+  .tour__ring,
+  .tour__card.is-placed {
+    transition: none;
+    animation: none;
+  }
+  .tour__ripple,
+  .tour__comet {
+    display: none;
+  }
+  .tour__dash {
+    animation: none;
+  }
+}

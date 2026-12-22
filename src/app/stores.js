@@ -146,9 +146,21 @@ export const qiblaStore = createStore('imuslim:qibla', { defaultValue: null, val
 // ---------- Masjid terdekat ----------
 // Lokasi terakhir yang dipilih pengguna (dibulatkan ±11 m, hanya di perangkat) dan masjid
 // terdekat darinya — dipakai halaman Masjid & ditampilkan di notifikasi adzan bila diizinkan.
-export const DEFAULT_MASJID = { here: null, radius: 3, notify: true, nearest: null };
+export const DEFAULT_MASJID = { here: null, radius: 3, notify: true, nearest: null, others: [] };
 const validPoint = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
 const round4 = (n) => Math.round(n * 1e4) / 1e4;
+/** Ringkasan satu masjid tersimpan ({ id, name, kind, lat, lon, distance }) atau null. */
+function validMosque(n) {
+  if (!isObj(n) || !/^[nwr]\d{1,15}$/.test(String(n.id)) || !validPoint(Number(n.lat), Number(n.lon))) return null;
+  return {
+    id: n.id,
+    name: str(n.name, 100),
+    kind: ['masjid', 'musala'].includes(n.kind) ? n.kind : null,
+    lat: Number(n.lat),
+    lon: Number(n.lon),
+    distance: int(Math.round(Number(n.distance)), 0, 100000) ?? 0,
+  };
+}
 export function validateMasjid(v) {
   if (!isObj(v)) return DEFAULT_MASJID;
   const h = isObj(v.here) ? v.here : null;
@@ -156,19 +168,10 @@ export function validateMasjid(v) {
     h && validPoint(Number(h.lat), Number(h.lon))
       ? { lat: round4(Number(h.lat)), lon: round4(Number(h.lon)), label: str(h.label, 160), source: h.source === 'search' ? 'search' : 'gps', at: int(h.at, 0, 9e15) ?? 0 }
       : null;
-  const n = isObj(v.nearest) ? v.nearest : null;
-  const nearest =
-    here && n && /^[nwr]\d{1,15}$/.test(String(n.id)) && validPoint(Number(n.lat), Number(n.lon))
-      ? {
-          id: n.id,
-          name: str(n.name, 100),
-          kind: ['masjid', 'musala'].includes(n.kind) ? n.kind : null,
-          lat: Number(n.lat),
-          lon: Number(n.lon),
-          distance: int(Math.round(Number(n.distance)), 0, 100000) ?? 0,
-        }
-      : null;
-  return { here, radius: v.radius === 8 ? 8 : 3, notify: v.notify !== false, nearest };
+  const nearest = here ? validMosque(v.nearest) : null;
+  // Dua alternatif berikutnya (untuk notifikasi & rekomendasi), hanya bila ada masjid terdekat.
+  const others = nearest && Array.isArray(v.others) ? v.others.map(validMosque).filter((m) => m && m.id !== nearest.id).slice(0, 2) : [];
+  return { here, radius: v.radius === 8 ? 8 : 3, notify: v.notify !== false, nearest, others };
 }
 export const masjidStore = createStore('imuslim:masjid', { defaultValue: DEFAULT_MASJID, validate: validateMasjid });
 
@@ -221,9 +224,12 @@ const slot = (v, on, t) => ({ on: isObj(v) ? v.on === true : on, time: time(isOb
 export const DEFAULT_REMINDERS = {
   enabled: false, // pengguna menekan "Aktifkan pengingat" (izin notifikasi diminta saat itu)
   fasting: { eve: { on: true, time: '20:30' }, sahur: { on: false, before: 45 }, iftar: { on: true }, mark: { on: false, time: '21:00' }, autoPlan: false },
-  // mode: 'sekali' (satu pengingat di `time`) · 'ketat' / 'sangat-ketat' (berulang sampai ada bacaan hari itu)
-  quran: { on: true, mode: 'ketat', time: '19:30', days: [0, 1, 2, 3, 4, 5, 6], extra: { on: false, time: '21:30' } },
-  dhikr: { morning: { on: false, time: '06:30' }, evening: { on: false, time: '16:45' } },
+  // mode: 'sekali' (satu pengingat di `time`) · 'ketat' / 'sangat-ketat' / 'bawel' (berulang sampai ada bacaan hari itu)
+  quran: { on: true, mode: 'bawel', time: '19:30', days: [0, 1, 2, 3, 4, 5, 6], extra: { on: false, time: '21:30' } },
+  // followUp: tanya lagi bila dzikir belum dicentang di Hari Ini.
+  dhikr: { morning: { on: false, time: '06:30' }, evening: { on: false, time: '16:45' }, followUp: true },
+  // "Sudah sholat …?" `after` menit setelah waktu masuk, sampai dicentang di Hari Ini (perlu kota jadwal sholat).
+  prayer: { followUp: true, after: 30 },
   quiet: { on: true, from: '22:00', to: '04:00' },
   maxPerDay: 5,
 };
@@ -234,6 +240,7 @@ export function validateReminders(v) {
   const q = isObj(v.quran) ? v.quran : {};
   const z = isObj(v.dhikr) ? v.dhikr : {};
   const quiet = isObj(v.quiet) ? v.quiet : {};
+  const pr = isObj(v.prayer) ? v.prayer : {};
   const days = Array.isArray(q.days) ? [...new Set(q.days.map((n) => int(n, 0, 6)).filter((n) => n !== null))].sort() : d.quran.days;
   return {
     enabled: v.enabled === true,
@@ -244,8 +251,9 @@ export function validateReminders(v) {
       mark: slot(f.mark, d.fasting.mark.on, d.fasting.mark.time),
       autoPlan: f.autoPlan === true,
     },
-    quran: { on: q.on !== false, mode: ['sekali', 'ketat', 'sangat-ketat'].includes(q.mode) ? q.mode : 'ketat', time: time(q.time, d.quran.time), days, extra: slot(q.extra, false, d.quran.extra.time) },
-    dhikr: { morning: slot(z.morning, false, d.dhikr.morning.time), evening: slot(z.evening, false, d.dhikr.evening.time) },
+    quran: { on: q.on !== false, mode: ['sekali', 'ketat', 'sangat-ketat', 'bawel'].includes(q.mode) ? q.mode : 'bawel', time: time(q.time, d.quran.time), days, extra: slot(q.extra, false, d.quran.extra.time) },
+    dhikr: { morning: slot(z.morning, false, d.dhikr.morning.time), evening: slot(z.evening, false, d.dhikr.evening.time), followUp: z.followUp !== false },
+    prayer: { followUp: pr.followUp !== false, after: [15, 30, 45, 60].includes(pr.after) ? pr.after : 30 },
     quiet: { on: quiet.on !== false, from: time(quiet.from, '22:00'), to: time(quiet.to, '04:00') },
     maxPerDay: int(v.maxPerDay, 1, 8) ?? 5,
   };
@@ -369,7 +377,15 @@ export function validateReading(v) {
 }
 export const readingStore = createStore('imuslim:baca', { defaultValue: { books: [] }, validate: validateReading });
 
-// ---------- Panduan singkat saat pertama kali dibuka ----------
-export const onboardingStore = createStore('imuslim:onboarding', { defaultValue: { done: false }, validate: (v) => ({ done: isObj(v) && v.done === true }) });
+// ---------- Panduan (tur sorotan) ----------
+// done = tur sambutan di beranda sudah selesai/dilewati · seen = tur halaman yang sudah dilihat ·
+// pageTips = tur halaman muncul otomatis saat halaman pertama kali dibuka.
+export const DEFAULT_ONBOARDING = { done: false, seen: [], pageTips: true };
+export function validateOnboarding(v) {
+  if (!isObj(v)) return DEFAULT_ONBOARDING;
+  const seen = Array.isArray(v.seen) ? [...new Set(v.seen.filter((id) => typeof id === 'string' && /^[a-z-]{2,30}$/.test(id)))].slice(0, 40) : [];
+  return { done: v.done === true, seen, pageTips: v.pageTips !== false };
+}
+export const onboardingStore = createStore('imuslim:onboarding', { defaultValue: DEFAULT_ONBOARDING, validate: validateOnboarding });
 
 export const ALL_STORES = [onboardingStore, readingStore, checklistStore,prefsStore, quranStore, doaStore, haditsStore, eventsStore, qiblaStore, masjidStore, fastingStore, reminderStore, quranGoalStore, kajianStore, booksStore, tasbihStore];

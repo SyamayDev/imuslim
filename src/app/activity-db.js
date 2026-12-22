@@ -16,6 +16,7 @@ function openDb() {
     try {
       if (typeof indexedDB === 'undefined') return resolve(null);
       const req = indexedDB.open(DB_NAME, DB_VERSION);
+
       req.onupgradeneeded = () => {
         for (const name of COLLECTIONS) if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name);
       };

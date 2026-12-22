@@ -29,6 +29,7 @@ final class Notifications {
     static final int ID_INFO = 2002;
     private static final int REQ_OPEN = 3001;
     static final int REQ_MOSQUE = 3002;
+    static final int REQ_MOSQUE_LIST = 3003;
 
     private Notifications() {}
 
@@ -79,6 +80,21 @@ final class Notifications {
         notify(ctx, id, b);
     }
 
+    /**
+     * Tombol masjid di notifikasi adzan: "Rute ke masjid" (Google Maps) + "Masjid lain" bila
+     * rekomendasi masjid terdekat sudah ada, selain itu "Cari masjid terdekat" yang membuka halaman
+     * Masjid dan langsung mencari lokasi. Pemanggil memastikan ini adzan (bukan imsak/uji).
+     */
+    static void addMosqueActions(Context ctx, NotificationCompat.Builder b, AdzanStore.Config c, String key) {
+        String waktu = key != null && key.matches("^[a-z]{4,8}$") ? "&waktu=" + key : "";
+        if (c.hasMosque()) {
+            b.addAction(R.drawable.ic_stat_imuslim, "Rute ke masjid", openUrl(ctx, c.mosqueUrl, REQ_MOSQUE));
+            b.addAction(R.drawable.ic_stat_imuslim, "Masjid lain", openRoute(ctx, "/masjid?dari=adzan" + waktu, REQ_MOSQUE_LIST));
+        } else {
+            b.addAction(R.drawable.ic_stat_imuslim, "Cari masjid terdekat", openRoute(ctx, "/masjid?dari=adzan&cari=1" + waktu, REQ_MOSQUE_LIST));
+        }
+    }
+
     /** Membuka tautan di aplikasi lain (mis. rute Google Maps ke masjid terdekat). */
     static PendingIntent openUrl(Context ctx, String url, int req) {
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -111,14 +127,15 @@ final class Notifications {
         boolean test = extras != null && extras.getBoolean(AdzanScheduler.EXTRA_TEST, false);
         AdzanStore.Config c = AdzanStore.load(ctx);
         String time = extras == null ? null : extras.getString(AdzanScheduler.EXTRA_TIME);
-        boolean mosque = !test && !"imsak".equals(key) && c.hasMosque();
+        boolean adzan = !test && !"imsak".equals(key);
+        boolean mosque = adzan && c.hasMosque();
         String body = Labels.body(time, c.tz, c.cityName, test);
         NotificationCompat.Builder b = base(ctx, CH_SOUND, Labels.title(key, test), mosque ? body + "\n" + c.mosqueLine : body)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setAutoCancel(true);
-        if (mosque) b.addAction(R.drawable.ic_stat_imuslim, "Rute ke masjid", openUrl(ctx, c.mosqueUrl, REQ_MOSQUE));
+        if (adzan) addMosqueActions(ctx, b, c, key);
         notify(ctx, ID_PRAYER, b);
     }
 

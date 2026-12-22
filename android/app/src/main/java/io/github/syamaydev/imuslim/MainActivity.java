@@ -29,8 +29,8 @@ public class MainActivity extends BridgeActivity {
 
     private static synchronized String capture(Intent intent) {
         String route = intent == null ? null : intent.getStringExtra(EXTRA_ROUTE);
-        // Hanya rute internal sederhana.
-        if (route != null && route.matches("^/[a-z0-9/-]{0,40}$")) {
+        // Hanya rute internal sederhana (boleh dengan query pendek, mis. "/masjid?dari=adzan&cari=1").
+        if (route != null && route.matches("^/[a-z0-9/-]{0,40}(\\?[a-z0-9=&-]{0,60})?$")) {
             pendingRoute = route;
             intent.removeExtra(EXTRA_ROUTE);
             return route;

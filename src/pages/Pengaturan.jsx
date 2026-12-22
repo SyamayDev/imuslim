@@ -336,21 +336,30 @@ function DataSection() {
   );
 }
 
-/** Buka lagi panduan singkat (tampil di beranda). */
+/** Panduan sorotan: putar ulang tur sambutan & semua tur halaman, atau matikan tur otomatis. */
 function GuideButton() {
   const navigate = useNavigate();
+  const ob = useStore(onboardingStore);
   return (
-    <div>
-      <button
-        type="button"
-        className="btn btn--sm"
-        onClick={() => {
-          onboardingStore.set({ done: false });
-          navigate('/');
-        }}
-      >
-        Lihat panduan singkat lagi
-      </button>
-    </div>
+    <>
+      <SwitchRow
+        label="Panduan otomatis di tiap halaman"
+        description="Saat sebuah fitur pertama kali dibuka, bagian pentingnya disorot satu per satu. Panduan juga bisa dibuka kapan saja lewat tombol tanda tanya di bilah atas."
+        checked={ob.pageTips}
+        onChange={(v) => onboardingStore.set((s) => ({ ...s, pageTips: v }))}
+      />
+      <div>
+        <button
+          type="button"
+          className="btn btn--sm"
+          onClick={() => {
+            onboardingStore.set((s) => ({ ...s, done: false, seen: [] }));
+            navigate('/');
+          }}
+        >
+          Lihat panduan singkat lagi
+        </button>
+      </div>
+    </>
   );
 }

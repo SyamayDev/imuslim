@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { NAV, NAV_GROUPS, BOTTOM_NAV, titleForPath } from '../../app/nav.js';
 import { prefetchProps } from '../../app/pages.js';
 import { useAudioState } from '../../app/audio.jsx';
-import { masjidStore, onboardingStore, reminderStore } from '../../app/stores.js';
+import { masjidStore, reminderStore } from '../../app/stores.js';
 import { useHydrated } from '../../hooks/useHydrated.js';
 import { useStore } from '../../utils/storage.js';
 import { BrandSprite, Mark, Wordmark } from '../brand/Logo.jsx';
@@ -17,19 +17,19 @@ import { ErrorBoundary } from './ErrorBoundary.jsx';
 import { OfflineBanner } from './OfflineBanner.jsx';
 import { PrayerAlarm } from './PrayerAlarm.jsx';
 import MasjidNotifySync from '../../features/masjid/MasjidNotifySync.jsx';
+import { HelpButton, TourHost } from '../../features/onboarding/TourHost.jsx';
+import { StreakNag } from '../../features/reminders/StreakNag.jsx';
 
 // Jembatan alarm adzan native — hanya ikut di build aplikasi Android.
 const NativeBridge = __NATIVE__ ? lazy(() => import('../../native/NativeBridge.jsx')) : null;
 // Pengingat ibadah (puasa, tilawah, dzikir): hanya dimuat bila pengguna mengaktifkannya.
 const ReminderSync = lazy(() => import('../../features/reminders/ReminderSync.jsx'));
-// Panduan singkat pertama kali: hanya dimuat bila belum pernah dilihat.
-const Onboarding = lazy(() => import('../../features/onboarding/Onboarding.jsx'));
 // Lokasi masjid terdekat ikut diperbarui saat aplikasi dibuka (hanya bila izin lokasi sudah ada).
 const MasjidAutoLocate = lazy(() => import('../../features/masjid/MasjidAutoLocate.jsx'));
 
 function Sidebar() {
   return (
-    <nav className="sidebar" aria-label="Navigasi utama">
+    <nav className="sidebar" aria-label="Navigasi utama" data-tour="nav">
       <Link to="/" className="sidebar__brand" aria-label="iMuslim — beranda">
         <Mark />
         <Wordmark />
@@ -50,6 +50,7 @@ function Sidebar() {
       ))}
       <div className="sidebar__spacer" />
       <div className="sidebar__tools">
+        <HelpButton />
         <ThemeToggle />
         <FullscreenButton />
       </div>
@@ -76,6 +77,7 @@ function Topbar() {
         {isHome ? <Wordmark className="topbar__wordmark" /> : <span className="topbar__title">{titleForPath(pathname)}</span>}
       </div>
       <div className="topbar__actions">
+        <HelpButton />
         <ThemeToggle />
         <FullscreenButton />
       </div>
@@ -87,7 +89,7 @@ function BottomNav({ onMenu, menuOpen }) {
   const { pathname } = useLocation();
   const inMenu = !BOTTOM_NAV.some((p) => (p === '/' ? pathname === '/' : pathname === p || pathname.startsWith(`${p}/`)));
   return (
-    <nav className="bottom-nav" aria-label="Navigasi bawah">
+    <nav className="bottom-nav" aria-label="Navigasi bawah" data-tour="nav">
       {BOTTOM_NAV.map((path) => {
         const item = NAV.find((n) => n.to === path);
         const Icon = item.icon;
@@ -101,6 +103,7 @@ function BottomNav({ onMenu, menuOpen }) {
       <button
         type="button"
         className={`bottom-nav__item ${inMenu ? 'is-active' : ''}`}
+        data-tour="menu"
         onClick={onMenu}
         aria-haspopup="dialog"
         aria-expanded={menuOpen}
@@ -126,6 +129,7 @@ function MenuSheet({ open, onClose }) {
         </div>
       </nav>
       <div className="menu-tools">
+        <HelpButton className="btn" withLabel onClick={onClose} />
         <ThemeToggle className="btn" withLabel />
         <FullscreenButton className="btn" withLabel />
       </div>
@@ -138,11 +142,8 @@ export function AppShell() {
   const { pathname } = useLocation();
   const audio = useAudioState();
   const reminders = useStore(reminderStore);
-  const onboarding = useStore(onboardingStore);
   const masjidGps = useStore(masjidStore).here?.source === 'gps';
   const hydrated = useHydrated();
-  // Muncul saat beranda/aplikasi pertama dibuka — tidak menutupi tautan yang dibagikan (mis. doa).
-  const showGuide = hydrated && !onboarding.done && (pathname === '/' || __NATIVE__);
   // Transisi halaman hanya setelah navigasi pertama di dalam aplikasi (bukan saat halaman
   // prerender pertama kali tampil) → konten awal langsung terlihat penuh.
   const [firstPath] = useState(pathname);
@@ -165,6 +166,7 @@ export function AppShell() {
         <Topbar />
         <OfflineBanner />
         <PrayerAlarm />
+        {hydrated && <StreakNag />}
         {!__NATIVE__ && <MasjidNotifySync />}
         {NativeBridge && (
           <Suspense fallback={null}>
@@ -181,11 +183,7 @@ export function AppShell() {
             <MasjidAutoLocate />
           </Suspense>
         )}
-        {showGuide && (
-          <Suspense fallback={null}>
-            <Onboarding />
-          </Suspense>
-        )}
+        <TourHost />
         <main id="konten" className="app__main" tabIndex={-1}>
           <ErrorBoundary resetKey={pathname}>
             <Suspense fallback={<PageFallback />}>

@@ -184,7 +184,7 @@ export function PrayerAlarm() {
             Hentikan adzan
           </button>
         )}
-        {mosque && requested.key !== 'imsak' && <MosqueLink name={mosque.name} />}
+        {requested.key !== 'imsak' && <MosqueLink name={mosque?.name} prayerKey={requested.key} />}
         <button type="button" className="icon-btn icon-btn--sm" style={{ color: 'inherit' }} onClick={() => setDismissed(reqId)} aria-label="Tutup pengingat">
           <X />
         </button>
@@ -211,7 +211,7 @@ export function PrayerAlarm() {
           Hentikan adzan
         </button>
       )}
-      {mosque && alert.key !== 'imsak' && <MosqueLink name={mosque.name} />}
+      {alert.key !== 'imsak' && <MosqueLink name={mosque?.name} prayerKey={alert.key} />}
       <button type="button" className="icon-btn icon-btn--sm" style={{ color: 'inherit' }} onClick={() => setDismissed(alert.id)} aria-label="Tutup pengingat">
         <X />
       </button>
@@ -219,11 +219,12 @@ export function PrayerAlarm() {
   );
 }
 
-/** Pintasan ke halaman Masjid Terdekat dari banner adzan. */
-function MosqueLink({ name }) {
+/** Pintasan ke rekomendasi masjid terdekat dari banner adzan (belum ada lokasi → langsung dicari). */
+function MosqueLink({ name, prayerKey }) {
+  const to = `/masjid?dari=adzan&waktu=${prayerKey}${name ? '' : '&cari=1'}`;
   return (
-    <Link to="/masjid?dari=adzan" className="btn btn--sm" aria-label={`Masjid terdekat: ${name}. Lihat rute`}>
-      <MapPin aria-hidden="true" width={16} height={16} /> Masjid terdekat
+    <Link to={to} className="btn btn--sm" aria-label={name ? `Masjid terdekat: ${name}. Lihat rute` : 'Cari masjid terdekat'}>
+      <MapPin aria-hidden="true" width={16} height={16} /> {name ? `Ke ${name.length > 28 ? `${name.slice(0, 27)}…` : name}` : 'Cari masjid terdekat'}
     </Link>
   );
 }

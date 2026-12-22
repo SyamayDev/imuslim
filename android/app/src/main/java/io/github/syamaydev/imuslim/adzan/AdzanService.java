@@ -51,9 +51,11 @@ public class AdzanService extends Service {
     private String title;
     private String body;
     private boolean test;
-    /** Masjid terdekat dari lokasi tersimpan (bukan untuk imsak/uji); kosong bila tidak diatur. */
+    /** Rekomendasi masjid terdekat dari lokasi tersimpan (bukan untuk imsak/uji); kosong bila tidak diatur. */
     private String mosqueLine = "";
-    private String mosqueUrl = "";
+    /** Adzan sungguhan (bukan imsak/uji) → notifikasi diberi tombol masjid. */
+    private boolean mosqueActions;
+    private AdzanStore.Config config;
 
     static void start(Context ctx, Bundle extras) {
         Intent i = new Intent(ctx, AdzanService.class).setAction(ACTION_PLAY);
@@ -99,9 +101,9 @@ public class AdzanService extends Service {
         key = intent.getStringExtra(AdzanScheduler.EXTRA_KEY);
         title = Labels.title(key, test);
         body = Labels.body(intent.getStringExtra(AdzanScheduler.EXTRA_TIME), c.tz, c.cityName, test);
-        boolean mosque = !test && !"imsak".equals(key) && c.hasMosque();
-        mosqueLine = mosque ? c.mosqueLine : "";
-        mosqueUrl = mosque ? c.mosqueUrl : "";
+        config = c;
+        mosqueActions = !test && !"imsak".equals(key);
+        mosqueLine = mosqueActions && c.hasMosque() ? c.mosqueLine : "";
 
         audio = getSystemService(AudioManager.class);
         int ringer = audio == null ? AudioManager.RINGER_MODE_NORMAL : audio.getRingerMode();
@@ -162,7 +164,7 @@ public class AdzanService extends Service {
         } else {
             b.setAutoCancel(true);
         }
-        if (!mosqueUrl.isEmpty()) b.addAction(R.drawable.ic_stat_imuslim, "Rute ke masjid", Notifications.openUrl(this, mosqueUrl, Notifications.REQ_MOSQUE));
+        if (mosqueActions && config != null) Notifications.addMosqueActions(this, b, config, key);
         return b;
     }
 

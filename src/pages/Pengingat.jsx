@@ -1,4 +1,4 @@
-import { Bell, BellOff, BellRing, BookOpen, Clock, HandHeart, Moon, MoonStar, Send, Smartphone } from 'lucide-react';
+import { Bell, BellOff, BellRing, BookOpen, Clock, HandHeart, Moon, MoonStar, Mosque, Send, Smartphone } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { prefsStore, reminderStore } from '../app/stores.js';
@@ -20,6 +20,7 @@ import { useStore } from '../utils/storage.js';
 import './pengaturan.css';
 
 const STREAK_MODES = [
+  { id: 'bawel', label: 'Bawel', desc: 'Seperti aplikasi belajar bahasa: hampir tiap 1–2 jam, teksnya berganti & makin mendesak, sampai Anda membaca:' },
   { id: 'ketat', label: 'Ketat', desc: 'Berulang sampai Anda membaca:' },
   { id: 'sangat-ketat', label: 'Sangat ketat', desc: 'Lebih sering, sampai Anda membaca:' },
   { id: 'sekali', label: 'Sekali sehari', desc: 'Satu pengingat pada jam pilihan Anda.' },
@@ -32,11 +33,31 @@ const CAT_LABEL = {
   quran_streak: 'Tilawah',
   quran_target: 'Target tilawah',
   dhikr: 'Dzikir',
-  daily_reminder: 'Harian',
+  daily_reminder: 'Sholat',
 };
 const permissionOf = () => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
 const iosTab = () => isIosBrowserTab();
 const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+
+const formatClock = (ms) => new Intl.DateTimeFormat('id-ID', { timeStyle: 'short' }).format(new Date(ms));
+
+/** Pratinjau: pengingat tilawah berulang di hari yang sama diringkas jadi satu baris. */
+function previewRows(plan) {
+  const rows = [];
+  const byTag = new Map();
+  for (const it of plan) {
+    const group = it.cat === 'quran_streak' ? byTag.get(it.tag) : null;
+    if (group) {
+      group.more += 1;
+      group.lastAt = it.at;
+    } else {
+      const row = { ...it, more: 0, lastAt: it.at };
+      if (it.cat === 'quran_streak') byTag.set(it.tag, row);
+      rows.push(row);
+    }
+  }
+  return rows;
+}
 
 function set(patch) {
   reminderStore.set((r) => ({ ...r, ...patch }));
@@ -141,7 +162,7 @@ export default function Pengingat() {
   };
 
   const delivery = deliveryText({ rem, status, pushStatus, supported, ios, installed, permission: currentPerm, native });
-  const upcoming = (plan ?? []).slice(0, 8);
+  const upcoming = previewRows(plan ?? []).slice(0, 8);
   const noCity = !prefs.cityId;
 
   return (
@@ -280,6 +301,40 @@ export default function Pengingat() {
           <TimeField label="Jam" value={rem.dhikr.morning.time} disabled={!rem.dhikr.morning.on} onChange={(t) => setIn('dhikr', { morning: { ...rem.dhikr.morning, time: t } })} />
           <SwitchRow label="Dzikir petang" description="Membuka “Doa Menyambut Petang Hari” (myQuran)." checked={rem.dhikr.evening.on} onChange={(v) => setIn('dhikr', { evening: { ...rem.dhikr.evening, on: v } })} />
           <TimeField label="Jam" value={rem.dhikr.evening.time} disabled={!rem.dhikr.evening.on} onChange={(t) => setIn('dhikr', { evening: { ...rem.dhikr.evening, time: t } })} />
+          <SwitchRow
+            label="Tanya lagi bila belum dicentang"
+            description="Sekali lagi (pagi +2 jam, petang +1,5 jam) bila “Dzikir pagi/petang” belum dicentang di Hari Ini."
+            checked={rem.dhikr.followUp}
+            disabled={!rem.dhikr.morning.on && !rem.dhikr.evening.on}
+            onChange={(v) => setIn('dhikr', { followUp: v })}
+          />
+        </section>
+
+        <section className="panel settings-section" aria-labelledby="r-sholat">
+          <h2 id="r-sholat" className="settings-section__title">
+            <Mosque aria-hidden="true" /> Sudah sholat?
+          </h2>
+          <SwitchRow
+            label="Tanyakan setelah waktu sholat"
+            description="Beberapa menit setelah waktu sholat masuk, iMuslim bertanya “Sudah sholat?” — kecuali Anda sudah mencentangnya di checklist Hari Ini."
+            checked={rem.prayer.followUp}
+            onChange={(v) => setIn('prayer', { followUp: v })}
+          />
+          <div className="time-field">
+            <label htmlFor="prayer-after">Ditanyakan setelah</label>
+            <select id="prayer-after" className="select" value={rem.prayer.after} disabled={!rem.prayer.followUp} onChange={(e) => setIn('prayer', { after: Number(e.target.value) })}>
+              {[15, 30, 45, 60].map((n) => (
+                <option key={n} value={n}>
+                  {n} menit
+                </option>
+              ))}
+            </select>
+          </div>
+          {!prefs.cityId && (
+            <p className="settings-section__desc">
+              Perlu kota jadwal sholat. <Link to="/sholat">Pilih kota</Link>.
+            </p>
+          )}
         </section>
 
         <section className="panel settings-section" aria-labelledby="r-tenang">
@@ -301,7 +356,7 @@ export default function Pengingat() {
               ))}
             </select>
           </div>
-          <p className="settings-section__desc">Bila lebih banyak, pengingat puasa didahulukan, lalu tilawah, lalu dzikir. Adzan tidak termasuk hitungan ini.</p>
+          <p className="settings-section__desc">Bila lebih banyak, pengingat puasa didahulukan, lalu tilawah, lalu dzikir. Adzan, pengingat tilawah berulang, dan “Sudah sholat?” tidak termasuk hitungan ini.</p>
         </section>
       </div>
 
@@ -323,6 +378,12 @@ export default function Pengingat() {
                 <span className="remind-list__when tabular">{formatDateTime(i.at)}</span>
                 <span className="remind-list__text">
                   <strong>{i.title}</strong> — {i.body}
+                  {i.more > 0 && (
+                    <span className="remind-list__more">
+                      {' '}
+                      +{i.more} pengingat tilawah lagi hari itu (s.d. {formatClock(i.lastAt)}) dengan teks berbeda, berhenti begitu Anda membaca.
+                    </span>
+                  )}
                 </span>
               </li>
             ))}

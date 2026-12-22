@@ -1,5 +1,6 @@
 import { Check, ChevronDown, LocateFixed, MapPin } from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
+import { masjidStore } from '../../app/stores.js';
 import { ErrorState } from '../../components/ui/Status.jsx';
 import { describeError } from '../../services/api/errors.js';
 import { reverseGeocode } from '../../services/api/misc.js';
@@ -56,6 +57,14 @@ export function CityPicker({ currentId, onPicked }) {
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         setGeo({ status: 'locating', message: 'Mencocokkan lokasi dengan daftar kota…' });
+        // Lokasi yang sama sekaligus menyiapkan rekomendasi masjid terdekat di notifikasi adzan
+        // (hanya bila cukup akurat; halaman Masjid memperhalusnya dengan GPS akurasi tinggi).
+        const seedMosque = masjidStore.get().notify && masjidStore.get().here?.source !== 'search' && pos.coords.accuracy <= 1500;
+        if (seedMosque) {
+          import('../masjid/location.js')
+            .then((m) => m.seedMasjidFromPosition(pos.coords.latitude, pos.coords.longitude))
+            .catch(() => {});
+        }
         try {
           const place = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
           if (place.countryCode && place.countryCode !== 'id') {
@@ -63,7 +72,7 @@ export function CityPicker({ currentId, onPicked }) {
             return;
           }
           const match = matchCity(cities.data, place);
-          if (match) choose(match.city, 'gps', match.matchedFrom ? ` (dari “${match.matchedFrom}”)` : '');
+          if (match) choose(match.city, 'gps', `${match.matchedFrom ? ` (dari “${match.matchedFrom}”)` : ''}${seedMosque ? '. Masjid terdekat juga disiapkan untuk notifikasi adzan' : ''}`);
           else {
             const guess = place.city || place.county || place.name || '';
             setQuery(guess);

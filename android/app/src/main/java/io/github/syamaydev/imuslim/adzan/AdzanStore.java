@@ -197,11 +197,11 @@ public final class AdzanStore {
         }
     }
 
-    /** {line, url} dari JavaScript/penyimpanan; hanya rute https://www.google.com/maps/ yang diterima. */
+    /** {line, url} dari JavaScript/penyimpanan (rekomendasi masjid terdekat + alternatif, maks. 2 baris); hanya rute https://www.google.com/maps/ yang diterima. */
     public static void readMosque(JSONObject o, Config c) {
         String line = o == null ? "" : o.optString("line", "").trim();
         String url = o == null ? "" : o.optString("url", "").trim();
-        boolean ok = !line.isEmpty() && line.length() <= 160 && url.startsWith("https://www.google.com/maps/") && url.length() <= 300;
+        boolean ok = !line.isEmpty() && line.length() <= 240 && url.startsWith("https://www.google.com/maps/") && url.length() <= 300;
         c.mosqueLine = ok ? line : "";
         c.mosqueUrl = ok ? url : "";
     }

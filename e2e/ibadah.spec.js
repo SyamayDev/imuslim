@@ -106,14 +106,13 @@ test.describe('Pengingat', () => {
     await expect(page.getByRole('heading', { name: 'Pengingat ibadah aktif' })).toBeVisible();
     const list = page.locator('.remind-list');
     await expect(list).toContainText('Besok merupakan hari Kamis. Apakah kamu ingin melaksanakan puasa sunnah?');
-    // Mode streak ketat (bawaan): berulang sampai membaca, ditutup "kesempatan terakhir" sebelum jam tenang.
-    await expect(list).toContainText('Sudah tilawah hari ini?');
-    await expect(list).toContainText('Kesempatan terakhir hari ini');
+    // Mode bawel (bawaan): pengingat tilawah berulang di hari yang sama diringkas satu baris.
+    await expect(list).toContainText(/\+\d+ pengingat tilawah lagi hari itu/);
     // Server push mati → status jujur.
     await expect(page.getByRole('status').filter({ hasText: /Server notifikasi iMuslim belum aktif|selama iMuslim terbuka/ }).first()).toBeVisible();
     // Matikan pengingat tilawah → hilang dari daftar.
     await page.getByRole('switch', { name: "Pengingat membaca Al-Qur'an" }).uncheck();
-    await expect(list).not.toContainText('Kesempatan terakhir hari ini');
+    await expect(list).not.toContainText('pengingat tilawah lagi');
     await page.getByRole('button', { name: 'Kirim notifikasi uji' }).click();
     await expect(page.getByText('Notifikasi uji ditampilkan.')).toBeVisible();
     await page.reload();

@@ -46,25 +46,35 @@ export function mapsSearchUrl(here) {
   return `https://www.google.com/maps/search/masjid/@${here.lat},${here.lon},16z`;
 }
 
+const short = (m, n = 60) => {
+  const name = placeName(m);
+  return name.length > n ? `${name.slice(0, n - 1)}…` : name;
+};
+
 /**
  * Data ringkas untuk notifikasi adzan (service worker / alarm Android), atau null bila pengguna
- * mematikannya atau belum ada masjid terdekat. Teksnya menyebut "lokasi tersimpan" karena
- * notifikasi tidak membaca lokasi baru.
+ * mematikannya atau belum ada masjid terdekat. Isinya rekomendasi langsung: masjid terdekat dengan
+ * jarak & waktu jalan kaki, ditambah satu alternatif. Jarak dihitung dari lokasi tersimpan terakhir.
  */
 export function mosqueForNotification(state) {
   const m = state?.notify ? state.nearest : null;
   if (!m) return null;
-  return {
-    line: `Masjid terdekat dari lokasi terakhir Anda: ${placeName(m)} (${formatDistance(m.distance)})`,
-    url: directionsUrl(m),
-    name: placeName(m),
-  };
+  const alt = state.others?.[0];
+  const line = [
+    `Masjid terdekat: ${short(m)} · ${formatDistance(m.distance)}, ±${walkMinutes(m.distance)} menit jalan kaki`,
+    alt ? `Alternatif: ${short(alt, 40)} (${formatDistance(alt.distance)})` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return { line, url: directionsUrl(m), name: placeName(m) };
 }
 
-/** Masjid terdekat (dalam radius) dalam bentuk yang disimpan untuk notifikasi, atau null. */
-export function nearestSummary(list, here, radiusKm) {
-  const m = rankMosques(list, here).find((x) => x.distance <= radiusKm * 1000);
-  return m ? { id: m.id, name: m.name, kind: m.kind, lat: m.lat, lon: m.lon, distance: m.distance } : null;
+const summary = (m) => ({ id: m.id, name: m.name, kind: m.kind, lat: m.lat, lon: m.lon, distance: m.distance });
+
+/** Masjid terdekat + 2 alternatif (dalam radius) dalam bentuk yang disimpan untuk notifikasi. */
+export function nearbySummary(list, here, radiusKm) {
+  const [nearest, ...rest] = rankMosques(list, here).filter((x) => x.distance <= radiusKm * 1000);
+  return nearest ? { nearest: summary(nearest), others: rest.slice(0, 2).map(summary) } : { nearest: null, others: [] };
 }
 
 /** Perpindahan (meter) yang dianggap "sudah pindah tempat" → daftar & notifikasi dihitung ulang. */

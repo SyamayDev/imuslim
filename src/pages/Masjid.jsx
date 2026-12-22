@@ -1,5 +1,5 @@
 import { Car, Footprints, LocateFixed, Map as MapIcon, MapPin, Mosque, Navigation2, Search, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { masjidStore, prefsStore } from '../app/stores.js';
 import { PageHeader, SourceNote } from '../components/ui/Content.jsx';
@@ -8,13 +8,14 @@ import { PlaceSearch } from '../components/ui/PlaceSearch.jsx';
 import { EmptyState, ErrorState, LoadingBlock } from '../components/ui/Status.jsx';
 import { SwitchRow } from '../components/ui/Switch.jsx';
 import { refreshMasjidLocation } from '../features/masjid/location.js';
-import { directionsUrl, embedUrl, formatDistance, KIND_LABEL, mapsSearchUrl, osmDirectionsUrl, placeName, rankMosques, walkMinutes } from '../features/masjid/nearby.js';
+import { directionsUrl, embedUrl, formatDistance, KIND_LABEL, mapsSearchUrl, nearbySummary, osmDirectionsUrl, placeName, rankMosques, walkMinutes } from '../features/masjid/nearby.js';
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js';
 import { useHydrated } from '../hooks/useHydrated.js';
 import { useNow } from '../hooks/useNow.js';
 import { useResource } from '../hooks/useResource.js';
 import { cellOf, getNearbyMosques } from '../services/api/masjid.js';
 import { relativeTimeFrom } from '../utils/format.js';
+import { PRAYER_LABELS } from '../utils/prayer.js';
 import { cardinalName } from '../utils/qibla.js';
 import { useStore } from '../utils/storage.js';
 import './masjid.css';
@@ -84,10 +85,19 @@ export default function Masjid() {
   const [params] = useSearchParams();
   const hydrated = useHydrated();
   const fromAdzan = hydrated && params.get('dari') === 'adzan';
+  const prayer = PRAYER_LABELS[params.get('waktu')] ?? null;
   // Buka halaman → perbarui posisi bila izin lokasi sudah ada (tanpa dialog izin baru).
   useEffect(() => {
     refreshMasjidLocation({ force: true }).catch(() => {});
   }, []);
+  // "Cari masjid terdekat" diketuk di notifikasi adzan & belum ada lokasi → langsung cari lokasi
+  // (pengguna sudah meminta lewat tombol itu, jadi dialog izin lokasi wajar muncul sekarang).
+  const autoLocated = useRef(false);
+  useEffect(() => {
+    if (!fromAdzan || params.get('cari') !== '1' || masjidStore.get().here || autoLocated.current) return;
+    autoLocated.current = true;
+    locator.locate();
+  }, [fromAdzan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="page masjid">
@@ -101,7 +111,7 @@ export default function Masjid() {
         <div className="notice notice--neutral" role="status">
           <MapPin aria-hidden="true" />
           <div className="notice__body">
-            Dibuka dari notifikasi adzan. Lokasi diperbarui otomatis bila izin lokasi aktif; bila tidak, tekan “Perbarui lokasi”.
+            Dibuka dari notifikasi adzan. Rekomendasi di bawah memakai lokasi terbaru bila izin lokasi aktif; bila tidak, tekan “Perbarui lokasi”.
           </div>
         </div>
       )}
@@ -109,7 +119,7 @@ export default function Masjid() {
         <div className="masjid-layout">
           <div className="stack">
             <HereBar here={state.here} radius={state.radius} locator={locator} />
-            <Results here={state.here} radius={state.radius} />
+            <Results here={state.here} radius={state.radius} recommend={fromAdzan} prayer={prayer} />
           </div>
           <aside className="stack" aria-label="Pengaturan masjid terdekat">
             <NotifySettings state={state} />
@@ -209,7 +219,7 @@ function sameNearest(a, b) {
   return (a?.id ?? null) === (b?.id ?? null) && (a?.distance ?? null) === (b?.distance ?? null);
 }
 
-function Results({ here, radius }) {
+function Results({ here, radius, recommend, prayer }) {
   const cell = cellOf(here.lat, here.lon);
   const res = useResource(`masjid:${cell.lat},${cell.lon}:${radius}`, ({ signal, force }) => getNearbyMosques(here.lat, here.lon, { radius, signal, force }), {
     isEmpty: (d) => !d?.mosques?.length,
@@ -223,12 +233,13 @@ function Results({ here, radius }) {
   const nearest = ranked[0] ?? null;
   const settled = res.status === 'success' || res.status === 'empty';
 
-  // Masjid terdekat disimpan untuk notifikasi adzan (hanya setelah data benar-benar dimuat).
+  // Masjid terdekat + 2 alternatif disimpan untuk notifikasi adzan (hanya setelah data benar-benar dimuat).
   useEffect(() => {
     if (!settled) return;
-    const next = nearest ? { id: nearest.id, name: nearest.name, kind: nearest.kind, lat: nearest.lat, lon: nearest.lon, distance: nearest.distance } : null;
-    if (!sameNearest(masjidStore.get().nearest, next)) masjidStore.set((s) => ({ ...s, nearest: next }));
-  }, [settled, nearest]);
+    const next = nearbySummary(ranked, here, radius);
+    const cur = masjidStore.get();
+    if (!sameNearest(cur.nearest, next.nearest) || cur.others.map((m) => m.id).join() !== next.others.map((m) => m.id).join()) masjidStore.set((s) => ({ ...s, ...next }));
+  }, [settled, ranked, here, radius]);
 
   if (res.status === 'loading' || res.status === 'idle') return <LoadingBlock label="Mencari masjid di sekitar…" rows={4} />;
   if (res.status === 'error') {
@@ -296,6 +307,7 @@ function Results({ here, radius }) {
           ))}
         </div>
       </div>
+      {recommend && <Recommendation best={ranked[0]} others={ranked.slice(1, 3)} prayer={prayer} />}
       {res.data?.complete === false && (
         <div className="notice notice--warn" role="status">
           <Search aria-hidden="true" />
@@ -318,6 +330,44 @@ function Results({ here, radius }) {
         <button type="button" className="btn btn--block" onClick={() => setShown((n) => n + PAGE_SIZE)}>
           Tampilkan {Math.min(PAGE_SIZE, list.length - shown)} lagi
         </button>
+      )}
+    </section>
+  );
+}
+
+/** Dibuka dari notifikasi/banner adzan: langsung satu rekomendasi besar + dua alternatif. */
+function Recommendation({ best, others, prayer }) {
+  const name = placeName(best);
+  return (
+    <section className="panel masjid-recommend" aria-labelledby="masjid-rekomendasi">
+      <p className="masjid-recommend__eyebrow">{prayer ? `Rekomendasi untuk sholat ${prayer}` : 'Rekomendasi masjid terdekat'}</p>
+      <h2 id="masjid-rekomendasi" className="masjid-recommend__name">
+        {name}
+      </h2>
+      <p className="masjid-recommend__meta">
+        <strong className="tabular">{formatDistance(best.distance)}</strong> · ±{walkMinutes(best.distance)} menit jalan kaki · arah {cardinalName(best.bearing)}
+      </p>
+      <div className="masjid-recommend__actions">
+        <a className="btn btn--primary" href={directionsUrl(best, 'walking')} target="_blank" rel="noopener noreferrer" aria-label={`Rute jalan kaki ke ${name} di Google Maps`}>
+          <Footprints aria-hidden="true" /> Berangkat jalan kaki
+        </a>
+        <a className="btn" href={directionsUrl(best, 'driving')} target="_blank" rel="noopener noreferrer" aria-label={`Rute kendaraan ke ${name} di Google Maps`}>
+          <Car aria-hidden="true" /> Kendaraan
+        </a>
+      </div>
+      {others.length > 0 && (
+        <ul className="masjid-recommend__alts" aria-label="Alternatif terdekat">
+          {others.map((m) => (
+            <li key={m.id}>
+              <span>
+                {placeName(m)} <span className="muted tabular">· {formatDistance(m.distance)}</span>
+              </span>
+              <a href={directionsUrl(m, 'walking')} target="_blank" rel="noopener noreferrer" aria-label={`Rute ke ${placeName(m)} di Google Maps`}>
+                Rute
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
@@ -370,7 +420,7 @@ function MosqueItem({ m, here, nearest, mapOpen, onToggleMap }) {
 function NotifySettings({ state }) {
   const prefs = useStore(prefsStore);
   const adzanOn = Boolean(prefs.cityId && (__NATIVE__ ? prefs.adzanEnabled : prefs.adzanNotify));
-  const forget = () => masjidStore.set((s) => ({ ...s, here: null, nearest: null }));
+  const forget = () => masjidStore.set((s) => ({ ...s, here: null, nearest: null, others: [] }));
   return (
     <section className="panel settings-section" aria-labelledby="masjid-notif">
       <h2 id="masjid-notif" className="settings-section__title">
@@ -378,7 +428,7 @@ function NotifySettings({ state }) {
       </h2>
       <SwitchRow
         label="Tampilkan masjid terdekat"
-        description="Notifikasi adzan (kecuali imsak) menyebut masjid terdekat dengan tombol “Rute ke masjid”. Lokasi diperbarui setiap kali iMuslim dibuka (bila izin lokasi aktif); bila sudah berpindah ≥ 150 m, masjidnya dihitung ulang."
+        description="Notifikasi adzan (kecuali imsak) langsung merekomendasikan masjid terdekat — jarak, waktu jalan kaki, satu alternatif — dengan tombol “Rute ke masjid”. Lokasi diperbarui setiap kali iMuslim dibuka (bila izin lokasi aktif); bila sudah berpindah ≥ 150 m, masjidnya dihitung ulang."
         checked={state.notify}
         onChange={(v) => masjidStore.set((s) => ({ ...s, notify: v }))}
       />

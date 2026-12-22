@@ -150,7 +150,7 @@ export function streakSummary(days, today) {
     totalAyahs += days.get(d).ayahs.length;
     totalSeconds += days.get(d).seconds ?? 0;
   }
-  return { current, longest, totalDays: dates.length, totalAyahs, totalSeconds, todayRead };
+  return { current, longest, totalDays: dates.length, totalAyahs, totalSeconds, todayRead, lastDate: dates[dates.length - 1] ?? null };
 }
 
 /** Deret harian untuk grafik: [{ date, ayahs }] sepanjang `length` hari sampai hari ini. */

@@ -154,7 +154,8 @@ test.describe('responsif', () => {
 
 test.describe('tema & layar penuh', () => {
   test('tombol tema: awalnya ikut perangkat, lalu terang ↔ gelap & bertahan', async ({ browser }) => {
-    const ctx = await browser.newContext({ colorScheme: 'light', viewport: { width: 1280, height: 800 } });
+    // Panduan sorotan diuji di onboarding.spec.js; di sini dianggap sudah dilihat agar tidak menutupi tombol.
+    const ctx = await browser.newContext({ colorScheme: 'light', viewport: { width: 1280, height: 800 }, storageState: 'e2e/storage-state.json' });
     const page = await ctx.newPage();
     await open(page, 'http://localhost:4173/imuslim/');
     const html = page.locator('html');

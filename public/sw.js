@@ -109,12 +109,12 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-/** Masjid terdekat dari lokasi tersimpan ({ line, url }) atau null. Hanya rute Google Maps yang diterima. */
+/** Rekomendasi masjid terdekat dari lokasi tersimpan ({ line, url }) atau null. Hanya rute Google Maps yang diterima. */
 async function nearestMosque() {
   try {
     const res = await (await caches.open(LOCAL_CACHE)).match(MOSQUE_ENTRY);
     const m = res ? await res.json() : null;
-    return m && typeof m.line === 'string' && typeof m.url === 'string' && m.url.startsWith('https://www.google.com/maps/') ? { line: m.line.slice(0, 160), url: m.url } : null;
+    return m && typeof m.line === 'string' && typeof m.url === 'string' && m.url.startsWith('https://www.google.com/maps/') ? { line: m.line.slice(0, 240), url: m.url } : null;
   } catch {
     return null;
   }
@@ -134,10 +134,13 @@ self.addEventListener('push', (event) => {
   const timed = data.type === 'fasting' || data.type === 'fasting_iftar';
   event.waitUntil(
     (async () => {
-      // Adzan (bukan imsak): sertakan masjid terdekat bila pengguna menyimpannya di halaman Masjid.
-      const mosque = prayer && data.key !== 'imsak' ? await nearestMosque() : null;
+      // Adzan (bukan imsak): langsung rekomendasikan masjid terdekat dari lokasi tersimpan; bila belum
+      // ada, tawarkan "Cari masjid terdekat" (membuka halaman Masjid yang langsung mencari lokasi).
+      const adzan = prayer && data.key !== 'imsak';
+      const mosque = adzan ? await nearestMosque() : null;
       const body = data.body || '';
-      const actions = prayer ? [{ action: 'play', title: data.key === 'imsak' ? 'Putar pengumuman' : 'Putar adzan' }, mosque ? { action: 'rute', title: 'Rute ke masjid' } : { action: 'dismiss', title: 'Tutup' }] : [];
+      const second = mosque ? { action: 'rute', title: 'Rute ke masjid' } : adzan ? { action: 'masjid', title: 'Cari masjid terdekat' } : { action: 'dismiss', title: 'Tutup' };
+      const actions = prayer ? [{ action: 'play', title: data.key === 'imsak' ? 'Putar pengumuman' : 'Putar adzan' }, second] : [];
       await self.registration.showNotification(data.title || 'iMuslim', {
         body: mosque ? `${body}\n${mosque.line}` : body,
         icon: `${SCOPE}icons/icon-192.png`,
@@ -161,6 +164,12 @@ self.addEventListener('notificationclick', (event) => {
   // "Rute ke masjid": buka Google Maps (aplikasi Maps di ponsel bila terpasang).
   if (event.action === 'rute' && mosqueUrl) {
     event.waitUntil(self.clients.openWindow(mosqueUrl));
+    return;
+  }
+  // "Cari masjid terdekat": halaman Masjid dengan rekomendasi untuk waktu sholat ini.
+  if (event.action === 'masjid') {
+    const waktu = /^[a-z]{4,8}$/.test(key || '') ? `&waktu=${key}` : '';
+    event.waitUntil(self.clients.openWindow(`${self.registration.scope}masjid/?dari=adzan&cari=1${waktu}`));
     return;
   }
   event.waitUntil(

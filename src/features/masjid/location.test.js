@@ -3,7 +3,8 @@ import { DEFAULT_MASJID, masjidStore } from '../../app/stores.js';
 
 const getNearbyMosques = vi.fn();
 vi.mock('../../services/api/masjid.js', () => ({ getNearbyMosques: (...a) => getNearbyMosques(...a) }));
-const { refreshMasjidLocation } = await import('./location.js');
+const { refreshMasjidLocation, seedMasjidFromPosition } = await import('./location.js');
+const { mosqueForNotification } = await import('./nearby.js');
 
 const HOME = { lat: -6.2409, lon: 106.9997 }; // Bekasi
 const FAR = { lat: -6.1754, lon: 106.8272 }; // ±20 km (Jakarta Pusat)
@@ -54,5 +55,34 @@ describe('lokasi masjid terdekat ikut diperbarui', () => {
     expect(getNearbyMosques).not.toHaveBeenCalled();
     masjidStore.set((s) => ({ ...s, here: { ...s.here, source: 'search' } }));
     expect(await refreshMasjidLocation({ force: true })).toBe('skip');
+  });
+
+  it('belum ada rekomendasi → diambil ulang walau belum berpindah; alternatif ikut disimpan', async () => {
+    masjidStore.set((s) => ({ ...s, nearest: null }));
+    setDevice({ position: HOME });
+    getNearbyMosques.mockResolvedValue({ data: { mosques: [mosque('n2', HOME), mosque('n3', { lat: HOME.lat + 0.003, lon: HOME.lon }), mosque('n4', { lat: HOME.lat + 0.006, lon: HOME.lon })] } });
+    expect(await refreshMasjidLocation({ force: true })).toBe('moved');
+    const s = masjidStore.get();
+    expect(s.nearest.id).toBe('n2');
+    expect(s.others.map((m) => m.id)).toEqual(['n3', 'n4']);
+    // Notifikasi: rekomendasi langsung (jarak + waktu jalan) dan satu alternatif, muat di batas native.
+    const info = mosqueForNotification(s);
+    expect(info.line).toMatch(/^Masjid terdekat: Masjid n2 · \d+ m, ±\d+ menit jalan kaki\nAlternatif: Masjid n3/);
+    expect(info.line.length).toBeLessThanOrEqual(240);
+    expect(info.url).toMatch(/^https:\/\/www\.google\.com\/maps\/dir\//);
+  });
+});
+
+describe('lokasi dari Jadwal Sholat menyiapkan masjid terdekat', () => {
+  it('GPS baru → masjid terdekat dihitung; dimatikan / tempat manual → tidak disentuh', async () => {
+    masjidStore.set({ ...DEFAULT_MASJID });
+    getNearbyMosques.mockResolvedValue({ data: { mosques: [mosque('n5', FAR)] } });
+    expect(await seedMasjidFromPosition(FAR.lat, FAR.lon)).toBe('moved');
+    expect(masjidStore.get()).toMatchObject({ here: { source: 'gps' }, nearest: { id: 'n5' } });
+    masjidStore.set((s) => ({ ...s, here: { ...s.here, source: 'search' } }));
+    expect(await seedMasjidFromPosition(HOME.lat, HOME.lon)).toBe('skip');
+    masjidStore.set({ ...DEFAULT_MASJID, notify: false });
+    expect(await seedMasjidFromPosition(HOME.lat, HOME.lon)).toBe('skip');
+    expect(masjidStore.get().here).toBeNull();
   });
 });

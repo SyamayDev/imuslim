@@ -23,6 +23,17 @@ public class AdzanStoreMosqueTest {
     }
 
     @Test
+    public void rekomendasiDuaBarisDenganAlternatifDiterimaSampai240Karakter() throws Exception {
+        String twoLines = "Masjid terdekat: Masjid Agung Al-Barkah · 20 m, ±1 menit jalan kaki\nAlternatif: Musala Al-Ikhlas (350 m)";
+        AdzanStore.Config c = new AdzanStore.Config();
+        AdzanStore.readMosque(new JSONObject().put("line", twoLines).put("url", URL), c);
+        assertTrue(c.hasMosque());
+        assertEquals(twoLines, c.mosqueLine);
+        AdzanStore.readMosque(new JSONObject().put("line", "x".repeat(241)).put("url", URL), c);
+        assertFalse(c.hasMosque());
+    }
+
+    @Test
     public void nullAtauTautanLainMenghapusDataLama() throws Exception {
         AdzanStore.Config c = new AdzanStore.Config();
         AdzanStore.readMosque(new JSONObject().put("line", LINE).put("url", URL), c);

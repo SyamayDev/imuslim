@@ -76,6 +76,22 @@ test.describe('Masjid Terdekat', () => {
     await expect(page.getByRole('button', { name: 'Gunakan lokasi saya' })).toBeVisible();
   });
 
+  test('dari notifikasi adzan: langsung cari lokasi & tampilkan rekomendasi masjid + alternatif', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation(HERE);
+    await page.route('**/api/masjid/terdekat/**', (r) => r.fulfill({ json: DATA }));
+    // Tombol "Cari masjid terdekat" di notifikasi: belum ada lokasi tersimpan → lokasi dicari otomatis.
+    await open(page, 'masjid/?dari=adzan&cari=1&waktu=dzuhur');
+    const card = page.getByRole('region', { name: 'Masjid Agung Al-Barkah' });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Rekomendasi untuk sholat Dzuhur');
+    await expect(card).toContainText(/menit jalan kaki/);
+    await expect(card.getByRole('link', { name: /Rute jalan kaki ke Masjid Agung Al-Barkah/ })).toHaveAttribute('href', /destination=-6\.240813,106\.999575/);
+    await expect(card.getByRole('list', { name: 'Alternatif terdekat' }).getByRole('listitem')).toHaveCount(2);
+    // Teks notifikasi berikutnya: rekomendasi + alternatif.
+    await expect.poll(async () => (await mosqueCacheEntry(page))?.line ?? '').toMatch(/^Masjid terdekat: Masjid Agung Al-Barkah · \d+ m, ±\d+ menit jalan kaki\nAlternatif: /);
+  });
+
   test('izin lokasi ditolak → pesan jelas & pencarian nama tempat', async ({ page, context }) => {
     await context.clearPermissions();
     await page.route('**/api/masjid/terdekat/**', (r) => r.fulfill({ json: DATA }));

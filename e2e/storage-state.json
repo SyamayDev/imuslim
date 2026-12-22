@@ -3,7 +3,7 @@
   "origins": [
     {
       "origin": "http://localhost:4173",
-      "localStorage": [{ "name": "imuslim:onboarding", "value": "{\"done\":true}" }]
+      "localStorage": [{ "name": "imuslim:onboarding", "value": "{\"done\":true,\"pageTips\":false}" }]
     }
   ]
 }
