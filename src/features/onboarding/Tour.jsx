@@ -16,8 +16,6 @@ const GAP = 16; // jarak kartu dari lubang
 const FIND_MS = 2500; // lama menunggu elemen pertama muncul (halaman/data dimuat malas)
 const NEXT_MS = 400; // langkah berikutnya: halaman sudah tampil, elemen yang tidak ada segera dilewati
 
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-
 /** Elemen pertama yang cocok dan benar-benar terlihat (bukan display:none / ukuran nol). */
 function findVisible(selector) {
   for (const el of document.querySelectorAll(selector)) {
@@ -46,7 +44,9 @@ function bringIntoView(el) {
   const vh = window.innerHeight;
   if (r.top >= 76 && r.bottom <= vh - 96) return;
   const top = r.height > vh * 0.55 ? r.top + window.scrollY - 84 : r.top + window.scrollY - (vh - r.height) / 2;
-  window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? 'auto' : 'smooth' });
+  // Langsung (bukan smooth): lubang lalu bergeser sekali ke posisi baru. Gulir halus sambil lubang
+  // ikut tiap frame + transisi CSS membuat sorotan tertinggal dan bergoyang (terlihat "glitch" di Android).
+  window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
 }
 
 /** Lubang sorotan: kotak elemen + PAD, dipotong ke layar. Elemen kecil & hampir persegi → lingkaran. */
@@ -98,7 +98,10 @@ export default function Tour({ id, onClose }) {
   const [target, setTarget] = useState({ index: -1, el: null });
   const [rect, setRect] = useState(null);
   const [pos, setPos] = useState(null);
+  // Transisi posisi hanya sesaat setelah pindah langkah; selebihnya lubang & kartu menempel langsung.
+  const [moving, setMoving] = useState(false);
   const cardRef = useRef(null);
+  const moveTimer = useRef(0);
   const titleId = useId();
   const textId = useId();
   const step = steps[index];
@@ -106,6 +109,14 @@ export default function Tour({ id, onClose }) {
   const ready = !step.target || target.index === index;
   const el = step.target && ready ? target.el : null;
   const hole = el && rect?.el === el ? holeFor(rect) : null;
+
+  const moveTo = (next) => {
+    clearTimeout(moveTimer.current);
+    setMoving(true);
+    moveTimer.current = setTimeout(() => setMoving(false), 420);
+    setIndex(next);
+  };
+  useEffect(() => () => clearTimeout(moveTimer.current), []);
 
   // Halaman di belakang tidak bisa difokus/diklik selama tur; fokus dikembalikan saat selesai.
   useEffect(() => {
@@ -136,8 +147,8 @@ export default function Tour({ id, onClose }) {
         if (next >= steps.length) onClose(true);
         else if (next < 0) {
           setDir(1);
-          setIndex(index + 1);
-        } else setIndex(next);
+          moveTo(index + 1);
+        } else moveTo(next);
       }
     };
     look();
@@ -182,7 +193,7 @@ export default function Tour({ id, onClose }) {
     if (next >= steps.length) return onClose(true);
     if (next < 0) return;
     setDir(delta);
-    setIndex(next);
+    moveTo(next);
   };
 
   useEffect(() => {
@@ -219,7 +230,7 @@ export default function Tour({ id, onClose }) {
   const boxStyle = hole ? { ...box, translate: `${hole.left}px ${hole.top}px` } : null;
 
   return createPortal(
-    <div className={`tour ${hole ? 'has-target' : 'is-center'}`}>
+    <div className={`tour ${hole ? 'has-target' : 'is-center'} ${moving ? 'is-moving' : ''}`}>
       {/* Lapisan gelap: lubang (box-shadow raksasa) di atas elemen, atau gelap penuh untuk langkah tengah. */}
       <div className="tour__scrim" aria-hidden="true" onClick={(e) => e.stopPropagation()} />
       {box ? (
