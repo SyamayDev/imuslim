@@ -1,0 +1,808 @@
+{
+  "generatedAt": "2026-12-22T20:48:00.738Z",
+  "version": "3",
+  "url": "imuslim-seven.vercel.app",
+  "qrUrl": "https://imuslim-seven.vercel.app/",
+  "day": {
+    "iso": "2026-12-24",
+    "label": "Kamis, 24 Desember 2026",
+    "short": "Kamis, 24 Des",
+    "hijri": "15 Rajab 1448 H",
+    "city": "Kota Bekasi",
+    "tz": "WIB",
+    "times": {
+      "imsak": "04:04",
+      "subuh": "04:14",
+      "terbit": "05:34",
+      "dhuha": "06:03",
+      "dzuhur": "11:55",
+      "ashar": "15:21",
+      "maghrib": "18:09",
+      "isya": "19:25"
+    },
+    "order": [
+      [
+        "Imsak",
+        "04:04",
+        "imsak"
+      ],
+      [
+        "Subuh",
+        "04:14",
+        "subuh"
+      ],
+      [
+        "Terbit",
+        "05:34",
+        "terbit"
+      ],
+      [
+        "Dhuha",
+        "06:03",
+        "dhuha"
+      ],
+      [
+        "Dzuhur",
+        "11:55",
+        "dzuhur"
+      ],
+      [
+        "Ashar",
+        "15:21",
+        "ashar"
+      ],
+      [
+        "Maghrib",
+        "18:09",
+        "maghrib"
+      ],
+      [
+        "Isya",
+        "19:25",
+        "isya"
+      ]
+    ],
+    "source": "api.myquran.com/v2/sholat/jadwal/1221/2026/12 (Kota Bekasi), diambil 2026-12-22"
+  },
+  "fasting": {
+    "today": [
+      {
+        "type": "senin-kamis",
+        "label": "Puasa Senin & Kamis",
+        "short": "Senin–Kamis"
+      },
+      {
+        "type": "ayyamul-bidh",
+        "label": "Puasa Ayyamul Bidh",
+        "short": "Ayyamul Bidh"
+      }
+    ],
+    "month": [
+      {
+        "day": 1,
+        "iso": "2026-12-01",
+        "weekday": 2,
+        "hijriDay": 21,
+        "hijriMonth": 6,
+        "types": []
+      },
+      {
+        "day": 2,
+        "iso": "2026-12-02",
+        "weekday": 3,
+        "hijriDay": 22,
+        "hijriMonth": 6,
+        "types": []
+      },
+      {
+        "day": 3,
+        "iso": "2026-12-03",
+        "weekday": 4,
+        "hijriDay": 23,
+        "hijriMonth": 6,
+        "types": [
+          "senin-kamis"
+        ]
+      },
+      {
+        "day": 4,
+        "iso": "2026-12-04",
+        "weekday": 5,
+        "hijriDay": 24,
+        "hijriMonth": 6,
+        "types": []
+      },
+      {
+        "day": 5,
+        "iso": "2026-12-05",
+        "weekday": 6,
+        "hijriDay": 25,
+        "hijriMonth": 6,
+        "types": []
+      },
+      {
+        "day": 6,
+        "iso": "2026-12-06",
+        "weekday": 0,
+        "hijriDay": 26,
+        "hijriMonth": 6,
+        "types": []
+      },
+      {
+        "day": 7,
+        "iso": "2026-12-07",
+        "weekday": 1,
+        "hijriDay": 27,
+        "hijriMonth": 6,
+        "types": [
+          "senin-kamis"
+        ]
+      },
+      {
+        "day": 8,
+        "iso": "2026-12-08",
+        "weekday": 2,
+        "hijriDay": 28,
+        "hijriMonth": 6,
+        "types": []
+      },
+      {
+        "day": 9,
+        "iso": "2026-12-09",
+        "weekday": 3,
+        "hijriDay": 29,
+        "hijriMonth": 6,
+        "types": []
+      },
+      {
+        "day": 10,
+        "iso": "2026-12-10",
+        "weekday": 4,
+        "hijriDay": 1,
+        "hijriMonth": 7,
+        "types": [
+          "senin-kamis"
+        ]
+      },
+      {
+        "day": 11,
+        "iso": "2026-12-11",
+        "weekday": 5,
+        "hijriDay": 2,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 12,
+        "iso": "2026-12-12",
+        "weekday": 6,
+        "hijriDay": 3,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 13,
+        "iso": "2026-12-13",
+        "weekday": 0,
+        "hijriDay": 4,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 14,
+        "iso": "2026-12-14",
+        "weekday": 1,
+        "hijriDay": 5,
+        "hijriMonth": 7,
+        "types": [
+          "senin-kamis"
+        ]
+      },
+      {
+        "day": 15,
+        "iso": "2026-12-15",
+        "weekday": 2,
+        "hijriDay": 6,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 16,
+        "iso": "2026-12-16",
+        "weekday": 3,
+        "hijriDay": 7,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 17,
+        "iso": "2026-12-17",
+        "weekday": 4,
+        "hijriDay": 8,
+        "hijriMonth": 7,
+        "types": [
+          "senin-kamis"
+        ]
+      },
+      {
+        "day": 18,
+        "iso": "2026-12-18",
+        "weekday": 5,
+        "hijriDay": 9,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 19,
+        "iso": "2026-12-19",
+        "weekday": 6,
+        "hijriDay": 10,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 20,
+        "iso": "2026-12-20",
+        "weekday": 0,
+        "hijriDay": 11,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 21,
+        "iso": "2026-12-21",
+        "weekday": 1,
+        "hijriDay": 12,
+        "hijriMonth": 7,
+        "types": [
+          "senin-kamis"
+        ]
+      },
+      {
+        "day": 22,
+        "iso": "2026-12-22",
+        "weekday": 2,
+        "hijriDay": 13,
+        "hijriMonth": 7,
+        "types": [
+          "ayyamul-bidh"
+        ]
+      },
+      {
+        "day": 23,
+        "iso": "2026-12-23",
+        "weekday": 3,
+        "hijriDay": 14,
+        "hijriMonth": 7,
+        "types": [
+          "ayyamul-bidh"
+        ]
+      },
+      {
+        "day": 24,
+        "iso": "2026-12-24",
+        "weekday": 4,
+        "hijriDay": 15,
+        "hijriMonth": 7,
+        "types": [
+          "senin-kamis",
+          "ayyamul-bidh"
+        ]
+      },
+      {
+        "day": 25,
+        "iso": "2026-12-25",
+        "weekday": 5,
+        "hijriDay": 16,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 26,
+        "iso": "2026-12-26",
+        "weekday": 6,
+        "hijriDay": 17,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 27,
+        "iso": "2026-12-27",
+        "weekday": 0,
+        "hijriDay": 18,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 28,
+        "iso": "2026-12-28",
+        "weekday": 1,
+        "hijriDay": 19,
+        "hijriMonth": 7,
+        "types": [
+          "senin-kamis"
+        ]
+      },
+      {
+        "day": 29,
+        "iso": "2026-12-29",
+        "weekday": 2,
+        "hijriDay": 20,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 30,
+        "iso": "2026-12-30",
+        "weekday": 3,
+        "hijriDay": 21,
+        "hijriMonth": 7,
+        "types": []
+      },
+      {
+        "day": 31,
+        "iso": "2026-12-31",
+        "weekday": 4,
+        "hijriDay": 22,
+        "hijriMonth": 7,
+        "types": [
+          "senin-kamis"
+        ]
+      }
+    ],
+    "source": "src/utils/fasting.js + src/utils/hijri.js (perkiraan Umm al-Qura)"
+  },
+  "adzan": {
+    "title": "Waktu Subuh telah tiba",
+    "body": "04:14 WIB · Kota Bekasi",
+    "mosqueLine": "Masjid terdekat: Masjid Agung Al-Barkah · 390 m, ±5 menit jalan kaki\nAlternatif: Masjid Besar El Muwahhidin (440 m)",
+    "actions": [
+      "Hentikan adzan",
+      "Rute ke masjid",
+      "Masjid lain"
+    ]
+  },
+  "masjid": {
+    "here": {
+      "lat": -6.244,
+      "lon": 107.001
+    },
+    "hereNote": "Titik contoh di Kota Bekasi; data masjid: respons Overpass/OpenStreetMap asli (fixture e2e)",
+    "total": 97,
+    "inRadius": 63,
+    "nearest": {
+      "id": "w721087280",
+      "name": "Masjid Agung Al-Barkah",
+      "kind": "masjid",
+      "lat": -6.240813,
+      "lon": 106.999575,
+      "distance": 388
+    },
+    "others": [
+      {
+        "id": "w504486971",
+        "name": "Masjid Besar El Muwahhidin",
+        "kind": "masjid",
+        "lat": -6.243557,
+        "lon": 107.004939,
+        "distance": 438
+      },
+      {
+        "id": "w338509134",
+        "name": "Masjid Jami Al Akhyar",
+        "kind": "masjid",
+        "lat": -6.248834,
+        "lon": 107.000512,
+        "distance": 540
+      }
+    ],
+    "radar": [
+      {
+        "id": "w721087280",
+        "name": "Masjid Agung Al-Barkah",
+        "kind": "masjid",
+        "distance": 388,
+        "bearing": 336,
+        "label": "390 m",
+        "walk": 5
+      },
+      {
+        "id": "w504486971",
+        "name": "Masjid Besar El Muwahhidin",
+        "kind": "masjid",
+        "distance": 438,
+        "bearing": 83.5,
+        "label": "440 m",
+        "walk": 5
+      },
+      {
+        "id": "w338509134",
+        "name": "Masjid Jami Al Akhyar",
+        "kind": "masjid",
+        "distance": 540,
+        "bearing": 185.7,
+        "label": "540 m",
+        "walk": 7
+      },
+      {
+        "id": "w339873369",
+        "name": "Masjid An Namiroh",
+        "kind": "masjid",
+        "distance": 551,
+        "bearing": 265.7,
+        "label": "550 m",
+        "walk": 7
+      },
+      {
+        "id": "w722666791",
+        "name": "Tempat sholat tanpa nama",
+        "kind": null,
+        "distance": 655,
+        "bearing": 298.7,
+        "label": "660 m",
+        "walk": 8
+      },
+      {
+        "id": "w1198546826",
+        "name": "Musholla Al-Fattah",
+        "kind": "musala",
+        "distance": 754,
+        "bearing": 44.2,
+        "label": "750 m",
+        "walk": 9
+      },
+      {
+        "id": "w339873353",
+        "name": "Islamic Centre Bekasi",
+        "kind": "masjid",
+        "distance": 805,
+        "bearing": 254.8,
+        "label": "810 m",
+        "walk": 10
+      },
+      {
+        "id": "w1040980195",
+        "name": "Tempat sholat tanpa nama",
+        "kind": null,
+        "distance": 929,
+        "bearing": 298.9,
+        "label": "930 m",
+        "walk": 12
+      },
+      {
+        "id": "n4145925203",
+        "name": "Mushola Al Barkah",
+        "kind": "musala",
+        "distance": 1036,
+        "bearing": 224.2,
+        "label": "1 km",
+        "walk": 13
+      },
+      {
+        "id": "w121674621",
+        "name": "Masjid Al-Muhajirin",
+        "kind": "masjid",
+        "distance": 1137,
+        "bearing": 284.3,
+        "label": "1,1 km",
+        "walk": 14
+      },
+      {
+        "id": "w293643740",
+        "name": "Masjid Al-Amin Pemkot Kota Bekasi",
+        "kind": "masjid",
+        "distance": 1167,
+        "bearing": 327.5,
+        "label": "1,2 km",
+        "walk": 15
+      },
+      {
+        "id": "w1248813396",
+        "name": "Masjid Jami Al Makmur",
+        "kind": "masjid",
+        "distance": 1184,
+        "bearing": 112,
+        "label": "1,2 km",
+        "walk": 15
+      },
+      {
+        "id": "w339850175",
+        "name": "Masjid tanpa nama",
+        "kind": "masjid",
+        "distance": 1223,
+        "bearing": 334.9,
+        "label": "1,2 km",
+        "walk": 15
+      },
+      {
+        "id": "w1290199001",
+        "name": "Masjid Jami Al Mubarok",
+        "kind": "masjid",
+        "distance": 1232,
+        "bearing": 163.2,
+        "label": "1,2 km",
+        "walk": 15
+      }
+    ],
+    "source": "OpenStreetMap via Overpass, direkam 2026-12-03T14:45:00.000Z"
+  },
+  "qibla": {
+    "bearing": 295.1,
+    "distanceKm": 7937,
+    "declination": 0.7,
+    "kaaba": {
+      "lat": 21.422487,
+      "lon": 39.826206
+    },
+    "from": "Kota Bekasi",
+    "source": "src/utils/qibla.js + src/utils/wmm.js (WMM2025)"
+  },
+  "reminders": {
+    "mode": "bawel",
+    "times": [
+      "06:30",
+      "08:30",
+      "10:30",
+      "12:30",
+      "14:30",
+      "16:00",
+      "17:30",
+      "19:00",
+      "20:00",
+      "21:00",
+      "21:30"
+    ],
+    "items": [
+      {
+        "time": "04:44",
+        "cat": "daily_reminder",
+        "title": "Sudah sholat Subuh?",
+        "body": "Waktu Subuh masuk pukul 04:14. Kalau sudah, centang di Hari Ini supaya kami berhenti bertanya.",
+        "url": "hari-ini/"
+      },
+      {
+        "time": "06:30",
+        "cat": "quran_streak",
+        "title": "Selamat pagi, penjaga streak",
+        "body": "Hari ke-13 streak-mu dimulai sekarang. Satu ayat sebelum beraktivitas? Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "06:30",
+        "cat": "dhikr",
+        "title": "Dzikir pagi",
+        "body": "Awali hari dengan dzikir dan doa pagi.",
+        "url": "doa/myquran/65/"
+      },
+      {
+        "time": "08:30",
+        "cat": "quran_streak",
+        "title": "Sudah buka mushaf hari ini?",
+        "body": "Streak 12 hari-mu belum aman. Lanjutkan dari ayat terakhir yang kamu baca. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "08:30",
+        "cat": "dhikr",
+        "title": "Sudah dzikir pagi?",
+        "body": "Beberapa menit dzikir pagi menenangkan seharian. Kalau sudah, centang di Hari Ini.",
+        "url": "hari-ini/"
+      },
+      {
+        "time": "10:30",
+        "cat": "quran_streak",
+        "title": "Ayat-ayat menunggumu",
+        "body": "Streak 12 hari masih aman kalau kamu membaca hari ini. Satu ayat saja sudah tercatat. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "12:25",
+        "cat": "daily_reminder",
+        "title": "Dzuhur sudah ditunaikan?",
+        "body": "Kami tanya karena peduli. Centang “Sholat Dzuhur” di Hari Ini bila sudah.",
+        "url": "hari-ini/"
+      },
+      {
+        "time": "12:30",
+        "cat": "quran_streak",
+        "title": "Pengingat ke-4 hari ini",
+        "body": "Kami tidak akan berhenti sampai ada ayat terbaca hari ini. Streak 12 hari dipertaruhkan. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "14:30",
+        "cat": "quran_streak",
+        "title": "Kami muncul lagi (ke-5)",
+        "body": "Satu ayat dan kami diam sampai besok. Streak 12 hari-mu aman. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "15:51",
+        "cat": "daily_reminder",
+        "title": "Jangan sampai Ashar terlewat",
+        "body": "Waktunya sudah masuk sejak pukul 15:21. Masih sempat, yuk.",
+        "url": "hari-ini/"
+      },
+      {
+        "time": "16:00",
+        "cat": "quran_streak",
+        "title": "Masih belum, ya?",
+        "body": "Ini sudah pengingat ke-6. Streak 12 hari-mu tinggal menunggu satu ayat. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "16:45",
+        "cat": "dhikr",
+        "title": "Dzikir petang",
+        "body": "Luangkan waktu untuk dzikir dan doa petang.",
+        "url": "doa/myquran/67/"
+      },
+      {
+        "time": "17:30",
+        "cat": "quran_streak",
+        "title": "Pengingat ke-7 hari ini",
+        "body": "Kami tidak akan berhenti sampai ada ayat terbaca hari ini. Streak 12 hari dipertaruhkan. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "18:09",
+        "cat": "fasting_iftar",
+        "title": "Saatnya berbuka puasa",
+        "body": "Saatnya berbuka puasa. Semoga ibadahmu hari ini membawa keberkahan.",
+        "url": "doa/equran/141/"
+      },
+      {
+        "time": "18:15",
+        "cat": "dhikr",
+        "title": "Sudah dzikir petang?",
+        "body": "Tutup hari dengan dzikir petang. Kalau sudah, centang di Hari Ini supaya kami tidak bertanya lagi.",
+        "url": "hari-ini/"
+      },
+      {
+        "time": "18:39",
+        "cat": "daily_reminder",
+        "title": "Sudah sholat Maghrib?",
+        "body": "Waktu Maghrib masuk pukul 18:09. Kalau sudah, centang di Hari Ini supaya kami berhenti bertanya.",
+        "url": "hari-ini/"
+      },
+      {
+        "time": "19:00",
+        "cat": "quran_streak",
+        "title": "Kami muncul lagi (ke-8)",
+        "body": "Satu ayat dan kami diam sampai besok. Streak 12 hari-mu aman. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "19:55",
+        "cat": "daily_reminder",
+        "title": "Isya sudah ditunaikan?",
+        "body": "Kami tanya karena peduli. Centang “Sholat Isya” di Hari Ini bila sudah.",
+        "url": "hari-ini/"
+      },
+      {
+        "time": "20:00",
+        "cat": "quran_streak",
+        "title": "Masih belum, ya?",
+        "body": "Ini sudah pengingat ke-9. Streak 12 hari-mu tinggal menunggu satu ayat. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "21:00",
+        "cat": "quran_streak",
+        "title": "Streak 12 hari belum aman",
+        "body": "Hari hampir berakhir dan belum ada bacaan. Cukup beberapa ayat untuk menyelamatkannya. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      },
+      {
+        "time": "21:30",
+        "cat": "quran_streak",
+        "title": "Darurat streak!",
+        "body": "Sebentar lagi hari berganti. Streak 12 hari hilang kalau belum membaca sekarang. Lanjut: Al-Kahf ayat 10.",
+        "url": "quran/18/?ayat=10"
+      }
+    ],
+    "source": "src/features/reminders/plan.js (streak 12 hari, bacaan terakhir Al-Kahf ayat 10)"
+  },
+  "kajian": {
+    "channels": 12,
+    "topics": [
+      "Aqidah & tauhid",
+      "Fiqih",
+      "Tata cara sholat",
+      "Tafsir Al-Qur'an",
+      "Hadits",
+      "Sirah Nabawiyah",
+      "Akhlak & adab",
+      "Sejarah Islam",
+      "Pendidikan Islam",
+      "Keluarga & kehidupan Muslim",
+      "Motivasi memperbaiki diri",
+      "Tematik bulan Hijriah"
+    ],
+    "source": "src/data/kajian.js"
+  },
+  "buku": {
+    "total": 365,
+    "sample": [
+      {
+        "id": 2846946,
+        "title": "Ḥiṣnul Muslim Kumpulan Zikir dari Al-Qur’an dan Sunnah"
+      },
+      {
+        "id": 2842358,
+        "title": "Tata Cara Salat Nabi"
+      },
+      {
+        "id": 2842377,
+        "title": "Petunjuk Praktis Hidup Bahagia"
+      },
+      {
+        "id": 2843495,
+        "title": "Di Bawah Naungan Ramadan : 30 Pelajaran Penting seputar Bulan Ramadan"
+      },
+      {
+        "id": 2842320,
+        "title": "Pelajaran Penting bagi Setiap Muslim"
+      },
+      {
+        "id": 2843760,
+        "title": "Aku Seorang Muslim"
+      },
+      {
+        "id": 2840939,
+        "title": "Langkah-Langkah Menuju Kebahagiaan"
+      },
+      {
+        "id": 2840937,
+        "title": "Zikir dan Adab"
+      },
+      {
+        "id": 2840840,
+        "title": "Pedoman Hidup Setiap Muslim"
+      },
+      {
+        "id": 2840839,
+        "title": "Pengantar Studi Islam"
+      },
+      {
+        "id": 2842873,
+        "title": "Ringkasan Akidah Islam"
+      },
+      {
+        "id": 2841210,
+        "title": "Di Balik Setiap Ayat, Mendulang Faidah Al-Qur'an"
+      },
+      {
+        "id": 2842367,
+        "title": "Tiga Asas Agama beserta Dalilnya"
+      },
+      {
+        "id": 2840921,
+        "title": "Hadis-Hadis Puasa dari Kitab Shahih Bukhari dan Muslim"
+      }
+    ],
+    "source": "IslamHouse API v3 lewat api/buku/islamhouse (katalog lengkap; judul rak dipilih dari respons yang sama)"
+  },
+  "tasbih": [
+    [
+      "Subhanallah",
+      "Mahasuci Allah"
+    ],
+    [
+      "Alhamdulillah",
+      "Segala puji bagi Allah"
+    ],
+    [
+      "Allahu akbar",
+      "Allah Mahabesar"
+    ]
+  ],
+  "counts": {
+    "surah": 114,
+    "qari": 6,
+    "cities": 517,
+    "doa": 335,
+    "hadithBooks": 9,
+    "arbain": 42
+  }
+}

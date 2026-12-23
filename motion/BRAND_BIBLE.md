@@ -105,3 +105,33 @@ Tangkapan layar aplikasi di montase juga memuat teks Arab yang dirender oleh apl
 - Tidak ada makhluk hidup dalam visual. Ka'bah hanya berupa ikon kubus sederhana.
 - Tidak ada kilatan luminans besar lebih dari 3 kali per detik (WCAG 2.3.1). Diukur oleh `npm run qa`.
 - Setiap teks layar tampil ≥ 1,5 detik. Reel dan teaser mematuhi safe area 14% atas dan 20% bawah.
+
+---
+
+## 9. Video v3 — data & klaim yang tampil (beserta sumber)
+
+Semua nilai dibuat ulang oleh `node scripts/sync-v3.mjs` ke `src/data/v3.json`, memakai **modul asli aplikasi**. Tidak ada angka yang diketik tangan.
+
+| Di layar | Nilai | Sumber / cara hitung |
+|---|---|---|
+| Hari contoh | Kamis, 24 Desember 2026 · 15 Rajab 1448 H | `src/utils/hijri.js` (Umm al-Qura) |
+| Jadwal sholat | Kota Bekasi: Imsak 04.04 · Subuh 04.14 · Terbit 05.34 · Dzuhur 11.55 · Ashar 15.21 · Maghrib 18.09 · Isya 19.25 | respons asli `api.myquran.com/v2/sholat/jadwal/1221/2026/12` (disimpan di `src/data/raw/`) |
+| Puasa hari itu | Puasa Senin & Kamis + Puasa Ayyamul Bidh | `src/utils/fasting.js` |
+| Kalender Desember 2026 | tanggal Hijriah & penanda puasa tiap hari | `src/utils/fasting.js` + `src/utils/hijri.js` |
+| Notifikasi adzan | "Waktu Subuh telah tiba" · "04:14 WIB · Kota Bekasi" · tombol Hentikan adzan / Rute ke masjid / Masjid lain | `android/.../Labels.java` + `Notifications.addMosqueActions` |
+| Baris masjid di notifikasi | "Masjid terdekat: Masjid Agung Al-Barkah · 390 m, ±5 menit jalan kaki / Alternatif: Masjid Besar El Muwahhidin (440 m)" | `src/features/masjid/nearby.js` (`mosqueForNotification`) dari fixture respons Overpass asli Bekasi (`e2e/fixtures/masjid-bekasi.json`, 97 tempat) |
+| Radar masjid | 14 tempat terdekat: jarak & arah | `rankMosques` (garis lurus dari titik contoh −6,2440; 107,0010, diberi label "contoh") |
+| Teks pengingat | 21 pengingat untuk hari itu, mis. "Pengingat ke-4 hari ini", "Kami muncul lagi (ke-5)", "Saatnya berbuka puasa", "Sudah sholat Maghrib?" | `src/features/reminders/plan.js` (mode Bawel, streak 12 hari, bacaan terakhir Al-Kahf ayat 10) |
+| Mode Bawel | ±11× sehari (06.30 … 21.30) | `streakTimes()` dengan jam tenang bawaan |
+| Kiblat | 295,1° · ± 7.937 km · deklinasi +0,7° | `src/utils/qibla.js` + `src/utils/wmm.js` (WMM2025, 24-12-2026) |
+| Kajian | 12 kanal · 12 topik | `src/data/kajian.js` |
+| Buku | 365 buku berbahasa Indonesia | API katalog `api/buku/islamhouse` (katalog lengkap, diperiksa langsung); judul di rak dari respons yang sama |
+| Lafaz tasbih | سُبْحَانَ اللّٰهِ · Subhanallah · Mahasuci Allah | `src/pages/Tasbih.jsx` aplikasi |
+| Angka "3" | glif angka 3 huruf Fraunces 600 | `scripts/make-glyphs-v3.mjs` (opentype.js) → `src/data/v3-glyphs.json` |
+| Bulan di langit | purnama (bukan sabit); menjelang Subuh di barat, selepas Maghrib terbit di timur | purnama 24-12-2026 pukul 01.28 UT = 08.28 WIB (algoritma fase bulan Meeus, *Astronomical Algorithms* bab 49), cocok dengan 15 Rajab = Ayyamul Bidh |
+
+Aturan tambahan v3:
+
+- Tangkapan layar diambil dengan jam peramban **dibekukan** ke jam-jam hari contoh (`scripts/capture-v3.mjs`). Data pengguna contoh (streak, rencana puasa, lokasi) hanya berada di peramban uji.
+- Gambar mini YouTube **diblokir** saat pengambilan layar karena memuat wajah. Buku hanya tampil sebagai punggung buku berjudul dan halaman pembaca.
+- Selama layar Al-Kahf, lafaz tasbih, dan Doa Berbuka tampil, tidak ada elemen yang melintas di atas teks Arab. Musik pada bagian itu juga tanpa perkusi.

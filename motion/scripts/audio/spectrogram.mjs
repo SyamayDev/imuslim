@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { VARIANTS } from '../../src/timeline.js';
+import { DURATION as V3_DURATION, SEGMENTS as V3_SEGMENTS } from '../../src/v3/timeline.js';
 
 const [file, variant = 'film', outPng = file.replace(/\.wav$/, '.png')] = process.argv.slice(2);
 const buf = await readFile(file);
@@ -124,7 +125,7 @@ for (const f of [100, 1000, 10000]) {
     img[o] = img[o + 1] = img[o + 2] = 120;
   }
 }
-const v = VARIANTS[variant];
+const v = variant === 'v3' ? { segments: V3_SEGMENTS, durationInFrames: V3_DURATION } : VARIANTS[variant];
 for (const seg of v.segments) {
   const x = Math.round((seg.from / v.durationInFrames) * W);
   for (let y = 0; y < H; y += 2) {

@@ -57,8 +57,11 @@ export function FadeText({ children, start = 0, dur = 30, out = null, y = 18, st
 
 const SCREEN_RATIO = 844 / 390;
 
-/** Ponsel dengan tangkapan layar asli. width = lebar badan ponsel (px). */
-export function Phone({ src, width, style, shine = 0, children }) {
+/**
+ * Ponsel dengan tangkapan layar asli. width = lebar badan ponsel (px). camera: 'island' (pil) atau
+ * 'hole' (lubang kamera kecil di tepi atas — tidak menutupi judul halaman aplikasi).
+ */
+export function Phone({ src, width, style, shine = 0, camera = 'island', children }) {
   const bezel = width * 0.035;
   const screenW = width - bezel * 2;
   const screenH = screenW * SCREEN_RATIO;
@@ -78,7 +81,11 @@ export function Phone({ src, width, style, shine = 0, children }) {
       <div style={{ position: 'absolute', left: bezel, top: bezel, width: screenW, height: screenH, borderRadius: radius - bezel, overflow: 'hidden', background: C.ivory }}>
         {src && <Img src={staticFile(`screens/${src}.png`)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />}
         {children}
-        <div style={{ position: 'absolute', left: '50%', top: screenW * 0.025, width: screenW * 0.3, height: screenW * 0.085, marginLeft: -screenW * 0.15, borderRadius: 999, background: '#050706' }} />
+        {camera === 'hole' ? (
+          <div style={{ position: 'absolute', left: '50%', top: screenW * 0.0145, width: screenW * 0.033, height: screenW * 0.033, marginLeft: -screenW * 0.0165, borderRadius: 999, background: '#050706', boxShadow: `0 0 0 ${screenW * 0.003}px rgba(255,255,255,.07)` }} />
+        ) : (
+          <div style={{ position: 'absolute', left: '50%', top: screenW * 0.025, width: screenW * 0.3, height: screenW * 0.085, marginLeft: -screenW * 0.15, borderRadius: 999, background: '#050706' }} />
+        )}
         <div
           style={{
             position: 'absolute',

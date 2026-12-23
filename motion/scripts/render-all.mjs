@@ -16,6 +16,7 @@ import { promisify } from 'node:util';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
 import { VARIANTS } from '../src/timeline.js';
+import { VARIANTS_V3 } from '../src/v3/timeline.js';
 import { ffmpegBin } from './ffmpeg-bin.mjs';
 
 const run = promisify(execFile);
@@ -42,6 +43,9 @@ const PLAN = {
   ident: { scale: 2, master: { profile: 'hq', pix: 'yuv422p10le' }, crf: 14, audio: ['musik', 'tanpa-alat-musik'], label: '4k' },
   // Loop hero web: tanpa suara, ≤ 2 MB → encode 2-pass dengan bitrate tetap.
   hero: { id: 'IMuslimHeroLoop', scale: 1, master: { profile: 'hq', pix: 'yuv422p10le' }, label: '1080p', loop: true },
+  // Video v3 "Satu Hari bersama iMuslim": satu lagu (out/audio/imuslim-v3-*.wav) untuk kedua format.
+  v3reel: { name: 'imuslim-v3-reel', audioName: 'imuslim-v3', scale: 1, master: { profile: 'hq', pix: 'yuv422p10le' }, crf: 14, audio: ['musik', 'tanpa-alat-musik'], label: '1080x1920', extra30: true },
+  v3film: { name: 'imuslim-v3-film', audioName: 'imuslim-v3', scale: 2, master: { profile: 'standard', pix: 'yuv422p10le' }, crf: 15, extra1080: true, audio: ['musik', 'tanpa-alat-musik', 'ambience'], label: '4k' },
 };
 
 const COLOR = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
@@ -58,8 +62,9 @@ await mkdir(resolve(OUT, 'master'), { recursive: true });
 let serveUrl;
 for (const key of variants) {
   const plan = PLAN[key];
-  const v = VARIANTS[key] ?? { id: plan.id };
-  const name = `imuslim-${key}`;
+  const v = VARIANTS[key] ?? VARIANTS_V3[key] ?? { id: plan.id };
+  const name = plan.name ?? `imuslim-${key}`;
+  const audioName = plan.audioName ?? name;
   const master = resolve(OUT, 'master', `${name}-${plan.label}-master.mov`);
   if (!encodeOnly) {
     serveUrl ??= await bundle({ entryPoint: resolve(motion, 'src/index.js'), publicDir: resolve(motion, 'public') });
@@ -131,21 +136,21 @@ for (const key of variants) {
   const main = resolve(OUT, `${name}-${plan.label}.mp4`);
   const enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', String(plan.crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', ...COLOR, '-g', '120', '-bf', '3', '-movflags', '+faststart'];
   const aac = ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000'];
-  let s = await ff(['-i', master, '-i', resolve(AUDIO, `${name}-${first}.wav`), '-map', '0:v:0', '-map', '1:a:0', ...enc, ...aac, '-shortest', main]);
+  let s = await ff(['-i', master, '-i', resolve(AUDIO, `${audioName}-${first}.wav`), '-map', '0:v:0', '-map', '1:a:0', ...enc, ...aac, '-shortest', main]);
   console.log(`${main} ${mb(main)} (${s} dtk)`);
   for (const ver of rest) {
     const out = resolve(OUT, `${name}-${plan.label}-${ver}.mp4`);
-    s = await ff(['-i', main, '-i', resolve(AUDIO, `${name}-${ver}.wav`), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', ...aac, '-shortest', '-movflags', '+faststart', out]);
+    s = await ff(['-i', main, '-i', resolve(AUDIO, `${audioName}-${ver}.wav`), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', ...aac, '-shortest', '-movflags', '+faststart', out]);
     console.log(`${out} ${mb(out)} (${s} dtk)`);
   }
   if (plan.extra30) {
     const out = resolve(OUT, `${name}-${plan.label}-30fps.mp4`);
-    s = await ff(['-i', master, '-i', resolve(AUDIO, `${name}-${first}.wav`), '-map', '0:v:0', '-map', '1:a:0', '-r', '30', ...enc.map((x) => (x === '120' ? '60' : x)), ...aac, '-shortest', out]);
+    s = await ff(['-i', master, '-i', resolve(AUDIO, `${audioName}-${first}.wav`), '-map', '0:v:0', '-map', '1:a:0', '-r', '30', ...enc.map((x) => (x === '120' ? '60' : x)), ...aac, '-shortest', out]);
     console.log(`${out} ${mb(out)} (${s} dtk)`);
   }
   if (plan.extra1080) {
     const out = resolve(OUT, `${name}-1080p.mp4`);
-    s = await ff(['-i', master, '-i', resolve(AUDIO, `${name}-${first}.wav`), '-map', '0:v:0', '-map', '1:a:0', '-vf', 'scale=1920:1080:flags=lanczos', ...enc.map((x) => (x === String(plan.crf) ? '17' : x)), ...aac, '-shortest', out]);
+    s = await ff(['-i', master, '-i', resolve(AUDIO, `${audioName}-${first}.wav`), '-map', '0:v:0', '-map', '1:a:0', '-vf', 'scale=1920:1080:flags=lanczos', ...enc.map((x) => (x === String(plan.crf) ? '17' : x)), ...aac, '-shortest', out]);
     console.log(`${out} ${mb(out)} (${s} dtk)`);
   }
 }

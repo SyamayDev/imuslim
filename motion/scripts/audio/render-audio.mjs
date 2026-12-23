@@ -170,7 +170,7 @@ for (const key of variants) {
     report[key].versions[ver] = { lufs: +lufs.toFixed(2), truePeak: +tp.toFixed(2), samplePeak: +samplePeak(out).toFixed(2), lra: +lra(out).toFixed(1), gainDb: +gainDb.toFixed(2), limiterPct: +limitPct.toFixed(2), limiterMaxDb: +limitMaxDb.toFixed(1), dc: +dc.toExponential(1) };
     console.log(`${name}-${ver}.wav  ${lufs.toFixed(2)} LUFS  ${tp.toFixed(2)} dBTP  LRA ${lra(out).toFixed(1)}  limiter ${limitPct.toFixed(2)}% maks ${limitMaxDb.toFixed(1)} dB`);
   }
-  if (wantStems && (key === 'film' || key === 'reel')) {
+  if (wantStems && (key === 'film' || key === 'reel' || key === 'v3')) {
     // stem pra-master (skala sama dengan mix musik, tanpa limiter)
     const g = db(musikGain);
     const stems = { musik: ['mus'], perkusi: ['darb', 'daf'], efek: ['hit', 'sfx'], ambience: ['amb'] };

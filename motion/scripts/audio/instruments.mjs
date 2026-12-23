@@ -453,3 +453,82 @@ export function wind(dur, { vel = 1, seed = 71 } = {}) {
   };
   return { L: mk(seed), R: mk(seed + 1) };
 }
+
+/* ---------------------------------------------------------------- efek tambahan (video v3) */
+/**
+ * Bunyi notifikasi orisinal: nada "kaca" (sinus + harmonik 2 & 3,99 ala marimba kaca), serangan
+ * 2 ms, peluruhan ±0,3 dtk. Dua nada (m, m2) berjarak `gap` dtk bila m2 diberikan.
+ */
+export function ding(midi, { vel = 1, m2 = null, gap = 0.075, decay = 0.3 } = {}) {
+  const one = (m) => {
+    const f = midiHz(m);
+    const out = new Float32Array(N(decay * 4));
+    for (let i = 0; i < out.length; i++) {
+      const t = i / SR;
+      const a = Math.min(1, t / 0.002);
+      out[i] = (Math.sin(2 * Math.PI * f * t) + 0.32 * Math.sin(2 * Math.PI * 2 * f * t) * Math.exp(-t / 0.12) + 0.1 * Math.sin(2 * Math.PI * 3.99 * f * t) * Math.exp(-t / 0.05)) * Math.exp(-t / decay) * a;
+    }
+    return out;
+  };
+  const a = one(midi);
+  if (m2 == null) {
+    for (let i = 0; i < a.length; i++) a[i] *= vel * 0.32;
+    return tail(a, 0.05);
+  }
+  const b = one(m2);
+  const off = N(gap);
+  const out = new Float32Array(Math.max(a.length, off + b.length));
+  for (let i = 0; i < a.length; i++) out[i] += a[i] * 0.8;
+  for (let i = 0; i < b.length; i++) out[off + i] += b[i];
+  for (let i = 0; i < out.length; i++) out[i] *= vel * 0.3;
+  return tail(out, 0.05);
+}
+
+/** Ping sonar: sinus bening yang sedikit turun nadanya & meluruh panjang (radar masjid). */
+export function ping(midi, { vel = 1, dur = 1.6 } = {}) {
+  const f = midiHz(midi);
+  const out = new Float32Array(N(dur));
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    ph += (2 * Math.PI * f * (1 - 0.012 * Math.min(1, t / 0.4))) / SR;
+    out[i] = (Math.sin(ph) + 0.18 * Math.sin(2 * ph)) * Math.exp(-t / (dur * 0.28)) * Math.min(1, t / 0.004);
+  }
+  filt(out, biquad('lowpass', 6000));
+  for (let i = 0; i < out.length; i++) out[i] *= vel * 0.28;
+  return tail(out, 0.06);
+}
+
+/** Klik butir tasbih (kayu kecil beradu): desis bandpass sangat singkat + resonansi badan. */
+export function bead({ vel = 1, seed = 111 } = {}) {
+  const r = rng(seed);
+  const len = N(0.06);
+  const out = new Float32Array(len);
+  const f0 = 820 + r() * 160;
+  let ph = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    ph += (2 * Math.PI * f0) / SR;
+    out[i] = (r() * 2 - 1) * Math.exp(-t / 0.004) * 0.9 + Math.sin(ph) * Math.exp(-t / 0.018) * 0.5;
+  }
+  filt(out, biquad('bandpass', 2300 + r() * 400, 1.2), biquad('highpass', 500));
+  for (let i = 0; i < len; i++) out[i] *= vel * 1.1;
+  return tail(out, 0.01);
+}
+
+/** Desir halaman buku dibalik: beberapa semburan desis tinggi yang rapat, lalu "tap" ringan. */
+export function pageTurn({ vel = 1, seed = 121, dur = 0.38 } = {}) {
+  const r = rng(seed);
+  const len = N(dur);
+  const out = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    const p = i / len;
+    const flutter = 0.6 + 0.4 * Math.sin(2 * Math.PI * 38 * (i / SR) + r() * 0.2);
+    out[i] = (r() * 2 - 1) * Math.sin(Math.PI * p) ** 1.4 * flutter;
+  }
+  filt(out, biquad('highpass', 1800), biquad('peaking', 5200, 1, 4), biquad('lowpass', 11000));
+  const tap = N(dur * 0.82);
+  for (let i = 0; i < N(0.03) && tap + i < len; i++) out[tap + i] += (r() * 2 - 1) * Math.exp(-(i / SR) / 0.006) * 0.8;
+  for (let i = 0; i < len; i++) out[i] *= vel * 0.55;
+  return tail(out, 0.02);
+}

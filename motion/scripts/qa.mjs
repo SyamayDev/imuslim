@@ -1,6 +1,7 @@
 // QA hasil render: ffprobe (durasi, resolusi, fps, codec, ukuran), loudness EBU R128 dari berkas
 // final (filter loudnorm ffmpeg, mode analisis), dan pemeriksaan kedipan (WCAG 2.3.1).
 //   node scripts/qa.mjs            → semua MP4 di out/ → out/qa-report.json
+//   node scripts/qa.mjs imuslim-v3 → hanya MP4 yang namanya memuat filter → out/qa-report-imuslim-v3.json
 import { execFile, spawn } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
@@ -120,5 +121,7 @@ report.audio = {};
 for (const f of readdirSync(audioDir).filter((x) => x.endsWith('.wav'))) {
   report.audio[f] = await loudness(resolve(audioDir, f));
 }
-await writeFile(resolve(OUT, 'qa-report.json'), JSON.stringify(report, null, 2));
-console.log(`laporan: ${resolve(OUT, 'qa-report.json')}`);
+// laporan terfilter disimpan terpisah agar tidak menimpa laporan lengkap
+const reportFile = resolve(OUT, only.length ? `qa-report-${only.join('+')}.json` : 'qa-report.json');
+await writeFile(reportFile, JSON.stringify(report, null, 2));
+console.log(`laporan: ${reportFile}`);

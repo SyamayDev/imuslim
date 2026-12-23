@@ -6,6 +6,7 @@ import { montageParts, SCENE_CUES, VARIANTS } from '../../src/timeline.js';
 import { Bus, rng, SR } from './dsp.mjs';
 import * as I from './instruments.mjs';
 import { scoreReel } from './song-reel.mjs';
+import { scoreV3 } from './song-v3.mjs';
 
 export const FPS = 60;
 const BAR = 144;
@@ -404,6 +405,8 @@ function sceneCurve(variant, table, xfade = 0.5) {
 export function scoreVariant(key) {
   // Reel 90 dtk memakai satu lagu utuh (song-reel.mjs), bukan potongan per adegan.
   if (key === 'reel') return scoreReel();
+  // Video v3 (reel 9:16 & film 16:9 memakai lagu yang sama): song-v3.mjs.
+  if (key === 'v3') return scoreV3();
   const v = VARIANTS[key];
   const seconds = v.durationInFrames / FPS;
   const mk = () => new Bus(seconds);
